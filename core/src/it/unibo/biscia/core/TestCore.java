@@ -1,12 +1,11 @@
 package it.unibo.biscia.core;
 
-
 import org.junit.Test;
 
-class TestCore {
+public class TestCore {
 
     @Test
-    protected void testNone() {
+    public void testNone() {
         System.out.println("non to test");
     }
 
