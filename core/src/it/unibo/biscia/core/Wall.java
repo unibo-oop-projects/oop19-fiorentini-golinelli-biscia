@@ -4,11 +4,10 @@ package it.unibo.biscia.core;
  * only for defintion of wall type of entity, none to add to interface.
  *
  */
-public interface Wall extends Entity {
+interface Wall extends Entity {
 
-
-  @Override
-  default EntityType getType() {
-    return EntityType.WALL; 
-  }
+    @Override
+    default EntityType getType() {
+        return EntityType.WALL;
+    }
 }

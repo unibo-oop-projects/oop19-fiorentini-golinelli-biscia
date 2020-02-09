@@ -4,16 +4,17 @@ package it.unibo.biscia.core;
  * Is a food for harvest points.
  *
  */
-public interface Food extends Entity {
+interface Food extends Entity {
 
     /**
      * The point gained eating the food.
+     * 
      * @return an integer value
      */
     int getValue();
 
     @Override
     default EntityType getType() {
-      return EntityType.FOOD; 
+        return EntityType.FOOD;
     }
 }

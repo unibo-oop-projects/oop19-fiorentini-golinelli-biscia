@@ -8,7 +8,7 @@ import java.util.stream.IntStream;
  * possible type of movement of a entity on the grid.
  *
  */
-public enum Movement {
+enum Movement {
     /**
      * no movement.
      */
