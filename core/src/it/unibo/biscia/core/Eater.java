@@ -5,9 +5,9 @@ package it.unibo.biscia.core;
  */
 interface Eater {
 
-  /**
-   * calling for eat energy food.
-   * @param energy energy supplies from food,
-   */
-  void eat(int energy);
+    /**
+     * calling for eat energy food.
+     * @param energy energy supplies from food,
+     */
+    void eat(int energy);
 }

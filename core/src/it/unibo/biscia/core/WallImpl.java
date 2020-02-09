@@ -8,23 +8,23 @@ import java.util.List;
  */
 class WallImpl extends EntityAbstract implements Wall {
 
-  /**
-   * make a simple wall.
-   * @param level the level over make the wall 
-   * @param cells the cells of entity
-   */
-  WallImpl(final CoreLevel level, final List<Cell> cells) {
-    super(level, cells);
-  }
+    /**
+     * make a simple wall.
+     * @param level the level over make the wall 
+     * @param cells the cells of entity
+     */
+    WallImpl(final CoreLevel level, final List<Cell> cells) {
+        super(level, cells);
+    }
 
-  /**
-   * create a entity of length and direction indicated from start cell.
-   * @param level the level over make the wall
-   * @param startCell first cell of etity
-   * @param length length of entity
-   * @param direction direction to develop
-   */
-  WallImpl(final CoreLevel level, final Cell startCell, final int length, final Direction direction) {
-    super(level, startCell, length, direction);
-  }
+    /**
+     * create a entity of length and direction indicated from start cell.
+     * @param level the level over make the wall
+     * @param startCell first cell of etity
+     * @param length length of entity
+     * @param direction direction to develop
+     */
+    WallImpl(final CoreLevel level, final Cell startCell, final int length, final Direction direction) {
+        super(level, startCell, length, direction);
+    }
 }

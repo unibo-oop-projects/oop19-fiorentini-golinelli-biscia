@@ -7,37 +7,37 @@ import java.util.List;
  *
  */
 public interface Level {
-  /**
-   * min number of columns.
-   */
-  int MIN_COLS = 80;
-  /**
-   * min number of rows.
-   */
-  int MIN_ROWS = 60;
+    /**
+     * min number of columns.
+     */
+    int MIN_COLS = 80;
+    /**
+     * min number of rows.
+     */
+    int MIN_ROWS = 60;
 
-  /**
-   * the number of current level.
-   * @return a integer
-   */
-  int getCardinal();
+    /**
+     * the number of current level.
+     * @return a integer
+     */
+    int getCardinal();
 
-  /**
-   * Getting a set of elements on board.
-   * @return the entities contained on board
-   */
-  List<Entity> getEntities();
+    /**
+     * Getting a set of elements on board.
+     * @return the entities contained on board
+     */
+    List<Entity> getEntities();
 
-  /**
-   * Get the numbers of columns on board.
-   * @return a number positive
-   */
-  int getCols();
+    /**
+     * Get the numbers of columns on board.
+     * @return a number positive
+     */
+    int getCols();
 
-  /**
-   * Get the numbers of rows on board.
-   * @return a number positive
-   */
-  int getRows();
+    /**
+     * Get the numbers of rows on board.
+     * @return a number positive
+     */
+    int getRows();
 
 }

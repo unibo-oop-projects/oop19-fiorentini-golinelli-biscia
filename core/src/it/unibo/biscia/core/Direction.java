@@ -26,8 +26,8 @@ public enum Direction {
     private final int stepRow;
 
     Direction(final int stepCol, final int stepRow) {
-      this.stepCol = stepCol;
-      this.stepRow = stepRow;
+        this.stepCol = stepCol;
+        this.stepRow = stepRow;
     }
 
     /**
@@ -35,7 +35,7 @@ public enum Direction {
      * @return integer
      */
     public int getStepCol() {
-      return this.stepCol;
+        return this.stepCol;
     }
 
     /**
@@ -43,24 +43,24 @@ public enum Direction {
      * @return integer
      */
     public int getStepRow() {
-      return this.stepRow;
+        return this.stepRow;
     }
 
     @Override
     public String toString() {
-      switch (this) {
+        switch (this) {
         case DOWN:
             return "D";
         case UP:
-          return "U";
+            return "U";
         case LEFT:
-          return "L";
+            return "L";
         case RIGHT:
-          return "R";
+            return "R";
         default:
-          break;
-      }
-      return "";
+            break;
+        }
+        return "";
     }
 
     /**
@@ -68,12 +68,12 @@ public enum Direction {
      * @return the opposite direction
      */
     public Direction getOpposite() {
-      for (final Direction d: Direction.values()) {
-        if (d.stepCol == -1 * this.stepCol && d.stepRow == -1 * this.stepRow) {
-          return d;
+        for (final Direction d: Direction.values()) {
+            if (d.stepCol == -1 * this.stepCol && d.stepRow == -1 * this.stepRow) {
+                return d;
+            }
         }
-      }
-      return this;
+        return this;
     }
 
 }

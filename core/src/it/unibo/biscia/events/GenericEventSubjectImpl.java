@@ -11,26 +11,26 @@ import java.util.function.Consumer;
  */
 public final class GenericEventSubjectImpl<T> implements GenericEventSubject<T> {
 
-  private final Set<T> observers = new HashSet<>();
+    private final Set<T> observers = new HashSet<>();
 
-  @Override
-  public void attach(final T observer) {
-    observers.add(observer);
-  }
-
-  @Override
-  public void detach(final T observer) {
-    observers.remove(observer);
-  }
-
-  @Override
-  public void notify(final Consumer<T> event) {
-    for (final T t:this.observers) {
-      try {
-        event.accept(t);
-      } catch (UnsupportedOperationException uoe) {
-        uoe.printStackTrace();
-      }
+    @Override
+    public void attach(final T observer) {
+        observers.add(observer);
     }
-  }
+
+    @Override
+    public void detach(final T observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notify(final Consumer<T> event) {
+        for (final T t:this.observers) {
+            try {
+                event.accept(t);
+            } catch (UnsupportedOperationException uoe) {
+                uoe.printStackTrace();
+            }
+        }
+    }
 }

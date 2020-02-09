@@ -9,24 +9,24 @@ import it.unibo.biscia.events.StateSubject;
  *
  */
 public interface Controller extends ActionObserver, StateSubject {
-  /**
-   * max speed of game.
-   */
-  int MAX_SPEED = 100;
+    /**
+     * max speed of game.
+     */
+    int MAX_SPEED = 100;
 
-  /**
-   * min speed of game.
-   */
-  int MIN_SPEED = 0;
+    /**
+     * min speed of game.
+     */
+    int MIN_SPEED = 0;
 
-  /**
-   * list of player of game.
-   * @return list of playero on game
-   */
-  List<Player> getPlayers();
+    /**
+     * list of player of game.
+     * @return list of playero on game
+     */
+    List<Player> getPlayers();
 
-  /**
-   * start the game, first action notify pause and newlevel to StateObservers. 
-   */
-  void start();
+    /**
+     * start the game, first action notify pause and newlevel to StateObservers. 
+     */
+    void start();
 }

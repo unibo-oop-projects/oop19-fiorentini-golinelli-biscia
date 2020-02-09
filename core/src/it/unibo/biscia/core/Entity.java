@@ -19,12 +19,12 @@ public interface Entity {
      * @return the type of entity
      */
     default EntityType getType() {
-      if (this instanceof Snake) {
-        return EntityType.BISCIA;
-      }
-      if (this instanceof Food) {
-        return EntityType.FOOD;
-      }
-      return EntityType.WALL;
+        if (this instanceof Snake) {
+            return EntityType.BISCIA;
+        }
+        if (this instanceof Food) {
+            return EntityType.FOOD;
+        }
+        return EntityType.WALL;
     }
 }

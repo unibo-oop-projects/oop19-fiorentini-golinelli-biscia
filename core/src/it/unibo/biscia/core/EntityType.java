@@ -4,16 +4,16 @@ package it.unibo.biscia.core;
  *
  */
 public enum EntityType {
-  /**
-   * if biscia crush over this, die.
-   */
-  WALL,
-  /**
-   * if biscia crush over this, eat.
-   */
-  FOOD,
-  /**
-   * principal friend of players.
-   */
-  BISCIA;
+    /**
+     * if biscia crush over this, die.
+     */
+    WALL,
+    /**
+     * if biscia crush over this, eat.
+     */
+    FOOD,
+    /**
+     * principal friend of players.
+     */
+    BISCIA;
 }
