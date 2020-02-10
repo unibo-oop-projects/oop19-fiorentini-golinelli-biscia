@@ -8,6 +8,7 @@ import it.unibo.biscia.events.StateObserver;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -18,7 +19,7 @@ import java.util.stream.Collectors;
 public final class ControllerImpl implements Controller, EntitiesObserver, ActionObserver {
 
     private final GenericEventSubject<StateObserver> stateSubject = new GenericEventSubjectImpl<>();
-    private int speed;
+    private Controller.Speed speed;
     private volatile boolean pause = true;
     private final boolean increaseSpeed;
     private boolean started;
@@ -29,18 +30,26 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     /**
      * make a new controller.
      * 
-     * @param players       list of names of players, must be > 0, uniqueness
-     * @param initialSpeed  speed to start, 0 to 100, is the speed for all entities
-     *                      to move
+     * @param players       list of names of players, must be > 0, uniqueness and
+     *                      not empty or blank
+     * @param initialSpeed  speed to start, {@value MIN_SPEED} to
+     *                      {@value MAX_SPEED}, is the speed for all entities to
+     *                      move
      * @param increaseSpeed if speed increase between levels
      */
-    public ControllerImpl(final List<String> players, final int initialSpeed, final boolean increaseSpeed) {
-        if (initialSpeed < Controller.MIN_SPEED || initialSpeed > Controller.MAX_SPEED) {
-            throw new IllegalArgumentException();
+    public ControllerImpl(final List<String> players, final Controller.Speed initialSpeed,
+            final boolean increaseSpeed) {
+        Objects.requireNonNull(players);
+        if (players.isEmpty()) {
+            throw new IllegalArgumentException("no player's names passed");
         }
-        if (players.size() > players.stream().map(s -> s.hashCode()).count()) {
-            throw new IllegalArgumentException();
+        if (players.size() > players.stream().map(s -> s.hashCode()).distinct().count()) {
+            throw new IllegalArgumentException("not unique player's names");
         }
+        if (players.stream().filter(s -> s.isEmpty() || s.isBlank()).count() > 0) {
+            throw new IllegalArgumentException("absent player name");
+        }
+
         for (final String name : players) {
             this.players.add(this.createPlayer(name));
         }
@@ -123,7 +132,9 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
             if (pl.getLives() == 0) {
                 System.out.println("gameover");
                 if (this.increaseSpeed) {
-                    this.speed++;
+                    if (this.speed != Controller.Speed.MAX) {
+                        this.speed = Controller.Speed.values()[this.speed.ordinal() + 1];
+                    }
                 }
             }
         }
@@ -156,7 +167,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     private void clickTimer() {
         System.out.println("clickTimer");
         verifyIsStarted();
-        if (this.speed > 0) {
+        if (this.speed != Controller.Speed.STATIC) {
             this.players.forEach(p -> p.getSnake().move());
         }
         this.level.performMovements();
