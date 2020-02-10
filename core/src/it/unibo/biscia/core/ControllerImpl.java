@@ -5,11 +5,16 @@ import it.unibo.biscia.events.GenericEventSubject;
 import it.unibo.biscia.events.GenericEventSubjectImpl;
 import it.unibo.biscia.events.StateObserver;
 
+import java.security.InvalidParameterException;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -23,9 +28,13 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     private volatile boolean pause = true;
     private final boolean increaseSpeed;
     private boolean started;
-    private final List<CorePlayer> players = new LinkedList<>();
+    private final Map<CorePlayer, Optional<Direction>> players = new HashMap<>();
     private final Timer timer = new ControllerImpl.Timer();
     private final CoreLevel level = new CoreLevelImpl(Level.MIN_ROWS, Level.MIN_ROWS);
+    private final Set<Entity> entityUpdated = new HashSet<>();
+    private final Set<Entity> entityDeleted = new HashSet<>();
+    private final Set<Entity> entityAdded = new HashSet<>();
+    private final Set<Player> playerUpdated = new HashSet<>();
 
     /**
      * make a new controller.
@@ -51,7 +60,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
         }
 
         for (final String name : players) {
-            this.players.add(this.createPlayer(name));
+            this.players.put(this.createPlayer(name), Optional.empty());
         }
 
         this.increaseSpeed = increaseSpeed;
@@ -65,6 +74,11 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
         System.out.println(
                 "move(Player=" + player + ", Direction=" + direction + " snake " + this.getSnakeByPlayer(player));
         verifyIsStarted();
+        Optional<CorePlayer> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
+        if (op.isEmpty()) {
+            throw new InvalidParameterException();
+        }
+        this.players.put(op.get(), Optional.of(direction));
 
     }
 
@@ -72,21 +86,18 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     public void pauseAndResume() {
         System.out.println("pauseAndResume");
         verifyIsStarted();
-        if (this.timer.isAlive()) {
-            if (this.pause) {
-                this.pause = false;
-                this.stateSubject.notify(o -> o.resume());
-            } else {
-                this.pause = true;
-                this.stateSubject.notify(o -> o.pause());
-            }
+        if (this.pause) {
+            this.pause = false;
+            this.stateSubject.notify(o -> o.resume());
+        } else {
+            this.pause = true;
+            this.stateSubject.notify(o -> o.pause());
         }
     }
 
     @Override
     public void attachStateObserver(final StateObserver observer) {
         stateSubject.attach(observer);
-
     }
 
     @Override
@@ -96,7 +107,8 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
 
     @Override
     public List<Player> getPlayers() {
-        return Collections.unmodifiableList(this.players.stream().map(p -> (Player) p).collect(Collectors.toList()));
+        return Collections
+                .unmodifiableList(this.players.keySet().stream().map(p -> (Player) p).collect(Collectors.toList()));
     }
 
     @Override
@@ -105,13 +117,16 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
             throw new IllegalStateException();
         }
         this.started = true;
+        this.players.keySet().forEach(p -> this.addSnake(p));
+        this.playerUpdated.clear();
+        this.stateSubject.notify(o -> o.newLevel((Level) this.level));
         timer.start();
         stateSubject.notify(o -> o.pause());
         stateSubject.notify(o -> o.newLevel(this.level));
     }
 
     private Optional<Snake> getSnakeByPlayer(final Player player) {
-        final Optional<CorePlayer> pl = this.players.stream().filter(p -> player.equals((Player) p)).findAny();
+        final Optional<CorePlayer> pl = this.players.keySet().stream().filter(p -> player.equals((Player) p)).findAny();
         if (pl.isPresent()) {
             return Optional.of(pl.get().getSnake());
         } else {
@@ -120,7 +135,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     }
 
     private Optional<CorePlayer> getPlayerBySnake(final Snake snake) {
-        return this.players.stream().filter(p -> p.getSnake().equals(snake)).findAny();
+        return this.players.keySet().stream().filter(p -> p.getSnake().equals(snake)).findAny();
     }
 
     @Override
@@ -142,41 +157,95 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
 
     @Override
     public void eat(final Snake snake, final Food food) {
-        // TODO Auto-generated method stub
-
+        var op = this.getPlayerBySnake(snake);
+        if (op.isPresent()) {
+            op.get().addPoints(food.getValue());
+            snake.eat(food.getValue());
+            this.playerUpdated.add((Player) op.get());
+        }
     }
 
     @Override
     public void moved(final Entity entity) {
-        // TODO Auto-generated method stub
-
+        this.entityUpdated.add(entity);
     }
 
     @Override
     public void removed(final Entity entity) {
-        // TODO Auto-generated method stub
+        this.entityDeleted.add(entity);
+        if (entity instanceof Snake) {
+            var op = this.getPlayerBySnake((Snake) entity);
+            if (op.isPresent()) {
+                addSnake(op.get());
+            }
 
+        }
+    }
+
+    private void addSnake(final CorePlayer p) {
+        Snake snake = new SnakeImpl(this.level);
+        level.addEntity((Entity) snake);
+        p.setSnake(snake);
+        this.playerUpdated.add((Player) p);
     }
 
     @Override
     public void added(final Entity entity) {
-        // TODO Auto-generated method stub
-
+        this.entityAdded.add(entity);
     }
 
     private void clickTimer() {
         System.out.println("clickTimer");
         verifyIsStarted();
         if (this.speed != Controller.Speed.STATIC) {
-            this.players.forEach(p -> p.getSnake().move());
+            this.players.keySet().forEach(p -> p.getSnake().move());
         }
         this.level.performMovements();
+        this.entityDeleted.forEach(d -> {
+            if (this.entityAdded.contains(d)) {
+                this.entityAdded.remove(d);
+            }
+            if (this.entityUpdated.contains(d)) {
+                this.entityUpdated.remove(d);
+            }
+        });
+        this.entityUpdated.forEach(u -> {
+            if (this.entityUpdated.contains(u)) {
+                this.entityUpdated.remove(u);
+            }
 
+        });
+        if (!this.entityDeleted.isEmpty()) {
+            this.stateSubject.notify(o -> o.remove(this.listFromSet(this.entityDeleted)));
+            this.entityDeleted.clear();
+        }
+        if (!this.entityUpdated.isEmpty()) {
+            this.stateSubject.notify(o -> o.update(this.listFromSet(this.entityUpdated)));
+            this.entityUpdated.clear();
+        }
+        if (!this.entityAdded.isEmpty()) {
+            this.stateSubject.notify(o -> o.remove(this.listFromSet(this.entityAdded)));
+            this.entityAdded.clear();
+        }
+        this.playerUpdated.forEach(p -> this.stateSubject.notify(o -> o.updatePlayer((Player) p)));
+        this.playerUpdated.clear();
+    }
+
+    private List<Entity> listFromSet(final Set<Entity> set) {
+        final List<Entity> list = new ArrayList<>(set.size());
+        for (var e : set) {
+            list.add(e);
+        }
+        return list;
     }
 
     private void verifyIsStarted() {
         if (!this.started) {
-            throw new IllegalStateException();
+            throw new IllegalStateException("game not started");
+        } else {
+            if (!this.timer.isAlive()) {
+                throw new IllegalStateException("game ended");
+            }
         }
     }
 

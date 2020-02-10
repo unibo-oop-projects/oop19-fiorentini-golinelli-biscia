@@ -3,6 +3,8 @@ package it.unibo.biscia.core;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -142,5 +144,51 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
     @Override
     public final Cell getSideCell(final Cell cell, final Direction direction) {
         return this.getSideCell(cell.getCol(), cell.getRow(), direction);
+    }
+
+    private boolean isFreeNearest(final Cell cell) {
+        Set<Cell> occ = this.getOccupiedCells().stream().collect(Collectors.toSet());
+        for (int c = -1; c < 2; c++) {
+            for (int r = -1; r < 2; c++) {
+                if (occ.contains(this.getCell(cell.getCol() + c, cell.getRow() + r))) {
+                    return false;
+                }
+
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public final Cell getNewSnakePosition() {
+        Cell cell;
+        if (this.getSnakes().isEmpty()) {
+            cell = this.getCell(this.getCols() / 3 / 2, this.getRows() / 2);
+        } else {
+            cell = this.getCell(this.getCols() / 3, this.getRows() / 2);
+        }
+        if (!this.getOccupiedCells().contains(cell)) {
+            if (this.isFreeNearest(cell)) {
+                return cell;
+            }
+        }
+        List<Cell> cells = this.getFreeCells();
+        List<Cell> cellsFree;
+        cellsFree = cells.stream().filter(c -> this.isFreeNearest(c)).collect(Collectors.toList());
+        if (cellsFree.isEmpty()) {
+            cellsFree = cells.stream().filter(c -> cells.contains(this.getSideCell(c, Direction.LEFT)))
+                    .filter(c -> cells.contains(this.getSideCell(c, Direction.RIGHT))).collect(Collectors.toList());
+        }
+        if (cellsFree.isEmpty()) {
+            cellsFree = cells;
+        }
+        Random random = new Random();
+        return cells.get(random.nextInt(cells.size()));
+    }
+
+    @Override
+    public List<Snake> getSnakes() {
+        // TODO Auto-generated method stub
+        return null;
     }
 }
