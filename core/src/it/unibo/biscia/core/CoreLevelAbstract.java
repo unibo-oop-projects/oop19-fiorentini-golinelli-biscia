@@ -1,4 +1,5 @@
 package it.unibo.biscia.core;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -17,28 +18,28 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     /**
      * basic constructor for empty board.
-     * @param cols number of columns 
+     * 
+     * @param cols number of columns
      * @param rows number of rows
      */
     protected CoreLevelAbstract(final int cols, final int rows) {
         super(cols, rows);
         this.level = 0;
-        this.cells = IntStream.range(0, cols)
-                .mapToObj(c -> IntStream.range(0, rows)
-                        .mapToObj(r -> (Cell) new CellImpl(this, c, r))
-                        .collect(Collectors.toList()))
+        this.cells = IntStream.range(0, cols).mapToObj(c -> IntStream.range(0, rows)
+                .mapToObj(r -> (Cell) new CellImpl(this, c, r)).collect(Collectors.toList()))
                 .collect(Collectors.toList());
     }
 
     /**
      * basic constructor for empty board.
-     * @param cols number of columns 
-     * @param rows number of rows
-     * @param entities to start 
+     * 
+     * @param cols     number of columns
+     * @param rows     number of rows
+     * @param entities to start
      */
-    protected CoreLevelAbstract(final int cols, final int rows, final List<Entity>  entities) {
+    protected CoreLevelAbstract(final int cols, final int rows, final List<Entity> entities) {
         this(cols, rows);
-        for (final var e: entities) {
+        for (final var e : entities) {
             super.addEntityToSet(e);
         }
     }
@@ -49,6 +50,7 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
         }
         this.observer = Optional.of(observer);
     }
+
     @Override
     public int getCardinal() {
         return level;
@@ -63,18 +65,15 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
         super.addEntityToSet(entity);
     }
 
-
     @Override
     public String toString() {
-        return "Board [level=" + this.level + ", Cols=" + this.getCols() 
-        + ", Rows=" + this.getRows() + " Entities=" + this.getEntities() + "]";
+        return "Board [level=" + this.level + ", Cols=" + this.getCols() + ", Rows=" + this.getRows() + " Entities="
+                + this.getEntities() + "]";
     }
 
     @Override
     public final List<Cell> getCells() {
-        return  Collections.unmodifiableList(this.cells.stream()
-                .flatMap(l -> l.stream())
-                .collect(Collectors.toList()));
+        return Collections.unmodifiableList(this.cells.stream().flatMap(l -> l.stream()).collect(Collectors.toList()));
     }
 
     @Override
@@ -85,34 +84,37 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
     @Override
     public void performMovements() {
         super.getEntities().stream().filter(e -> e instanceof Movable).forEach(e -> {
-            Movable m = (Movable) e;
+            final Movable m = (Movable) e;
             if (m.move()) {
-                if (this.observer.isPresent()) {
-                    this.observer.get().moved(e);
-                }
+                this.observer.ifPresent(o -> o.moved(e));
             }
         });
+
     }
 
     @Override
     public List<Entity> entitiesOnCells(final List<Cell> cells) {
-        return Collections.unmodifiableList(cells.stream().flatMap(c -> this.entitiesOnCell(c).stream()).distinct().collect(Collectors.toList()));
+        return Collections.unmodifiableList(
+                cells.stream().flatMap(c -> this.entitiesOnCell(c).stream()).distinct().collect(Collectors.toList()));
     }
 
     @Override
     public final List<Entity> entitiesOnCell(final Cell cell) {
-        return Collections.unmodifiableList((this.getEntities().stream().filter(e -> e.getCells().contains(cell))).collect(Collectors.toList()));
+        return Collections.unmodifiableList(
+                this.getEntities().stream().filter(e -> e.getCells().contains(cell)).collect(Collectors.toList()));
     }
 
     @Override
     public final List<Cell> getOccupiedCells() {
-        return Collections.unmodifiableList(this.getEntities().stream().flatMap(e -> e.getCells().stream()).distinct().collect(Collectors.toList()));
+        return Collections.unmodifiableList(this.getEntities().stream().flatMap(e -> e.getCells().stream()).distinct()
+                .collect(Collectors.toList()));
     }
 
     @Override
     public final List<Cell> getFreeCells() {
-        var occ = this.getOccupiedCells();
-        return Collections.unmodifiableList(this.getCells().stream().filter(c -> !(occ.contains(c))).collect(Collectors.toList()));
+        final var occ = this.getOccupiedCells();
+        return Collections.unmodifiableList(
+                this.getCells().stream().filter(c -> !(occ.contains(c))).collect(Collectors.toList()));
     }
 
     @Override
@@ -122,7 +124,8 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     @Override
     public final List<Wall> getWalls() {
-        return Collections.unmodifiableList(super.getEntities().stream().filter(e -> e instanceof Wall).map(e -> (Wall) e).collect(Collectors.toList()));
+        return Collections.unmodifiableList(super.getEntities().stream().filter(e -> e instanceof Wall)
+                .map(e -> (Wall) e).collect(Collectors.toList()));
     }
 
     @Override
@@ -132,7 +135,8 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     @Override
     public final Cell getSideCell(final int col, final int row, final Direction direction) {
-        return this.cells.get(super.rotateCol(col + direction.getStepCol())).get(super.rotateRow((row + direction.getStepRow())));
+        return this.cells.get(super.rotateCol(col + direction.getStepCol()))
+                .get(super.rotateRow(row + direction.getStepRow()));
     }
 
     @Override

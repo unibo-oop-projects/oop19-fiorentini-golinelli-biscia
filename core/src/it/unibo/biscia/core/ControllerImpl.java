@@ -21,9 +21,9 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     private int speed;
     private volatile boolean pause = true;
     private final boolean increaseSpeed;
-    private boolean started = false;
+    private boolean started;
     private final List<CorePlayer> players = new LinkedList<>();
-    private Timer timer = new ControllerImpl.Timer();
+    private final Timer timer = new ControllerImpl.Timer();
     private final CoreLevel level = new CoreLevelImpl(Level.MIN_ROWS, Level.MIN_ROWS);
 
     /**
@@ -41,7 +41,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
         if (players.size() > players.stream().map(s -> s.hashCode()).count()) {
             throw new IllegalArgumentException();
         }
-        for (String name : players) {
+        for (final String name : players) {
             this.players.add(this.createPlayer(name));
         }
 
@@ -66,10 +66,10 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
         if (this.timer.isAlive()) {
             if (this.pause) {
                 this.pause = false;
-                this.stateSubject.notify(O -> O.resume());
+                this.stateSubject.notify(o -> o.resume());
             } else {
                 this.pause = true;
-                this.stateSubject.notify(O -> O.pause());
+                this.stateSubject.notify(o -> o.pause());
             }
         }
     }
@@ -102,7 +102,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     }
 
     private Optional<Snake> getSnakeByPlayer(final Player player) {
-        Optional<CorePlayer> pl = this.players.stream().filter(p -> player.equals((Player) p)).findAny();
+        final Optional<CorePlayer> pl = this.players.stream().filter(p -> player.equals((Player) p)).findAny();
         if (pl.isPresent()) {
             return Optional.of(pl.get().getSnake());
         } else {
@@ -116,9 +116,9 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
 
     @Override
     public void dead(final Snake snake) {
-        var p = this.getPlayerBySnake(snake);
+        final Optional<CorePlayer> p = this.getPlayerBySnake(snake);
         if (p.isPresent()) {
-            var pl = p.get();
+            final CorePlayer pl = p.get();
             pl.dead();
             if (pl.getLives() == 0) {
                 System.out.println("gameover");
@@ -230,6 +230,12 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
             public Snake getSnake() {
                 return this.snake;
             }
+
+            @Override
+            public String toString() {
+                return "Player name=" + name + ", lives=" + this.lives + ", points=" + this.points;
+            }
+
         };
     }
 }

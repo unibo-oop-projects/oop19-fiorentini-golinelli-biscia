@@ -6,9 +6,13 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
-public class Biscia extends ApplicationAdapter {
-    SpriteBatch batch;
-    Texture img;
+/**
+ * ApplicationAdapter from libgdx.
+ *
+ */
+public final class Biscia extends ApplicationAdapter {
+    private SpriteBatch batch;
+    private Texture img;
 
     @Override
     public void create() {
