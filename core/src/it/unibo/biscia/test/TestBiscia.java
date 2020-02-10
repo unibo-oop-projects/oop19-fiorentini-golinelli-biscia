@@ -119,6 +119,6 @@ public class TestBiscia {
             assertEquals(Player.INITIAL_LIVES, player.getLives(), "initial player lives");
         });
         controller.attachStateObserver(stateObs);
-        // controller.start();
+        controller.start();
     }
 }

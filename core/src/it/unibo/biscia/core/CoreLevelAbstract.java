@@ -149,7 +149,7 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
     private boolean isFreeNearest(final Cell cell) {
         Set<Cell> occ = this.getOccupiedCells().stream().collect(Collectors.toSet());
         for (int c = -1; c < 2; c++) {
-            for (int r = -1; r < 2; c++) {
+            for (int r = -1; r < 2; r++) {
                 if (occ.contains(this.getCell(cell.getCol() + c, cell.getRow() + r))) {
                     return false;
                 }
@@ -188,7 +188,8 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     @Override
     public List<Snake> getSnakes() {
-        // TODO Auto-generated method stub
-        return null;
+        return Collections.unmodifiableList(super.getEntities().stream().filter(e -> e instanceof Snake)
+                .map(e -> (Snake) e).collect(Collectors.toList()));
+
     }
 }
