@@ -83,7 +83,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     }
 
     private void startTimer() {
-        if (!Objects.isNull(this.timer)) {
+        if (!Objects.isNull(this.timer) && !this.timer.stop) {
             this.timer.stopTimer();
         }
         this.timer = new ControllerImpl.Timer();
@@ -92,21 +92,23 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     }
 
     private void stopTimer() {
+        this.pause = true;
         if (!Objects.isNull(this.timer)) {
             this.timer.stopTimer();
+            try {
+                this.timer.join();
+            } catch (InterruptedException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
+            this.timer = new ControllerImpl.Timer();
         }
-        try {
-            this.timer.wait();
-        } catch (InterruptedException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-        this.pause = true;
+
     }
 
     @Override
     public void pauseAndResume() {
-        System.out.println("pauseAndResume " + this.pause);
+        System.out.println("pauseAndResume actual pause is " + this.pause);
         verifyIsStarted();
         if (this.pause) {
             this.pause = false;
@@ -148,13 +150,12 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
         if (this.started) {
             throw new IllegalStateException();
         }
+        this.pause = true;
         this.started = true;
         this.players.keySet().forEach(p -> this.addSnake(p));
         this.playerUpdated.clear();
-        this.pause = true;
         stateSubject.notify(o -> o.pause());
         stateSubject.notify(o -> o.newLevel(this.level));
-
     }
 
     private Optional<Snake> getSnakeByPlayer(final Player player) {

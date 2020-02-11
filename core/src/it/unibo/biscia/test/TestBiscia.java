@@ -16,7 +16,7 @@ import java.security.InvalidParameterException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
+import java.util.Random;
 
 import org.junit.Test;
 
@@ -80,6 +80,7 @@ public class TestBiscia {
             });
 
             var stateObs = new StateObserver() {
+                private boolean iniziato = false;
                 private boolean pause = true;
                 private Level level;
                 private boolean gameover;
@@ -98,9 +99,9 @@ public class TestBiscia {
                 @Override
                 public void resume() {
                     System.out.println("test resume");
-                    assertTrue("resume not in pause", !this.pause);
+                    assertTrue("resume not started", this.iniziato);
+                    assertTrue("resume not in pause", this.pause);
                     this.pause = false;
-                    controller.pauseAndResume();
                 }
 
                 @Override
@@ -112,17 +113,16 @@ public class TestBiscia {
                 @Override
                 public void pause() {
                     System.out.println("test pause");
-                    assertTrue("pause in pause", this.pause);
-                    this.pause = true;
-                    if (!Objects.isNull(this.level)) {
-                        controller.pauseAndResume();
+                    if (this.iniziato) {
+                        assertTrue("pause in pause", !this.pause);
                     }
-
+                    this.pause = true;
                 }
 
                 @Override
                 public void newLevel(final Level level) {
                     System.out.println("test newLevel " + level);
+                    this.iniziato = true;
                     assertTrue("new level not in pause", this.pause);
                     this.level = level;
                 }
@@ -142,29 +142,44 @@ public class TestBiscia {
             };
             controller.attachStateObserver(stateObs);
             Thread wait = new Thread() {
+                private static final int SLEEP_TIME = 2000;
+                private static final int LOOP_NUMBER = 10;
+
                 @Override
                 public void run() {
                     System.out.println("wait start");
+                    Random random = new Random();
                     try {
-                        sleep(5000);
-                        System.out.println("wait end");
+                        for (int i = 0; i < LOOP_NUMBER; i++) {
+                            sleep(SLEEP_TIME);
+                            controller.move(players.get(random.nextInt(players.size())),
+                                    Direction.values()[random.nextInt(Direction.values().length)]);
+                        }
                     } catch (InterruptedException e) {
                         // TODO Auto-generated catch block
                         e.printStackTrace();
+                    } finally {
+                        System.out.println("wait end");
+                        controller.end();
                     }
-                    System.out.println("wait end");
-                    controller.end();
                 }
             };
             controller.start();
             assertTrue("start not in pause", stateObs.pause);
             controller.pauseAndResume();
             assertTrue("Resume fail", !stateObs.pause);
-            wait.start();
             controller.pauseAndResume();
             assertTrue("Pause fail", stateObs.pause);
+            controller.pauseAndResume();
+            assertTrue("Resume 2 fail", !stateObs.pause);
+            controller.pauseAndResume();
+            assertTrue("Pause 2 fail", stateObs.pause);
+            controller.pauseAndResume();
+            assertTrue("Resume 3 fail", !stateObs.pause);
             controller.move(players.get(0), Direction.UP);
             controller.move(players.get(1), Direction.DOWN);
+            wait.start();
+            wait.join();
         } catch (Exception e) {
             e.printStackTrace();
             fail(e.toString());
