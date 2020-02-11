@@ -45,8 +45,10 @@ interface CoreLevel extends Level {
 
     /**
      * for all Movable on entities perform move.
+     * 
+     * @return list of entities moved
      */
-    void performMovements();
+    List<Entity> performMovements();
 
     List<Entity> entitiesOnCells(List<Cell> cells);
 

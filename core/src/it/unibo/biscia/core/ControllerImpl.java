@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  * a basic implementation of controller of game.
  *
  */
-public final class ControllerImpl implements Controller, EntitiesObserver, ActionObserver {
+public final class ControllerImpl implements Controller, ActionObserver {
 
     private final GenericEventSubject<StateObserver> stateSubject = new GenericEventSubjectImpl<>();
     private Controller.Speed speed;
@@ -217,31 +217,23 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
         this.playerUpdated.add((Player) p);
     }
 
-    @Override
-    public void added(final Entity entity) {
-        this.entityAdded.add(entity);
-    }
-
     private void clickTimer() {
         verifyIsStarted();
         if (this.speed != Controller.Speed.STATIC) {
             this.players.keySet().forEach(p -> p.getSnake().move());
         }
-        this.level.performMovements();
-        this.entityDeleted.forEach(d -> {
-            if (this.entityAdded.contains(d)) {
-                this.entityAdded.remove(d);
-            }
-            if (this.entityUpdated.contains(d)) {
-                this.entityUpdated.remove(d);
-            }
-        });
-        this.entityUpdated.forEach(u -> {
-            if (this.entityUpdated.contains(u)) {
-                this.entityUpdated.remove(u);
-            }
-
-        });
+        List<Entity> moved = this.level.performMovements();
+        // TODO GESTIRE COLLISIONI CIBO MANGIATO, SNAKE MORTI, NUOVI SNAKE GENERATI E
+        // NUOVI CIBI GENERATI
+        ;
+        /*
+         * this.entityDeleted.forEach(d -> { if (this.entityAdded.contains(d)) {
+         * this.entityAdded.remove(d); } if (this.entityUpdated.contains(d)) {
+         * this.entityUpdated.remove(d); } }); this.entityUpdated.forEach(u -> { if
+         * (this.entityUpdated.contains(u)) { this.entityUpdated.remove(u); }
+         * 
+         * });
+         */
         if (!this.entityDeleted.isEmpty()) {
             this.stateSubject.notify(o -> o.remove(this.listFromSet(this.entityDeleted)));
             this.entityDeleted.clear();
@@ -254,8 +246,10 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
             this.stateSubject.notify(o -> o.remove(this.listFromSet(this.entityAdded)));
             this.entityAdded.clear();
         }
-        this.playerUpdated.forEach(p -> this.stateSubject.notify(o -> o.updatePlayer((Player) p)));
-        this.playerUpdated.clear();
+        if (!this.playerUpdated.isEmpty()) {
+            this.playerUpdated.forEach(p -> this.stateSubject.notify(o -> o.updatePlayer((Player) p)));
+            this.playerUpdated.clear();
+        }
     }
 
     private List<Entity> listFromSet(final Set<Entity> set) {

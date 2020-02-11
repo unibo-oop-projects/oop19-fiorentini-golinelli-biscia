@@ -88,11 +88,6 @@ public class TestBiscia {
                 private boolean gameover;
 
                 @Override
-                public void updatePlayer(final Player player) {
-                    System.out.println("test updatePlayer " + player + " players=" + players);
-                }
-
-                @Override
                 public void update(final List<Entity> entities) {
                     System.out.println("test update " + entities + " Level=" + this.level);
                     assertTrue("update entity in pause", !this.pause);
@@ -140,6 +135,11 @@ public class TestBiscia {
                 public void add(final List<Entity> entities) {
                     System.out.println("test add " + entities + " Level=" + this.level);
                     assertTrue("add entity in pause", !this.pause);
+                }
+
+                @Override
+                public void updatePlayer(final Player player) {
+                    System.out.println("test updatePlayer " + player + " players=" + players);
                 }
             };
             controller.attachStateObserver(stateObs);
