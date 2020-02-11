@@ -57,7 +57,7 @@ final class SnakeImpl extends EntityAbstract implements Snake {
             super.insertCell(0, cell);
             increaseLength--;
         } else {
-            for (int i = this.getCells().size() - 1; i > 0; i++) {
+            for (int i = this.getCells().size() - 1; i > 0; i--) {
                 this.setCell(i, this.getCells().get(i - 1));
             }
             this.setCell(0, cell);

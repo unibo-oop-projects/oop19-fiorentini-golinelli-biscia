@@ -29,7 +29,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     private final boolean increaseSpeed;
     private boolean started;
     private final Map<CorePlayer, Optional<Direction>> players = new HashMap<>();
-    private final Timer timer = new ControllerImpl.Timer();
+    private Timer timer;
     private final CoreLevel level = new CoreLevelImpl(Level.MIN_ROWS, Level.MIN_ROWS);
     private final Set<Entity> entityUpdated = new HashSet<>();
     private final Set<Entity> entityDeleted = new HashSet<>();
@@ -82,17 +82,49 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
 
     }
 
+    private void startTimer() {
+        if (!Objects.isNull(this.timer)) {
+            this.timer.stopTimer();
+        }
+        this.timer = new ControllerImpl.Timer();
+        this.pause = false;
+        timer.start();
+    }
+
+    private void stopTimer() {
+        if (!Objects.isNull(this.timer)) {
+            this.timer.stopTimer();
+        }
+        try {
+            this.timer.wait();
+        } catch (InterruptedException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        this.pause = true;
+    }
+
     @Override
     public void pauseAndResume() {
-        System.out.println("pauseAndResume");
+        System.out.println("pauseAndResume " + this.pause);
         verifyIsStarted();
         if (this.pause) {
             this.pause = false;
             this.stateSubject.notify(o -> o.resume());
+            this.startTimer();
         } else {
             this.pause = true;
+            this.stopTimer();
             this.stateSubject.notify(o -> o.pause());
         }
+    }
+
+    @Override
+    public void end() {
+        System.out.println("end");
+        this.pause = true;
+        this.timer.stopTimer();
+
     }
 
     @Override
@@ -119,10 +151,10 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
         this.started = true;
         this.players.keySet().forEach(p -> this.addSnake(p));
         this.playerUpdated.clear();
-        this.stateSubject.notify(o -> o.newLevel((Level) this.level));
-        timer.start();
+        this.pause = true;
         stateSubject.notify(o -> o.pause());
         stateSubject.notify(o -> o.newLevel(this.level));
+
     }
 
     private Optional<Snake> getSnakeByPlayer(final Player player) {
@@ -195,7 +227,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     }
 
     private void clickTimer() {
-        System.out.println("clickTimer");
+        System.out.println("clickTimer " + System.currentTimeMillis());
         verifyIsStarted();
         if (this.speed != Controller.Speed.STATIC) {
             this.players.keySet().forEach(p -> p.getSnake().move());
@@ -243,7 +275,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
         if (!this.started) {
             throw new IllegalStateException("game not started");
         } else {
-            if (!this.timer.isAlive()) {
+            if (!Objects.isNull(this.timer) && this.timer.stop) {
                 throw new IllegalStateException("game ended");
             }
         }
@@ -251,10 +283,16 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
 
     private final class Timer extends Thread {
         private static final int TIMER_SPEED = 200;
+        private volatile boolean stop = false;
+
+        public void stopTimer() {
+            System.out.println("stop");
+            this.stop = true;
+        }
 
         @Override
         public void run() {
-            while (!(this.isInterrupted())) {
+            while (!(this.isInterrupted() || this.stop)) {
                 ControllerImpl.this.clickTimer();
                 try {
                     sleep(TIMER_SPEED);
@@ -262,6 +300,7 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
                     e.printStackTrace();
                 }
             }
+            System.out.println("end run");
         }
     }
 

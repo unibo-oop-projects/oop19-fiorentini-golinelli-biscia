@@ -24,13 +24,15 @@ abstract class EntityAbstract implements Entity {
 
     /**
      * create a entity of length and direction indicated from start cell.
+     * 
      * @param startCell first cell of etity
-     * @param length length of entity
+     * @param length    length of entity
      * @param direction direction to develop
      */
     protected EntityAbstract(final CoreLevel level, final Cell startCell, final int length, final Direction direction) {
         this.level = level;
-        this.cells = validateCells(Stream.iterate(startCell, c -> this.level.getSideCell(c, direction)).limit(length).collect(Collectors.toList()));
+        this.cells = validateCells(Stream.iterate(startCell, c -> this.level.getSideCell(c, direction)).limit(length)
+                .collect(Collectors.toList()));
     }
 
     private List<Cell> validateCells(final List<Cell> cells) {
@@ -41,12 +43,13 @@ abstract class EntityAbstract implements Entity {
         if (cells.size() > 1 && cells.size() > cells.stream().distinct().count()) {
             throw new IllegalArgumentException("duplicate cells not allowed");
         }
-        return cells;
+        return cells.stream().collect(Collectors.toList());
 
     }
 
     /**
      * for derivated class, to known level.
+     * 
      * @return
      */
     protected final CoreLevel getLevel() {
@@ -55,8 +58,9 @@ abstract class EntityAbstract implements Entity {
 
     /**
      * for changing a single cell (for changeable Entity).
+     * 
      * @param index index of cell to change
-     * @param cell new Cell
+     * @param cell  new Cell
      */
     protected void setCell(final int index, final Cell cell) {
         this.cells.set(index, cell);
@@ -64,6 +68,7 @@ abstract class EntityAbstract implements Entity {
 
     /**
      * add cell to end of entity (for changeable Entity).
+     * 
      * @param cell new Cell
      */
     protected void addCell(final Cell cell) {
@@ -72,8 +77,9 @@ abstract class EntityAbstract implements Entity {
 
     /**
      * insert changing a single cell to a specific position(for changeable Entity).
+     * 
      * @param index index of cell to change
-     * @param cell new Cell
+     * @param cell  new Cell
      */
     protected void insertCell(final int index, final Cell cell) {
         this.cells.add(index, cell);

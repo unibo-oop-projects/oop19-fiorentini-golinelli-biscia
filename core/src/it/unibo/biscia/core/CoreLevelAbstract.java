@@ -80,7 +80,7 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     @Override
     public Cell getCell(final int col, final int row) {
-        return this.cells.get(col).get(row);
+        return this.cells.get(super.rotateCol(col)).get(super.rotateRow(row));
     }
 
     @Override
@@ -137,8 +137,7 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     @Override
     public final Cell getSideCell(final int col, final int row, final Direction direction) {
-        return this.cells.get(super.rotateCol(col + direction.getStepCol()))
-                .get(super.rotateRow(row + direction.getStepRow()));
+        return this.getCell(col + direction.getStepCol(), row + direction.getStepRow());
     }
 
     @Override
