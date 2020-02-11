@@ -5,6 +5,7 @@ import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import it.unibo.biscia.core.Controller;
+import it.unibo.biscia.core.ControllerDebug;
 import it.unibo.biscia.core.ControllerImpl;
 import it.unibo.biscia.core.Direction;
 import it.unibo.biscia.core.Entity;
@@ -66,7 +67,8 @@ public class TestBiscia {
             checkErrors(() -> new ControllerImpl(Arrays.asList("Biscia", "Biscia"), Controller.Speed.STATIC, false),
                     new InvalidParameterException(), "player names uniquenes");
             final List<String> names = Arrays.asList("Biscia", "Serpente", "Vipera");
-            final Controller controller = new ControllerImpl(names, Controller.Speed.STATIC, false);
+            final Controller controller = new ControllerDebug(
+                    new ControllerImpl(names, Controller.Speed.STATIC, false));
             // test for players
             players = controller.getPlayers();
             System.out.println(players);
@@ -143,7 +145,7 @@ public class TestBiscia {
             controller.attachStateObserver(stateObs);
             Thread wait = new Thread() {
                 private static final int SLEEP_TIME = 2000;
-                private static final int LOOP_NUMBER = 10;
+                private static final int LOOP_NUMBER = 3;
 
                 @Override
                 public void run() {

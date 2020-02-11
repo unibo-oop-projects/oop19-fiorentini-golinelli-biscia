@@ -71,8 +71,6 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     @Override
     public void move(final Player player, final Direction direction) {
         // TODO Auto-generated method stub
-        System.out.println(
-                "move(Player=" + player + ", Direction=" + direction + " snake " + this.getSnakeByPlayer(player));
         verifyIsStarted();
         Optional<CorePlayer> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
         if (op.isEmpty()) {
@@ -108,7 +106,6 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
 
     @Override
     public void pauseAndResume() {
-        System.out.println("pauseAndResume actual pause is " + this.pause);
         verifyIsStarted();
         if (this.pause) {
             this.pause = false;
@@ -123,7 +120,6 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
 
     @Override
     public void end() {
-        System.out.println("end");
         this.pause = true;
         this.timer.stopTimer();
 
@@ -178,7 +174,6 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
             final CorePlayer pl = p.get();
             pl.dead();
             if (pl.getLives() == 0) {
-                System.out.println("gameover");
                 if (this.increaseSpeed) {
                     if (this.speed != Controller.Speed.MAX) {
                         this.speed = Controller.Speed.values()[this.speed.ordinal() + 1];
@@ -228,7 +223,6 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
     }
 
     private void clickTimer() {
-        System.out.println("clickTimer " + System.currentTimeMillis());
         verifyIsStarted();
         if (this.speed != Controller.Speed.STATIC) {
             this.players.keySet().forEach(p -> p.getSnake().move());
@@ -287,7 +281,6 @@ public final class ControllerImpl implements Controller, EntitiesObserver, Actio
         private volatile boolean stop = false;
 
         public void stopTimer() {
-            System.out.println("stop");
             this.stop = true;
         }
 
