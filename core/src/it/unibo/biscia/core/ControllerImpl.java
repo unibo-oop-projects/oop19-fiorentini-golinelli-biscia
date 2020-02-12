@@ -67,7 +67,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 this.speed = Speed.MAX;
             } else {
                 this.speed = Speed.STATIC;
-                int values = 100 / Speed.values().length;
+                int values = 100 / (Speed.values().length - 1);
                 for (int i = 0; i < Speed.values().length; i++) {
                     if (i * values >= initialSpeed) {
                         this.speed = Speed.values()[i];
@@ -95,11 +95,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (!Objects.isNull(this.timer) && !this.timer.stop) {
             this.timer.stopTimer();
         }
-        final int interval;
+        int interval;
+
         if (!this.speed.equals(Speed.STATIC)) {
-            interval = 100 / this.speed.ordinal();
+            interval = 400 / this.speed.ordinal();
         } else {
-            interval = 100 / Speed.VERY_SLOW.ordinal();
+            interval = 400 / Speed.VERY_SLOW.ordinal();
         }
         this.timer = new ControllerImpl.Timer(interval);
         this.pause = false;
@@ -165,6 +166,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.level.setCardinal(1);
         this.players.forEach((p, s) -> {
             p.setSnake(new SnakeImpl(this.level));
+            if (this.speed.equals(Speed.STATIC)) {
+                p.getSnake().setDirection(Optional.empty());
+            }
             this.level.addEntity((Entity) p.getSnake());
         });
         this.level.addEntity(new FoodImpl(this.level, 1));
@@ -191,12 +195,27 @@ public final class ControllerImpl implements Controller, ActionObserver {
         final List<Boolean> gameOver = new LinkedList<>();
         final List<Boolean> newLevel = new LinkedList<>();
         verifyIsStarted();
+        if (!this.speed.equals(Speed.STATIC)) {
+            for (var p : this.players.keySet()) {
+                if (!Objects.isNull(p.getSnake()) && this.players.get(p).isEmpty()) {
+                    this.players.replace(p, Optional.of(p.getSnake().getNaturalDirection()));
+                }
+            }
+        }
         this.players.forEach((player, direction) -> {
             if (!Objects.isNull(player.getSnake()) && direction.isPresent()) {
-                player.getSnake().setDirection(direction.get());
+                player.getSnake().setDirection(direction);
             }
         });
         List<Entity> moved = new LinkedList<>(this.level.performMovements());
+        if (this.speed.equals(Speed.STATIC)) {
+            for (var p : this.players.keySet()) {
+                this.players.replace(p, Optional.empty());
+                if (!Objects.isNull(p.getSnake())) {
+                    p.getSnake().setDirection(Optional.empty());
+                }
+            }
+        }
         InteractionManager m = new InteractionManagerImpl(this.level, moved);
         Set<CorePlayer> playersUpdates = new HashSet<CorePlayer>();
         List<Entity> added = new LinkedList<>();

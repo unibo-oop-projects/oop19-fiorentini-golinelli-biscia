@@ -11,4 +11,11 @@ interface Snake extends Entity, Directable, Movable, Eater {
     default EntityType getType() {
         return EntityType.BISCIA;
     }
+
+    /**
+     * the natural direction of head (from body to head).
+     * 
+     * @return e direction
+     */
+    Direction getNaturalDirection();
 }
