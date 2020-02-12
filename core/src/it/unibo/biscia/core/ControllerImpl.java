@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -30,7 +31,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private boolean started;
     private final Map<CorePlayer, Optional<Direction>> players = new HashMap<>();
     private Timer timer;
-    private final CoreLevel level = new CoreLevelImpl(Level.MIN_ROWS, Level.MIN_ROWS);
+    private final CoreLevel level = new CoreLevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
 
     /**
      * make a new controller.
@@ -42,8 +43,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
      *                      move
      * @param increaseSpeed if speed increase between levels
      */
-    public ControllerImpl(final List<String> players, final Controller.Speed initialSpeed,
-            final boolean increaseSpeed) {
+    public ControllerImpl(final List<String> players, final int initialSpeed, final boolean increaseSpeed) {
         Objects.requireNonNull(players);
         if (players.isEmpty()) {
             throw new IllegalArgumentException("no player's names passed");
@@ -60,7 +60,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         }
 
         this.increaseSpeed = increaseSpeed;
-        this.speed = initialSpeed;
+        this.speed = Speed.NORMAL;
 
     }
 
@@ -89,12 +89,10 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.pause = true;
         if (!Objects.isNull(this.timer)) {
             this.timer.stopTimer();
-            try {
-                this.timer.join();
-            } catch (InterruptedException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            }
+            /*
+             * try { this.timer.join(); } catch (InterruptedException e) { // TODO
+             * Auto-generated catch block e.printStackTrace(); }
+             */
             this.timer = new ControllerImpl.Timer();
         }
 
@@ -142,6 +140,11 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (this.started) {
             throw new IllegalStateException();
         }
+        this.players.forEach((p, s) -> {
+            p.setSnake(new SnakeImpl(this.level));
+            this.level.addEntity((Entity) p.getSnake());
+        });
+        this.level.addEntity(new FoodImpl(this.level, 1));
         this.pause = true;
         this.started = true;
         stateSubject.notify(o -> o.pause());
@@ -162,13 +165,17 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private void clickTimer() {
+        final List<Boolean> gameOver = new LinkedList<>();
         verifyIsStarted();
-        if (this.speed != Controller.Speed.STATIC) {
-            this.players.keySet().forEach(p -> p.getSnake().move());
-        }
-        List<Entity> moved = this.level.performMovements();
+        this.players.forEach((player, direction) -> {
+            if (!Objects.isNull(player.getSnake()) && direction.isPresent()) {
+                player.getSnake().setDirection(direction.get());
+            }
+        });
+        List<Entity> moved = new LinkedList<>(this.level.performMovements());
         InteractionManager m = new InteractionManagerImpl(this.level, moved);
         Set<CorePlayer> playersUpdates = new HashSet<CorePlayer>();
+        List<Entity> added = new LinkedList<>();
         m.getEat().forEach((snake, food) -> {
             this.level.removeEntity((Entity) food);
             var op = this.getPlayerBySnake(snake);
@@ -177,12 +184,27 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 snake.eat(food.getValue());
                 playersUpdates.add(op.get());
             }
+            if (food.getValue() < Food.MAX_VALUE) {
+                Food newFood = new FoodImpl(this.level, food.getValue() + 1);
+                this.level.addEntity(newFood);
+                added.add((Entity) newFood);
+            } else {
+                // TO DOO new level if possible
+                gameOver.add(true);
+            }
+
         });
         m.getDead().forEach(snake -> {
             this.level.removeEntity((Entity) snake);
             var op = this.getPlayerBySnake(snake);
             if (op.isPresent()) {
                 op.get().dead();
+                if (op.get().getLives() > 0) {
+                    Snake newSnake = new SnakeImpl(this.level);
+                    op.get().setSnake(newSnake);
+                    added.add((Entity) newSnake);
+                    this.level.addEntity((Entity) newSnake);
+                }
                 playersUpdates.add(op.get());
             }
         });
@@ -192,6 +214,10 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (!m.getUpdated().isEmpty()) {
             this.stateSubject.notify(o -> o.update(m.getUpdated()));
         }
+        if (!added.isEmpty()) {
+            this.stateSubject.notify(o -> o.add(added));
+        }
+
         /*
          * if (!this.entityAdded.isEmpty()) { this.stateSubject.notify(o ->
          * o.remove(this.listFromSet(this.entityAdded))); this.entityAdded.clear(); }
@@ -199,9 +225,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (!playersUpdates.isEmpty()) {
             playersUpdates.forEach(p -> this.stateSubject.notify(o -> o.updatePlayer((Player) p)));
             if (playersUpdates.stream().filter(p -> p.getLives() == 0).findAny().isPresent()) {
-                this.stopTimer();
-                this.stateSubject.notify(o -> o.gameOver());
+                gameOver.add(true);
             }
+        }
+        if (!gameOver.isEmpty()) {
+            this.stopTimer();
+            this.stateSubject.notify(o -> o.gameOver());
         }
         /*
          * if (this.increaseSpeed) { if (this.speed != Controller.Speed.MAX) {
@@ -229,7 +258,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private final class Timer extends Thread {
-        private static final int TIMER_SPEED = 200;
+        private static final int TIMER_SPEED = 100;
         private volatile boolean stop = false;
 
         public void stopTimer() {
@@ -246,7 +275,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     e.printStackTrace();
                 }
             }
-            System.out.println("end run");
+            // System.out.println("end run");
         }
     }
 

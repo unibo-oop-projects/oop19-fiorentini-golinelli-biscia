@@ -5,7 +5,6 @@ import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import it.unibo.biscia.core.Controller;
-import it.unibo.biscia.core.ControllerDebug;
 import it.unibo.biscia.core.ControllerImpl;
 import it.unibo.biscia.core.Direction;
 import it.unibo.biscia.core.Entity;
@@ -52,23 +51,25 @@ public class TestBiscia {
      * test for controller.
      */
     @Test
+
     public void testController() {
 
         try {
             List<Player> players;
             // test for initial parameters
             // names null
-            checkErrors(() -> new ControllerImpl(null, Controller.Speed.STATIC, false), new NullPointerException(),
-                    "player names null");
+            checkErrors(() -> new ControllerImpl(null, 0, false), new NullPointerException(), "player names null");
             // no names
-            checkErrors(() -> new ControllerImpl(Collections.emptyList(), Controller.Speed.STATIC, false),
-                    new InvalidParameterException(), "player names empty");
+            checkErrors(() -> new ControllerImpl(Collections.emptyList(), 0, false), new InvalidParameterException(),
+                    "player names empty");
             // not uniqueness name
-            checkErrors(() -> new ControllerImpl(Arrays.asList("Biscia", "Biscia"), Controller.Speed.STATIC, false),
+            checkErrors(() -> new ControllerImpl(Arrays.asList("Biscia", "Biscia"), 0, false),
                     new InvalidParameterException(), "player names uniquenes");
             final List<String> names = Arrays.asList("Biscia", "Serpente", "Vipera");
-            final Controller controller = new ControllerDebug(
-                    new ControllerImpl(names, Controller.Speed.STATIC, false));
+            final Controller controller = // new ControllerDebug(
+                    new ControllerImpl(names, 0, false)
+            // )
+            ;
             // test for players
             players = controller.getPlayers();
             System.out.println(players);
@@ -157,8 +158,7 @@ public class TestBiscia {
                             controller.move(players.get(random.nextInt(players.size())),
                                     Direction.values()[random.nextInt(Direction.values().length)]);
                         }
-                    } catch (InterruptedException e) {
-                        // TODO Auto-generated catch block
+                    } catch (InterruptedException e) { // TODO Auto-generated catch block
                         e.printStackTrace();
                     } finally {
                         System.out.println("wait end");
@@ -166,7 +166,9 @@ public class TestBiscia {
                     }
                 }
             };
+
             controller.start();
+
             assertTrue("start not in pause", stateObs.pause);
             controller.pauseAndResume();
             assertTrue("Resume fail", !stateObs.pause);

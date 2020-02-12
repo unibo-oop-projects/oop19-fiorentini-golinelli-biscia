@@ -21,7 +21,7 @@ final class SnakeImpl extends EntityAbstract implements Snake {
         super(level, cells);
         this.increaseLength = 0;
         if (cells.size() == 1) {
-            this.direction = (level.getSnakes().size() == 0 ? Direction.LEFT : Direction.RIGHT);
+            this.direction = (level.getSnakes().isEmpty() ? Direction.RIGHT : Direction.LEFT);
             this.increaseLength = 1;
         } else {
             for (Direction d : Direction.values()) {
@@ -67,8 +67,10 @@ final class SnakeImpl extends EntityAbstract implements Snake {
 
     @Override
     public void setDirection(final Direction direction) {
+        // System.out.println("setDirection " + direction);
         if (this.getCells().size() > 1) {
             if (super.getLevel().getSideCell(this.getCells().get(0), direction).equals(this.getCells().get(1))) {
+                // System.out.println("setDirection FAIL");
                 return;
             }
         }

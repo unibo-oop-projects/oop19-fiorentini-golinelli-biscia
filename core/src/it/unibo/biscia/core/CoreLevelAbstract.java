@@ -147,7 +147,7 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
     @Override
     public final Cell getNewSnakePosition() {
         Cell cell;
-        if (this.getSnakes().isEmpty()) {
+        if (!this.getSnakes().isEmpty()) {
             cell = this.getCell(this.getCols() / 3 / 2, this.getRows() / 2);
         } else {
             cell = this.getCell(this.getCols() / 3, this.getRows() / 2);
