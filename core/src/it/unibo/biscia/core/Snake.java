@@ -5,9 +5,10 @@ package it.unibo.biscia.core;
  *
  */
 interface Snake extends Entity, Directable, Movable, Eater {
+    int POINTS_FOR_DEAD = -1000;
 
     @Override
     default EntityType getType() {
-        return EntityType.BISCIA; 
+        return EntityType.BISCIA;
     }
 }

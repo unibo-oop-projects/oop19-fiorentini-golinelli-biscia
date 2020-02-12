@@ -50,6 +50,8 @@ interface CoreLevel extends Level {
      */
     List<Entity> performMovements();
 
+    void setCardinal(int cardinal);
+
     List<Entity> entitiesOnCells(List<Cell> cells);
 
     List<Entity> entitiesOnCell(Cell cell);

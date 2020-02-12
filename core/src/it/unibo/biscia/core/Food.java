@@ -5,7 +5,8 @@ package it.unibo.biscia.core;
  *
  */
 interface Food extends Entity {
-    int MAX_VALUE = 9;
+    int MAX_VALUE = 3;
+    int POINTS_FOR_VALUE = 100;
 
     /**
      * The point gained eating the food.

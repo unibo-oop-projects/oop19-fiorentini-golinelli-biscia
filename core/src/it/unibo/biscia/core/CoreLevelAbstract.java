@@ -49,6 +49,11 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
         return level;
     }
 
+    @Override
+    public void setCardinal(final int cardinal) {
+        this.level = cardinal;
+    }
+
     protected final void setLevel(final int level) {
         this.level = level;
     }
