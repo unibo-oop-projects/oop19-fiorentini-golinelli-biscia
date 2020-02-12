@@ -2,7 +2,6 @@ package it.unibo.biscia.core;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -16,7 +15,6 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     private int level;
     private final List<List<Cell>> cells;
-    private Optional<EntitiesObserver> observer = Optional.empty();
 
     /**
      * basic constructor for empty board.
@@ -44,13 +42,6 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
         for (final var e : entities) {
             super.addEntityToSet(e);
         }
-    }
-
-    protected final void setObserver(final EntitiesObserver observer) {
-        if (this.observer.isPresent()) {
-            throw new IllegalStateException();
-        }
-        this.observer = Optional.of(observer);
     }
 
     @Override
