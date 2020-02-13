@@ -23,7 +23,7 @@ final class InteractionManagerImpl implements InteractionManager {
 
         this.dead = snakes.stream()
                 .filter(s -> this.getIntersect((Entity) s).stream()
-                        .anyMatch(e -> e.getType().equals(EntityType.BISCIA) || e.getType().equals(EntityType.WALL)))
+                        .anyMatch(e -> e.getType().equals(EntityType.SNAKE) || e.getType().equals(EntityType.WALL)))
                 .distinct().peek(s -> this.removed.add((Entity) s)).collect(Collectors.toList());
         for (var e : this.dead) {
             snakes.remove(e);
@@ -54,7 +54,7 @@ final class InteractionManagerImpl implements InteractionManager {
         List<Entity> ret = new LinkedList<>(entity.getCells().stream()
                 .flatMap(c -> this.coreLevel.entitiesOnCell(c).stream().filter(e -> !e.equals(entity)))
                 .collect(Collectors.toList()));
-        if (entity.getType() == EntityType.BISCIA) {
+        if (entity.getType() == EntityType.SNAKE) {
             if (entity.getCells().stream().distinct().count() < entity.getCells().size()) {
                 ret.add(entity);
             }

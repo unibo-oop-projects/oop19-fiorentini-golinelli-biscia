@@ -9,7 +9,7 @@ interface Snake extends Entity, Directable, Movable, Eater {
 
     @Override
     default EntityType getType() {
-        return EntityType.BISCIA;
+        return EntityType.SNAKE;
     }
 
     /**

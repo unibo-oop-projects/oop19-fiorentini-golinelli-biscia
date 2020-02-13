@@ -15,5 +15,5 @@ public enum EntityType {
     /**
      * principal friend of players.
      */
-    BISCIA;
+    SNAKE;
 }
