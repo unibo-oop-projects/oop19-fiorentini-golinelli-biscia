@@ -7,16 +7,16 @@ import java.util.List;
  *
  */
 interface EntityFactory {
-    Snake makeBabySnake();
+    Entity makeBabySnake();
 
-    Snake makeAdultSnake(List<Cell> cells);
+    Entity makeAdultSnake(List<Cell> cells);
 
-    Food makeCasualFood(int energy);
+    Entity makeCasualFood(int energy);
 
-    Wall makeEdge();
+    Entity makeEdge();
 
-    Wall makeLinearWall(Cell start, int length, Direction direction);
+    Entity makeLinearWall(Cell start, int length, Direction direction);
 
-    Wall makeWall(List<Cell> cells);
+    Entity makeWall(List<Cell> cells);
 
 }
