@@ -10,6 +10,15 @@ public interface Player {
      */
     int INITIAL_LIVES = 3;
     /**
+     * point lost any dead.
+     */
+    int POINTS_FOR_DEAD = -1000;
+    /**
+     * point added for any energy point of food.
+     */
+    int POINTS_FOR_FOOD_ENERGY = 100;
+
+    /**
      * the name.
      * 
      * @return the name of player
@@ -36,4 +45,36 @@ public interface Player {
      * @return the snake associated to a player
      */
     Entity getEntity();
+
+    /**
+     * extend player with methods for setting points and lives.
+     *
+     */
+    interface PlayerManaged extends Player {
+        /**
+         * decrease lives.
+         */
+        void dead();
+
+        /**
+         * increment points.
+         * 
+         * @param points points to add
+         */
+        void addPoints(int points);
+
+        /**
+         * set the snake to player.
+         * 
+         * @param snake the snake
+         */
+        void setSnake(Entity.Movable.Directable snake);
+
+        /**
+         * return the snake assigned to player.
+         * 
+         * @return the snake
+         */
+        Entity getSnake();
+    }
 }

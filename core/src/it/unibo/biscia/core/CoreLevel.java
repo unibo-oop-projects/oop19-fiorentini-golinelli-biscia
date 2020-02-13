@@ -50,6 +50,8 @@ interface CoreLevel extends Level {
      */
     List<Entity> performMovements();
 
+    void setCardinal(int cardinal);
+
     List<Entity> entitiesOnCells(List<Cell> cells);
 
     List<Entity> entitiesOnCell(Cell cell);
@@ -60,11 +62,11 @@ interface CoreLevel extends Level {
 
     Cell getNewSnakePosition();
 
-    Food getFood();
+    List<Entity> getFoods();
 
-    List<Wall> getWalls();
+    List<Entity> getWalls();
 
-    List<Snake> getSnakes();
+    List<Entity> getSnakes();
 
     void addEntity(Entity entity);
 

@@ -44,4 +44,53 @@ public interface Level {
      */
     int getRows();
 
+    /**
+     * extends Level with changing possibility.
+     *
+     */
+    interface LevelManaged extends Level {
+
+        void setCardinal(int cardinal);
+
+        /**
+         * for all Movable on entities perform move.
+         * 
+         * @return list of entities moved
+         */
+        List<Entity> performMovements();
+
+        Cell getCell(int col, int row);
+
+        void addEntity(Entity entity);
+
+        void removeEntity(Entity entity);
+    }
+
+    /**
+     * rich a level with various information getters.
+     *
+     */
+    interface LevelInformation extends LevelManaged {
+
+        Cell getSideCell(int col, int row, Direction direction);
+
+        List<Entity> entitiesOnCells(List<Cell> cells);
+
+        List<Entity> entitiesOnCell(Cell cell);
+
+        List<Cell> getOccupiedCells();
+
+        List<Cell> getFreeCells();
+
+        List<Cell> getFreeAreas(int width, int height);
+
+        List<Cell> getFreeSquares(int side);
+
+        List<Entity> getFood();
+
+        List<Entity> getWalls();
+
+        List<Entity> getSnakes();
+
+    }
 }

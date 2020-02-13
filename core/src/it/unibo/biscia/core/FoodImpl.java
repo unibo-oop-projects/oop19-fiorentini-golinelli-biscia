@@ -11,7 +11,7 @@ import java.util.stream.Stream;
  * 
  *
  */
-public final class FoodImpl implements Food {
+final class FoodImpl implements Entity.Eatable {
     private final int value;
     private final CoreLevel coreLevel;
     private final Cell cell;
@@ -30,13 +30,18 @@ public final class FoodImpl implements Food {
     }
 
     @Override
-    public int getValue() {
+    public int getEnergy() {
         return this.value;
     }
 
     @Override
     public String toString() {
         return String.valueOf(this.value);
+    }
+
+    @Override
+    public EntityType getType() {
+        return EntityType.FOOD;
     }
 
 }

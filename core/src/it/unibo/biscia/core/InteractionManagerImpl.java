@@ -1,5 +1,6 @@
 package it.unibo.biscia.core;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -8,8 +9,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 final class InteractionManagerImpl implements InteractionManager {
-    private final Map<Snake, Food> eat = new HashMap<>();
-    private final List<Snake> dead;
+    private final Map<Entity, Entity> eat = new HashMap<>();
+    private final List<Entity> dead;
     private final List<Entity> removed = new LinkedList<>();
     private final List<Entity> updated = new LinkedList<>();
     private final CoreLevel coreLevel;
@@ -18,25 +19,36 @@ final class InteractionManagerImpl implements InteractionManager {
     InteractionManagerImpl(final CoreLevel coreLevel, final List<Entity> movedEntities) {
         this.coreLevel = coreLevel;
         this.moved = movedEntities;
-        List<Snake> snakes = new LinkedList<>(coreLevel.getSnakes());
+        List<Entity> snakes = new LinkedList<>(coreLevel.getSnakes());
         // determine snake dead, all snakes intersect other snake or wall
-
+        List<Cell> cellsOfEntities = coreLevel.getEntities().stream().flatMap(e -> e.getCells().stream())
+                .collect(Collectors.toList());
+        if (cellsOfEntities.size() == cellsOfEntities.stream().distinct().count()) {
+            dead = Collections.emptyList();
+            this.moved.forEach(e -> this.updated.add(e));
+            return;
+        }
         this.dead = snakes.stream()
+<<<<<<< HEAD
                 .filter(s -> this.getIntersect((Entity) s).stream()
                         .anyMatch(e -> e.getType().equals(EntityType.SNAKE) || e.getType().equals(EntityType.WALL)))
                 .distinct().peek(s -> this.removed.add((Entity) s)).collect(Collectors.toList());
+=======
+                .filter(s -> this.getIntersect(s).stream()
+                        .anyMatch(e -> e.getType().equals(EntityType.SNAKE) || e.getType().equals(EntityType.WALL)))
+                .distinct().peek(s -> this.removed.add(s)).collect(Collectors.toList());
+>>>>>>> feature-loadlevel
         for (var e : this.dead) {
             snakes.remove(e);
         }
         // determination of food eated snakes not dead intersect food
         snakes.forEach(snake -> {
-            Optional<Food> food = this.getIntersect((Entity) snake).stream()
-                    .filter(e -> e.getType().equals(EntityType.FOOD)).filter(e -> e instanceof Food).map(f -> (Food) f)
+            Optional<Entity> food = this.getIntersect(snake).stream().filter(e -> e.getType().equals(EntityType.FOOD))
                     .findAny();
             if (food.isPresent()) {
                 this.eat.put(snake, food.get());
-                this.removed.add((Entity) food.get());
-                this.updated.add((Entity) snake);
+                this.removed.add(food.get());
+                this.updated.add(snake);
             }
         });
 
@@ -63,12 +75,12 @@ final class InteractionManagerImpl implements InteractionManager {
     }
 
     @Override
-    public Map<Snake, Food> getEat() {
+    public Map<Entity, Entity> getEat() {
         return this.eat;
     }
 
     @Override
-    public List<Snake> getDead() {
+    public List<Entity> getDead() {
         return this.dead;
     }
 

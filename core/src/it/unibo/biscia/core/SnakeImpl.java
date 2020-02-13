@@ -2,13 +2,15 @@ package it.unibo.biscia.core;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * a simple implementation of sanake.
  */
-final class SnakeImpl extends EntityAbstract implements Snake {
+final class SnakeImpl extends EntityAbstract
+        implements Entity, Entity.Movable.Directable, Entity.Movable, Entity.Eater {
     private int increaseLength;
-    private Direction direction;
+    private Optional<Direction> direction;
 
     /**
      * Make a new snake.
@@ -19,17 +21,12 @@ final class SnakeImpl extends EntityAbstract implements Snake {
      */
     SnakeImpl(final CoreLevel level, final List<Cell> cells) {
         super(level, cells);
-        this.increaseLength = 0;
         if (cells.size() == 1) {
-            this.direction = (level.getSnakes().isEmpty() ? Direction.RIGHT : Direction.LEFT);
             this.increaseLength = 1;
         } else {
-            for (Direction d : Direction.values()) {
-                if ((level.getSideCell(cells.get(1), d)).equals(cells.get(1))) {
-                    this.direction = d;
-                }
-            }
+            this.increaseLength = 0;
         }
+        this.direction = Optional.of(this.getNaturalDirection());
     }
 
     /**
@@ -45,7 +42,10 @@ final class SnakeImpl extends EntityAbstract implements Snake {
 
     @Override
     public boolean move() {
-        final Cell cell = super.getLevel().getSideCell(this.getCells().get(0), direction);
+        if (this.direction.isEmpty()) {
+            return false;
+        }
+        final Cell cell = super.getLevel().getSideCell(this.getCells().get(0), direction.get());
         // allow movement only if the movements is not on direction if second cell
         if (this.getCells().size() > 1) {
             final Cell secondCell = this.getCells().get(1);
@@ -66,12 +66,15 @@ final class SnakeImpl extends EntityAbstract implements Snake {
     }
 
     @Override
-    public void setDirection(final Direction direction) {
+    public void setDirection(final Optional<Direction> direction) {
         // System.out.println("setDirection " + direction);
-        if (this.getCells().size() > 1) {
-            if (super.getLevel().getSideCell(this.getCells().get(0), direction).equals(this.getCells().get(1))) {
-                // System.out.println("setDirection FAIL");
-                return;
+        if (direction.isPresent()) {
+            if (this.getCells().size() > 1) {
+                if (super.getLevel().getSideCell(this.getCells().get(0), direction.get())
+                        .equals(this.getCells().get(1))) {
+                    // System.out.println("setDirection FAIL");
+                    return;
+                }
             }
         }
         this.direction = direction;
@@ -83,8 +86,25 @@ final class SnakeImpl extends EntityAbstract implements Snake {
     }
 
     @Override
-    public Direction getDirection() {
+    public Optional<Direction> getDirection() {
         return this.direction;
+    }
+
+    public Direction getNaturalDirection() {
+        if (this.getCells().size() > 1) {
+            for (Direction d : Direction.values()) {
+                if ((this.getLevel().getSideCell(this.getCells().get(1), d)).equals(this.getCells().get(1))) {
+                    return d;
+                }
+            }
+        }
+        return (this.getLevel().getSnakes().stream().filter(s -> !s.equals(this)).findAny().isEmpty() ? Direction.RIGHT
+                : Direction.LEFT);
+    }
+
+    @Override
+    public EntityType getType() {
+        return EntityType.SNAKE;
     }
 
 }
