@@ -1,5 +1,6 @@
 package it.unibo.biscia.core;
 
+import it.unibo.biscia.core.Player.PlayerManaged;
 import it.unibo.biscia.events.ActionObserver;
 import it.unibo.biscia.events.GenericEventSubject;
 import it.unibo.biscia.events.GenericEventSubjectImpl;
@@ -29,7 +30,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private volatile boolean pause = true;
     private final boolean increaseSpeed;
     private boolean started;
-    private final Map<CorePlayer, Optional<Direction>> players = new HashMap<>();
+    private final Map<Player.PlayerManaged, Optional<Direction>> players = new HashMap<>();
     private Timer timer;
     private CoreLevel level;
 
@@ -83,7 +84,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     public void move(final Player player, final Direction direction) {
         // TODO Auto-generated method stub
         verifyIsStarted();
-        Optional<CorePlayer> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
+        Optional<PlayerManaged> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
         if (op.isEmpty()) {
             throw new InvalidParameterException();
         }
@@ -167,7 +168,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.players.forEach((p, s) -> {
             p.setSnake(new SnakeImpl(this.level));
             if (this.speed.equals(Speed.STATIC)) {
-                p.getSnake().setDirection(Optional.empty());
+                ((Entity.Movable.Directable) p.getSnake()).setDirection(Optional.empty());
             }
             this.level.addEntity((Entity) p.getSnake());
         });
@@ -178,8 +179,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
         stateSubject.notify(o -> o.newLevel(this.level));
     }
 
-    private Optional<Snake> getSnakeByPlayer(final Player player) {
-        final Optional<CorePlayer> pl = this.players.keySet().stream().filter(p -> player.equals((Player) p)).findAny();
+    private Optional<Entity> getSnakeByPlayer(final Player player) {
+        final Optional<PlayerManaged> pl = this.players.keySet().stream().filter(p -> player.equals((Player) p))
+                .findAny();
         if (pl.isPresent()) {
             return Optional.of(pl.get().getSnake());
         } else {
@@ -187,7 +189,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         }
     }
 
-    private Optional<CorePlayer> getPlayerBySnake(final Snake snake) {
+    private Optional<PlayerManaged> getPlayerBySnake(final Entity snake) {
         return this.players.keySet().stream().filter(p -> p.getSnake().equals(snake)).findAny();
     }
 
@@ -198,13 +200,23 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (!this.speed.equals(Speed.STATIC)) {
             for (var p : this.players.keySet()) {
                 if (!Objects.isNull(p.getSnake()) && this.players.get(p).isEmpty()) {
-                    this.players.replace(p, Optional.of(p.getSnake().getNaturalDirection()));
+                    Direction d = Direction.LEFT;
+                    if (p.getSnake().getCells().size() > 1) {
+                        for (Direction d1 : Direction.values()) {
+                            if (this.level.getSideCell(p.getSnake().getCells().get(1), d1)
+                                    .equals(p.getSnake().getCells().get(0))) {
+                                d = d1;
+                                break;
+                            }
+                        }
+                    }
+                    this.players.replace(p, Optional.of(d));
                 }
             }
         }
         this.players.forEach((player, direction) -> {
             if (!Objects.isNull(player.getSnake()) && direction.isPresent()) {
-                player.getSnake().setDirection(direction);
+                ((Entity.Movable.Directable) player.getSnake()).setDirection(direction);
             }
         });
         List<Entity> moved = new LinkedList<>(this.level.performMovements());
@@ -212,23 +224,25 @@ public final class ControllerImpl implements Controller, ActionObserver {
             for (var p : this.players.keySet()) {
                 this.players.replace(p, Optional.empty());
                 if (!Objects.isNull(p.getSnake())) {
-                    p.getSnake().setDirection(Optional.empty());
+                    ((Entity.Movable.Directable) p.getSnake()).setDirection(Optional.empty());
                 }
             }
         }
         InteractionManager m = new InteractionManagerImpl(this.level, moved);
-        Set<CorePlayer> playersUpdates = new HashSet<CorePlayer>();
+        Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
         List<Entity> added = new LinkedList<>();
         m.getEat().forEach((snake, food) -> {
-            this.level.removeEntity((Entity) food);
+            this.level.removeEntity(food);
             var op = this.getPlayerBySnake(snake);
             if (op.isPresent()) {
-                op.get().addPoints(food.getValue() * Food.POINTS_FOR_VALUE);
-                snake.eat(food.getValue());
-                playersUpdates.add(op.get());
+                if (food instanceof Entity.Eatable && snake instanceof Entity.Eater) {
+                    op.get().addPoints(((Entity.Eatable) food).getEnergy() * Player.POINTS_FOR_FOOD_ENERGY);
+                    ((Entity.Eater) snake).eat(((Entity.Eatable) food).getEnergy());
+                    playersUpdates.add(op.get());
+                }
             }
-            if (food.getValue() < Food.MAX_VALUE) {
-                Food newFood = new FoodImpl(this.level, food.getValue() + 1);
+            if (((Entity.Eatable) food).getEnergy() < Entity.Eatable.MAX_ENERGY) {
+                Entity.Eatable newFood = new FoodImpl(this.level, ((Entity.Eatable) food).getEnergy() + 1);
                 this.level.addEntity(newFood);
                 added.add((Entity) newFood);
             } else {
@@ -241,13 +255,13 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
         });
         m.getDead().forEach(snake -> {
-            this.level.removeEntity((Entity) snake);
+            this.level.removeEntity(snake);
             var op = this.getPlayerBySnake(snake);
             if (op.isPresent()) {
                 op.get().dead();
-                op.get().addPoints(Snake.POINTS_FOR_DEAD);
+                op.get().addPoints(Player.POINTS_FOR_DEAD);
                 if (op.get().getLives() > 0) {
-                    Snake newSnake = new SnakeImpl(this.level);
+                    Entity.Movable.Directable newSnake = new SnakeImpl(this.level);
                     op.get().setSnake(newSnake);
                     added.add((Entity) newSnake);
                     this.level.addEntity((Entity) newSnake);
@@ -291,18 +305,25 @@ public final class ControllerImpl implements Controller, ActionObserver {
                         .getCells().stream().filter(c -> c.getCol() == 0 || c.getCol() == this.level.getCols() - 1
                                 || c.getRow() == 0 || c.getRow() == this.level.getRows() - 1)
                         .collect(Collectors.toList());
-                Wall wall = new WallImpl(this.level, cells);
+                Entity wall = new WallImpl(this.level, cells);
                 this.level.addEntity(wall);
+
                 this.players.keySet().forEach(player -> {
-                    Snake newSnake = new SnakeImpl(this.level);
+                    Entity.Movable.Directable newSnake = new SnakeImpl(this.level);
                     player.setSnake(newSnake);
                     added.add((Entity) newSnake);
                     this.level.addEntity((Entity) newSnake);
                     this.players.put(player, Optional.empty());
-                    Food newFood = new FoodImpl(this.level, 1);
+                    Entity.Eatable newFood = new FoodImpl(this.level, 1);
                     this.level.addEntity(newFood);
                     added.add((Entity) newFood);
                 });
+                while (this.level.getWalls().size() < this.level.getCardinal() - 1) {
+                    Entity Food = new FoodImpl(this.level, 1);
+                    this.level.addEntity(new WallImpl(this.level, Food.getCells().get(0),
+                            this.level.getWalls().size() + 1, Direction.RIGHT));
+                }
+
                 this.stateSubject.notify(o -> o.pause());
                 this.stateSubject.notify(o -> o.newLevel(this.level));
             }
@@ -358,11 +379,11 @@ public final class ControllerImpl implements Controller, ActionObserver {
         }
     }
 
-    private CorePlayer createPlayer(final String name) {
-        return new CorePlayer() {
+    private PlayerManaged createPlayer(final String name) {
+        return new PlayerManaged() {
             private int lives = Player.INITIAL_LIVES;
             private int points;
-            private Snake snake;
+            private Entity.Movable.Directable snake;
 
             @Override
             public String getName() {
@@ -395,13 +416,13 @@ public final class ControllerImpl implements Controller, ActionObserver {
             }
 
             @Override
-            public void setSnake(final Snake snake) {
+            public void setSnake(final Entity.Movable.Directable snake) {
                 this.snake = snake;
             }
 
             @Override
-            public Snake getSnake() {
-                return this.snake;
+            public Entity getSnake() {
+                return (Entity) this.snake;
             }
 
             @Override

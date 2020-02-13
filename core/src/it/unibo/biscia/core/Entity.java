@@ -69,6 +69,7 @@ public interface Entity {
      *
      */
     interface Eatable extends Entity {
+        int MAX_ENERGY = 3;
 
         /**
          * The energy gained eating the food.

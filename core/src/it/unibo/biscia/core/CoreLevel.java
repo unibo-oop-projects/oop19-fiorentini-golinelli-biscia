@@ -62,11 +62,11 @@ interface CoreLevel extends Level {
 
     Cell getNewSnakePosition();
 
-    Food getFood();
+    List<Entity> getFoods();
 
-    List<Wall> getWalls();
+    List<Entity> getWalls();
 
-    List<Snake> getSnakes();
+    List<Entity> getSnakes();
 
     void addEntity(Entity entity);
 

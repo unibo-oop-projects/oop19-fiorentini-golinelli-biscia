@@ -45,10 +45,13 @@ public interface Level {
     int getRows();
 
     /**
-     * extends Level with changing possibility end information utilities.
+     * extends Level with changing possibility.
      *
      */
     interface LevelManaged extends Level {
+
+        void setCardinal(int cardinal);
+
         /**
          * for all Movable on entities perform move.
          * 
@@ -58,12 +61,36 @@ public interface Level {
 
         Cell getCell(int col, int row);
 
-        default Cell getSideCell(final int col, final int row, final Direction direction) {
-            return this.getCell(col + direction.getStepCol(), row + direction.getStepRow());
-        }
-
         void addEntity(Entity entity);
 
         void removeEntity(Entity entity);
+    }
+
+    /**
+     * rich a level with various information getters.
+     *
+     */
+    interface LevelInformation extends LevelManaged {
+
+        Cell getSideCell(int col, int row, Direction direction);
+
+        List<Entity> entitiesOnCells(List<Cell> cells);
+
+        List<Entity> entitiesOnCell(Cell cell);
+
+        List<Cell> getOccupiedCells();
+
+        List<Cell> getFreeCells();
+
+        List<Cell> getFreeAreas(int width, int height);
+
+        List<Cell> getFreeSquares(int side);
+
+        List<Entity> getFood();
+
+        List<Entity> getWalls();
+
+        List<Entity> getSnakes();
+
     }
 }

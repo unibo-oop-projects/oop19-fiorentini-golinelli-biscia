@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+/**
+ * describe a functional interface for strategy of movement of entities.
+ */
+@FunctionalInterface
 interface MovementStrategy {
 
     /**
@@ -61,10 +65,6 @@ interface MovementStrategy {
         public List<Cell> move(final Level.LevelManaged level, final List<Cell> cells, final Direction direction) {
             return this.strategy.move(level, cells, direction);
         }
-
-        /**
-         * describe a functional interface for strategy of movement of entities.
-         */
 
     }
 

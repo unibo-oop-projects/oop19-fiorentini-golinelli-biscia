@@ -7,7 +7,8 @@ import java.util.Optional;
 /**
  * a simple implementation of sanake.
  */
-final class SnakeImpl extends EntityAbstract implements Snake {
+final class SnakeImpl extends EntityAbstract
+        implements Entity, Entity.Movable.Directable, Entity.Movable, Entity.Eater {
     private int increaseLength;
     private Optional<Direction> direction;
 
@@ -89,7 +90,6 @@ final class SnakeImpl extends EntityAbstract implements Snake {
         return this.direction;
     }
 
-    @Override
     public Direction getNaturalDirection() {
         if (this.getCells().size() > 1) {
             for (Direction d : Direction.values()) {
@@ -100,6 +100,11 @@ final class SnakeImpl extends EntityAbstract implements Snake {
         }
         return (this.getLevel().getSnakes().stream().filter(s -> !s.equals(this)).findAny().isEmpty() ? Direction.RIGHT
                 : Direction.LEFT);
+    }
+
+    @Override
+    public EntityType getType() {
+        return EntityType.SNAKE;
     }
 
 }

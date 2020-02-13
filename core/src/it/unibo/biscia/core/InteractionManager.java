@@ -5,9 +5,9 @@ import java.util.Map;
 
 interface InteractionManager {
 
-    Map<Snake, Food> getEat();
+    Map<Entity, Entity> getEat();
 
-    List<Snake> getDead();
+    List<Entity> getDead();
 
     List<Entity> getRemoved();
 

@@ -1,5 +1,7 @@
 package it.unibo.biscia.core;
 
+import it.unibo.biscia.core.Entity.Movable;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -82,7 +84,7 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
     @Override
     public List<Entity> performMovements() {
         return Collections.unmodifiableList(super.getEntities().stream().filter(e -> e instanceof Entity.Movable)
-                .filter(m -> ((Entity.Movable) m).getDirection().isPresent()).filter(m -> ((Entity.Movable) m).move())
+                .filter(m -> ((Entity.Movable) m).getDirection().isPresent()).filter(m -> ((Movable) m).move())
                 .collect(Collectors.toList()));
     }
 
@@ -111,15 +113,19 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
                 this.getCells().stream().filter(c -> !(occ.contains(c))).collect(Collectors.toList()));
     }
 
-    @Override
-    public final Food getFood() {
-        return super.getEntities().stream().filter(e -> e instanceof Food).map(e -> (Food) e).findAny().get();
+    private List<Entity> getEntityOfType(final EntityType type) {
+        return Collections.unmodifiableList(
+                super.getEntities().stream().filter(e -> e.getType().equals(type)).collect(Collectors.toList()));
     }
 
     @Override
-    public final List<Wall> getWalls() {
-        return Collections.unmodifiableList(super.getEntities().stream().filter(e -> e instanceof Wall)
-                .map(e -> (Wall) e).collect(Collectors.toList()));
+    public final List<Entity> getFoods() {
+        return getEntityOfType(EntityType.FOOD);
+    }
+
+    @Override
+    public final List<Entity> getWalls() {
+        return getEntityOfType(EntityType.WALL);
     }
 
     @Override
@@ -178,9 +184,8 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
     }
 
     @Override
-    public List<Snake> getSnakes() {
-        return Collections.unmodifiableList(super.getEntities().stream().filter(e -> e instanceof Snake)
-                .map(e -> (Snake) e).collect(Collectors.toList()));
+    public List<Entity> getSnakes() {
+        return this.getEntityOfType(EntityType.SNAKE);
 
     }
 }

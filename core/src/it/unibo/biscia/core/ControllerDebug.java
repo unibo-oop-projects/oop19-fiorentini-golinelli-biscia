@@ -13,7 +13,7 @@ import java.util.function.Function;
  * decorator for Controller with debugging utilities (out on console ecc ecc).
  *
  */
-public final class ControllerDebug implements Controller, StateObserver {
+final class ControllerDebug implements Controller, StateObserver {
 
     private final Controller controller;
     private final GenericEventSubject<StateObserver> stateSubject = new GenericEventSubjectImpl<>();
