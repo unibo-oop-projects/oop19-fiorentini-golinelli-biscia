@@ -20,7 +20,7 @@ public interface Entity {
      */
     default EntityType getType() {
         if (this instanceof Snake) {
-            return EntityType.BISCIA;
+            return EntityType.SNAKE;
         }
         if (this instanceof Food) {
             return EntityType.FOOD;
