@@ -1,4 +1,4 @@
-package it.unibo.biscia.view;
+package it.unibo.biscia.view.screens;
 
 import com.badlogic.gdx.Screen;
 
