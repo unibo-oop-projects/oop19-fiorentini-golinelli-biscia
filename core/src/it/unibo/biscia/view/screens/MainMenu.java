@@ -2,7 +2,7 @@ package it.unibo.biscia.view.screens;
 
 import com.badlogic.gdx.Screen;
 
-public class MainMenuScreeen implements Screen {
+public class MainMenu implements Screen {
 
     @Override
     public void show() {
