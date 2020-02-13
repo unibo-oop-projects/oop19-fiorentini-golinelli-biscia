@@ -29,15 +29,9 @@ final class InteractionManagerImpl implements InteractionManager {
             return;
         }
         this.dead = snakes.stream()
-<<<<<<< HEAD
-                .filter(s -> this.getIntersect((Entity) s).stream()
-                        .anyMatch(e -> e.getType().equals(EntityType.SNAKE) || e.getType().equals(EntityType.WALL)))
-                .distinct().peek(s -> this.removed.add((Entity) s)).collect(Collectors.toList());
-=======
                 .filter(s -> this.getIntersect(s).stream()
                         .anyMatch(e -> e.getType().equals(EntityType.SNAKE) || e.getType().equals(EntityType.WALL)))
                 .distinct().peek(s -> this.removed.add(s)).collect(Collectors.toList());
->>>>>>> feature-loadlevel
         for (var e : this.dead) {
             snakes.remove(e);
         }

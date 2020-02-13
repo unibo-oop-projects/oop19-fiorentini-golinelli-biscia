@@ -21,14 +21,6 @@ public interface Entity {
      * 
      * @return the type of entity
      */
-<<<<<<< HEAD
-    default EntityType getType() {
-        if (this instanceof Snake) {
-            return EntityType.SNAKE;
-        }
-        if (this instanceof Food) {
-            return EntityType.FOOD;
-=======
     EntityType getType();
 
     /**
@@ -56,7 +48,6 @@ public interface Entity {
          */
         interface Directable extends Movable {
             void setDirection(Optional<Direction> direction);
->>>>>>> feature-loadlevel
         }
     }
 
