@@ -44,4 +44,26 @@ public interface Level {
      */
     int getRows();
 
+    /**
+     * extends Level with changing possibility end information utilities.
+     *
+     */
+    interface LevelManaged extends Level {
+        /**
+         * for all Movable on entities perform move.
+         * 
+         * @return list of entities moved
+         */
+        List<Entity> performMovements();
+
+        Cell getCell(int col, int row);
+
+        default Cell getSideCell(final int col, final int row, final Direction direction) {
+            return this.getCell(col + direction.getStepCol(), row + direction.getStepRow());
+        }
+
+        void addEntity(Entity entity);
+
+        void removeEntity(Entity entity);
+    }
 }

@@ -332,7 +332,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         private volatile boolean stop = false;
         private final int interval;
 
-        public Timer(final int interval) {
+        Timer(final int interval) {
             if (interval < MIN_TIMER_SPEED) {
                 this.interval = MIN_TIMER_SPEED;
             } else {

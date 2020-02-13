@@ -81,8 +81,8 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     @Override
     public List<Entity> performMovements() {
-        return Collections.unmodifiableList(super.getEntities().stream().filter(e -> e instanceof Movable)
-                .filter(m -> ((Movable) m).getDirection().isPresent()).filter(m -> ((Movable) m).move())
+        return Collections.unmodifiableList(super.getEntities().stream().filter(e -> e instanceof Entity.Movable)
+                .filter(m -> ((Entity.Movable) m).getDirection().isPresent()).filter(m -> ((Entity.Movable) m).move())
                 .collect(Collectors.toList()));
     }
 

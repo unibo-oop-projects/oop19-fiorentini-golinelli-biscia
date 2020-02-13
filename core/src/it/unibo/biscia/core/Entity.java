@@ -47,7 +47,7 @@ public interface Entity {
          *
          */
         interface Directable extends Movable {
-
+            void setDirection(Optional<Direction> direction);
         }
     }
 

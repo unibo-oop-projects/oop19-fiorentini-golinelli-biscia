@@ -67,9 +67,9 @@ public class TestBiscia {
                     new InvalidParameterException(), "player names uniquenes");
             final List<String> names = Arrays.asList("Biscia", "Serpente", "Vipera");
             final Controller controller = // new ControllerDebug(
-                    new ControllerImpl(names, 0, false)
-            // )
-            ;
+                    new ControllerImpl(names, 0, false
+                    // )
+                    );
             // test for players
             players = controller.getPlayers();
             System.out.println(players);
@@ -86,7 +86,6 @@ public class TestBiscia {
                 private boolean iniziato = false;
                 private boolean pause = true;
                 private Level level;
-                private boolean gameover;
 
                 @Override
                 public void update(final List<Entity> entities) {
@@ -129,7 +128,7 @@ public class TestBiscia {
                 public void gameOver() {
                     System.out.println("test gameOver" + " Level=" + this.level);
                     assertTrue("Game over not in pause", this.pause);
-                    this.gameover = true;
+                    // this.gameover = true;
                 }
 
                 @Override
