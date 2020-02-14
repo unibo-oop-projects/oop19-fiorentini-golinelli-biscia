@@ -124,6 +124,8 @@ public interface Level {
 
         boolean isFreeSide(Cell cell, Direction direction, int length);
 
+        List<Cell> getArea(Cell cell, int width, int height);
+
     }
 
 }

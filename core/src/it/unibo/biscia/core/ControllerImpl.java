@@ -175,7 +175,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
             }
             this.level.addEntity((Entity) p.getSnake());
         });
-        this.level.addEntity(new FoodImpl(this.level, 1));
+        this.level.addEntity(this.entityFactory.makeCasualFood(1));
         this.pause = true;
         this.started = true;
         stateSubject.notify(o -> o.pause());
@@ -245,7 +245,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 }
             }
             if (((Entity.Eatable) food).getEnergy() < Entity.Eatable.MAX_ENERGY) {
-                Entity.Eatable newFood = new FoodImpl(this.level, ((Entity.Eatable) food).getEnergy() + 1);
+                Entity.Eatable newFood = this.entityFactory.makeCasualFood(((Entity.Eatable) food).getEnergy() + 1);
                 this.level.addEntity(newFood);
                 added.add((Entity) newFood);
             } else {
@@ -304,11 +304,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     this.level.removeEntity(this.level.getEntities().get(0));
                 }
                 this.level.setCardinal(this.level.getCardinal() + 1);
-                List<Cell> cells = this.level
-                        .getCells().stream().filter(c -> c.getCol() == 0 || c.getCol() == this.level.getCols() - 1
-                                || c.getRow() == 0 || c.getRow() == this.level.getRows() - 1)
-                        .collect(Collectors.toList());
-                Entity wall = new WallImpl(this.level, cells);
+                Entity wall = this.entityFactory.makeEdge();
                 this.level.addEntity(wall);
 
                 this.players.keySet().forEach(player -> {
@@ -317,13 +313,13 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     added.add((Entity) newSnake);
                     this.level.addEntity((Entity) newSnake);
                     this.players.put(player, Optional.empty());
-                    Entity.Eatable newFood = new FoodImpl(this.level, 1);
+                    Entity.Eatable newFood = this.entityFactory.makeCasualFood(1);
                     this.level.addEntity(newFood);
                     added.add((Entity) newFood);
                 });
                 while (this.level.getWalls().size() < this.level.getCardinal() - 1) {
-                    Entity food = new FoodImpl(this.level, 1);
-                    this.level.addEntity(new WallImpl(this.level, food.getCells().get(0),
+                    Entity food = this.entityFactory.makeCasualFood(1);
+                    this.level.addEntity(this.entityFactory.makeLinearWall(food.getCells().get(0),
                             this.level.getWalls().size() + 1, Direction.RIGHT));
                 }
 

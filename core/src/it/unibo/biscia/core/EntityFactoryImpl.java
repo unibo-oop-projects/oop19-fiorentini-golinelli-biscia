@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 final class EntityFactoryImpl implements EntityFactory {
@@ -110,6 +111,18 @@ final class EntityFactoryImpl implements EntityFactory {
             skipped = 0;
 
             List<Cell> newCells = this.movement.move(level, this.getCells(), this.direction.get());
+
+            if (newCells.size() == this.getCells().size()) {
+                boolean changed = false;
+                for (int i = 0; i < newCells.size() && !changed; i++) {
+                    if (!this.getCells().get(i).equals(newCells.get(i))) {
+                        changed = true;
+                    }
+                }
+                if (!changed) {
+                    return false;
+                }
+            }
             super.cells.clear();
             newCells.forEach(c -> super.cells.add(c));
             return true;
@@ -136,8 +149,9 @@ final class EntityFactoryImpl implements EntityFactory {
             if (direction.isPresent()) {
                 if (this.getCells().size() > 1) {
                     if (super.movement.equals(Movement.SLITHER)) {
-                        if (super.movement.move(EntityFactoryImpl.this.level, this.getCells(), super.direction.get())
-                                .get(0).equals(this.getCells().get(1))) {
+                        Cell newCell = super.movement.move(EntityFactoryImpl.this.level,
+                                Arrays.asList(this.getCells().get(0)), direction.get()).get(0);
+                        if (newCell.equals(this.getCells().get(1))) {
                             return;
                         }
                     }
@@ -150,15 +164,17 @@ final class EntityFactoryImpl implements EntityFactory {
 
     private class Snake extends EntityFactoryImpl.Entity
             implements it.unibo.biscia.core.Entity.Eater, it.unibo.biscia.core.Entity.Movable.Directable {
-        private static final int INITIAL_SIZE = 2;
+        private static final int INITIAL_SIZE = 3;
         private int increaseLength;
         private EntityFactoryImpl.Directable directable;
 
-        private Snake(final EntityFactoryImpl.Directable directable) {
+        private Snake(final EntityFactoryImpl.Directable directable, final int startEnergy) {
             super(directable.getCells(), EntityType.SNAKE);
             this.directable = directable;
-            this.increaseLength = INITIAL_SIZE - this.getCells().size();
-
+            this.increaseLength = startEnergy;
+            if (this.getCells().size() + this.increaseLength < INITIAL_SIZE) {
+                this.increaseLength = INITIAL_SIZE - this.getCells().size();
+            }
         }
 
         @Override
@@ -191,15 +207,29 @@ final class EntityFactoryImpl implements EntityFactory {
         }
 
         @Override
-        public void setDirection(Optional<Direction> direction) {
+        public void setDirection(final Optional<Direction> direction) {
             this.directable.setDirection(direction);
 
         }
 
         @Override
-        public void eat(int energy) {
+        public void eat(final int energy) {
             this.increaseLength = this.increaseLength + energy;
 
+        }
+    }
+
+    private class Food extends Entity implements it.unibo.biscia.core.Entity.Eatable {
+        private final int energy;
+
+        private Food(Entity entity, int energy) {
+            super(entity.cells, entity.getType());
+            this.energy = energy;
+        }
+
+        @Override
+        public int getEnergy() {
+            return this.energy;
         }
     }
 
@@ -215,34 +245,39 @@ final class EntityFactoryImpl implements EntityFactory {
 
     @Override
     public it.unibo.biscia.core.Entity.Movable.Directable makeBabySnake() {
-
-        return new Snake(new EntityFactoryImpl.Directable(
-                new EntityFactoryImpl.Entity(Arrays.asList(this.level.getNewSnakePosition()), EntityType.SNAKE),
-                Optional.empty(), 1, MovementStrategy.Movement.SLITHER));
+        return makeAdultSnake(Arrays.asList(this.level.getNewSnakePosition()), 0, Optional.empty());
     }
 
     @Override
-    public it.unibo.biscia.core.Entity.Movable.Directable makeAdultSnake(final List<Cell> cells) {
-        // it.unibo.biscia.core.Entity Auto-generated method stub
-        return null;
+    public it.unibo.biscia.core.Entity.Movable.Directable makeAdultSnake(final List<Cell> cells, final int energy,
+            final Optional<Direction> direction) {
+        return new Snake(new EntityFactoryImpl.Directable(new EntityFactoryImpl.Entity(cells, EntityType.SNAKE),
+                direction, 1, MovementStrategy.Movement.SLITHER), 0);
     }
 
     @Override
-    public it.unibo.biscia.core.Entity makeCasualFood(final int energy) {
-        // TODO Auto-generated method stub
-        return null;
+    public it.unibo.biscia.core.Entity.Eatable makeCasualFood(final int energy) {
+        List<Cell> cells = this.level.getFreeCells();
+        if (cells.isEmpty()) {
+            throw new IllegalStateException("no empty space");
+        }
+        Random random = new Random();
+        return new Eatable(new Entity(Arrays.asList(cells.get(random.nextInt(cells.size()))), EntityType.FOOD), energy);
     }
 
     @Override
     public it.unibo.biscia.core.Entity makeEdge() {
-        // TODO Auto-generated method stub
-        return null;
+        return makeWall(
+                this.level
+                        .getCells().stream().filter(c -> c.getCol() == 0 || c.getCol() == this.level.getCols() - 1
+                                || c.getRow() == 0 || c.getRow() == this.level.getRows() - 1)
+                        .collect(Collectors.toList()));
     }
 
     @Override
     public it.unibo.biscia.core.Entity makeLinearWall(final Cell start, final int length, final Direction direction) {
-        // TODO Auto-generated method stub
-        return null;
+        return makeWall(level.getArea(start, direction.getStepCol() == 0 ? 1 : length,
+                direction.getStepRow() == 0 ? 1 : length));
     }
 
     @Override

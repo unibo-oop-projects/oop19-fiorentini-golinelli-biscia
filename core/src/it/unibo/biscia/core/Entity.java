@@ -27,6 +27,7 @@ public interface Entity {
      * add to Entity methods for perform movements.
      *
      */
+
     interface Movable extends Entity {
         /**
          * calling for move object.
