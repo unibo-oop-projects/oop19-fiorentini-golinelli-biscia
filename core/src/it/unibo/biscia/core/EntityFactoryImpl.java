@@ -2,10 +2,12 @@ package it.unibo.biscia.core;
 
 import it.unibo.biscia.core.MovementStrategy.Movement;
 
+import java.util.Arrays;
 import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 final class EntityFactoryImpl implements EntityFactory {
 
@@ -13,9 +15,27 @@ final class EntityFactoryImpl implements EntityFactory {
         private final List<Cell> cells;
         private final EntityType type;
 
+        /**
+         * the list of cells (required not empty) do not contains duplicate, else throw
+         * IllegalArgumentException.
+         * 
+         * @param cells list of cell that compose entity
+         */
         private Entity(final List<Cell> cells, final EntityType type) {
-            this.cells = new LinkedList<>(cells);
+            this.cells = validateCells(cells);
             this.type = type;
+        }
+
+        private List<Cell> validateCells(final List<Cell> cells) {
+            Objects.requireNonNull(cells);
+            if (cells.isEmpty()) {
+                throw new IllegalArgumentException("cells needed");
+            }
+            if (cells.size() > 1 && cells.size() > cells.stream().distinct().count()) {
+                throw new IllegalArgumentException("duplicate cells not allowed");
+            }
+            return cells.stream().collect(Collectors.toList());
+
         }
 
         @Override
@@ -25,7 +45,15 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public EntityType getType() {
-            return this.getType();
+            return this.type;
+        }
+
+        protected boolean addCell(final Cell cell) {
+            if (!this.cells.contains(cell)) {
+                this.cells.add(cell);
+                return true;
+            }
+            return false;
         }
 
     }
@@ -53,6 +81,7 @@ final class EntityFactoryImpl implements EntityFactory {
         private Optional<Direction> direction;
         private final int interval;
         private final Movement movement;
+        private int skipped;
 
         /**
          * 
@@ -66,12 +95,24 @@ final class EntityFactoryImpl implements EntityFactory {
             this.direction = direction;
             this.interval = movementInterval;
             this.movement = movement;
+            this.skipped = 0;
         }
 
         @Override
-        public final boolean move() {
-            // TODO Auto-generated method stub
-            return false;
+        public boolean move() {
+            if (!this.direction.isPresent()) {
+                return false;
+            }
+            skipped++;
+            if (skipped < this.interval) {
+                return false;
+            }
+            skipped = 0;
+
+            List<Cell> newCells = this.movement.move(level, this.getCells(), this.direction.get());
+            super.cells.clear();
+            newCells.forEach(c -> super.cells.add(c));
+            return true;
         }
 
         @Override
@@ -81,7 +122,7 @@ final class EntityFactoryImpl implements EntityFactory {
 
     }
 
-    private final class Directable extends EntityFactoryImpl.Movable
+    private class Directable extends EntityFactoryImpl.Movable
             implements it.unibo.biscia.core.Entity.Movable.Directable {
         private Directable(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
                 final int movementInterval, final it.unibo.biscia.core.MovementStrategy.Movement movementStrategy) {
@@ -107,6 +148,61 @@ final class EntityFactoryImpl implements EntityFactory {
         }
     }
 
+    private class Snake extends EntityFactoryImpl.Entity
+            implements it.unibo.biscia.core.Entity.Eater, it.unibo.biscia.core.Entity.Movable.Directable {
+        private static final int INITIAL_SIZE = 2;
+        private int increaseLength;
+        private EntityFactoryImpl.Directable directable;
+
+        private Snake(final EntityFactoryImpl.Directable directable) {
+            super(directable.getCells(), EntityType.SNAKE);
+            this.directable = directable;
+            this.increaseLength = INITIAL_SIZE - this.getCells().size();
+
+        }
+
+        @Override
+        public List<Cell> getCells() {
+            return directable.getCells();
+        }
+
+        @Override
+        public EntityType getType() {
+            return EntityType.SNAKE;
+        }
+
+        @Override
+        public boolean move() {
+            Cell cell = this.getCells().get(this.getCells().size() - 1);
+            if (!this.directable.move()) {
+                return false;
+            }
+            if (this.increaseLength > 0) {
+                if (this.directable.addCell(cell)) {
+                    this.increaseLength--;
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public Optional<Direction> getDirection() {
+            return this.directable.getDirection();
+        }
+
+        @Override
+        public void setDirection(Optional<Direction> direction) {
+            this.directable.setDirection(direction);
+
+        }
+
+        @Override
+        public void eat(int energy) {
+            this.increaseLength = this.increaseLength + energy;
+
+        }
+    }
+
     private EntityFactoryImpl.Entity makeFromEntity(final it.unibo.biscia.core.Entity entity) {
         return new EntityFactoryImpl.Entity(entity.getCells(), entity.getType());
     }
@@ -118,13 +214,15 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     @Override
-    public it.unibo.biscia.core.Entity makeBabySnake() {
-        // TODO Auto-generated method stub
-        return null;
+    public it.unibo.biscia.core.Entity.Movable.Directable makeBabySnake() {
+
+        return new Snake(new EntityFactoryImpl.Directable(
+                new EntityFactoryImpl.Entity(Arrays.asList(this.level.getNewSnakePosition()), EntityType.SNAKE),
+                Optional.empty(), 1, MovementStrategy.Movement.SLITHER));
     }
 
     @Override
-    public it.unibo.biscia.core.Entity makeAdultSnake(final List<Cell> cells) {
+    public it.unibo.biscia.core.Entity.Movable.Directable makeAdultSnake(final List<Cell> cells) {
         // it.unibo.biscia.core.Entity Auto-generated method stub
         return null;
     }

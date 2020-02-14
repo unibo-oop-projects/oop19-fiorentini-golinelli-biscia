@@ -33,6 +33,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private final Map<Player.PlayerManaged, Optional<Direction>> players = new HashMap<>();
     private Timer timer;
     private Level.CoreLevel level;
+    private EntityFactory entityFactory;
 
     /**
      * make a new controller.
@@ -164,9 +165,11 @@ public final class ControllerImpl implements Controller, ActionObserver {
             throw new IllegalStateException();
         }
         this.level = new CoreLevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
+        entityFactory = new EntityFactoryImpl(this.level);
         this.level.setCardinal(1);
         this.players.forEach((p, s) -> {
-            p.setSnake(new SnakeImpl(this.level));
+            // p.setSnake(new SnakeImpl(this.level));
+            p.setSnake(this.entityFactory.makeBabySnake());
             if (this.speed.equals(Speed.STATIC)) {
                 ((Entity.Movable.Directable) p.getSnake()).setDirection(Optional.empty());
             }
@@ -261,7 +264,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 op.get().dead();
                 op.get().addPoints(Player.POINTS_FOR_DEAD);
                 if (op.get().getLives() > 0) {
-                    Entity.Movable.Directable newSnake = new SnakeImpl(this.level);
+                    Entity.Movable.Directable newSnake = this.entityFactory.makeBabySnake();
                     op.get().setSnake(newSnake);
                     added.add((Entity) newSnake);
                     this.level.addEntity((Entity) newSnake);
@@ -309,7 +312,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 this.level.addEntity(wall);
 
                 this.players.keySet().forEach(player -> {
-                    Entity.Movable.Directable newSnake = new SnakeImpl(this.level);
+                    Entity.Movable.Directable newSnake = this.entityFactory.makeBabySnake();
                     player.setSnake(newSnake);
                     added.add((Entity) newSnake);
                     this.level.addEntity((Entity) newSnake);

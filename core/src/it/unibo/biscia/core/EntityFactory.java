@@ -7,9 +7,9 @@ import java.util.List;
  *
  */
 interface EntityFactory {
-    Entity makeBabySnake();
+    Entity.Movable.Directable makeBabySnake();
 
-    Entity makeAdultSnake(List<Cell> cells);
+    Entity.Movable.Directable makeAdultSnake(List<Cell> cells);
 
     Entity makeCasualFood(int energy);
 
