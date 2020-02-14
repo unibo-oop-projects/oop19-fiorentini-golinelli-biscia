@@ -1,6 +1,7 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.MovementStrategy.Movement;
+import it.unibo.biscia.core.Entity.Movable.MovementStrategy;
+import it.unibo.biscia.core.Entity.Movable.MovementStrategy.Movement;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -59,21 +60,6 @@ final class EntityFactoryImpl implements EntityFactory {
 
     }
 
-    private final class Eatable extends EntityFactoryImpl.Entity implements it.unibo.biscia.core.Entity.Eatable {
-        private final int energy;
-
-        private Eatable(final EntityFactoryImpl.Entity entity, final int energy) {
-            super(entity.getCells(), entity.getType());
-            this.energy = energy;
-        }
-
-        @Override
-        public int getEnergy() {
-            // TODO Auto-generated method stub
-            return 0;
-        }
-    }
-
     /**
      * extends entity for add movements.
      *
@@ -91,7 +77,8 @@ final class EntityFactoryImpl implements EntityFactory {
          * @param movementInterval
          */
         private Movable(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
-                final int movementInterval, final it.unibo.biscia.core.MovementStrategy.Movement movement) {
+                final int movementInterval,
+                final it.unibo.biscia.core.Entity.Movable.MovementStrategy.Movement movement) {
             super(entity.getCells(), entity.getType());
             this.direction = direction;
             this.interval = movementInterval;
@@ -135,10 +122,11 @@ final class EntityFactoryImpl implements EntityFactory {
 
     }
 
-    private class Directable extends EntityFactoryImpl.Movable
+    private final class Directable extends EntityFactoryImpl.Movable
             implements it.unibo.biscia.core.Entity.Movable.Directable {
         private Directable(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
-                final int movementInterval, final it.unibo.biscia.core.MovementStrategy.Movement movementStrategy) {
+                final int movementInterval,
+                final it.unibo.biscia.core.Entity.Movable.MovementStrategy.Movement movementStrategy) {
             super(entity, direction, movementInterval, movementStrategy);
         }
 
@@ -162,7 +150,7 @@ final class EntityFactoryImpl implements EntityFactory {
         }
     }
 
-    private class Snake extends EntityFactoryImpl.Entity
+    private final class Snake extends EntityFactoryImpl.Entity
             implements it.unibo.biscia.core.Entity.Eater, it.unibo.biscia.core.Entity.Movable.Directable {
         private static final int INITIAL_SIZE = 3;
         private int increaseLength;
@@ -219,10 +207,10 @@ final class EntityFactoryImpl implements EntityFactory {
         }
     }
 
-    private class Food extends Entity implements it.unibo.biscia.core.Entity.Eatable {
+    private final class Eatable extends Entity implements it.unibo.biscia.core.Entity.Eatable {
         private final int energy;
 
-        private Food(Entity entity, int energy) {
+        private Eatable(final Entity entity, final int energy) {
             super(entity.cells, entity.getType());
             this.energy = energy;
         }
