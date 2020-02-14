@@ -1,5 +1,7 @@
 package it.unibo.biscia.core;
 
+import it.unibo.biscia.core.Level.CoreLevel;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -13,7 +15,7 @@ import java.util.stream.Stream;
  */
 final class FoodImpl implements Entity.Eatable {
     private final int value;
-    private final CoreLevel coreLevel;
+    private final Level.CoreLevel coreLevel;
     private final Cell cell;
 
     FoodImpl(final CoreLevel coreLevel, final int value) {

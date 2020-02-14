@@ -3,6 +3,7 @@ package it.unibo.biscia.core;
 import it.unibo.biscia.core.Entity.Movable;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -13,10 +14,15 @@ import java.util.stream.IntStream;
  * abstract implementation for Board.
  *
  */
-abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
+class CoreLevelAbstract implements Level.CoreLevel {
 
     private int level;
     private final List<List<Cell>> cells;
+
+    private final int cols;
+    private final int rows;
+    private int cardinal;
+    private final Set<Entity> entities = new HashSet<>();
 
     /**
      * basic constructor for empty board.
@@ -25,7 +31,11 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
      * @param rows number of rows
      */
     protected CoreLevelAbstract(final int cols, final int rows) {
-        super(cols, rows);
+        if (cols <= 0 || rows <= 0) {
+            throw new IllegalArgumentException();
+        }
+        this.cols = cols;
+        this.rows = rows;
         this.level = 0;
         this.cells = IntStream.range(0, cols).mapToObj(c -> IntStream.range(0, rows)
                 .mapToObj(r -> (Cell) new CellImpl(this, c, r)).collect(Collectors.toList()))
@@ -41,19 +51,57 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
      */
     protected CoreLevelAbstract(final int cols, final int rows, final List<Entity> entities) {
         this(cols, rows);
-        for (final var e : entities) {
-            super.addEntityToSet(e);
+        for (final var entity : entities) {
+            this.addEntity(entity);
         }
     }
 
     @Override
+    public final int getCols() {
+        return this.cols;
+    }
+
+    @Override
+    public final int getRows() {
+        return this.rows;
+    }
+
+    /**
+     * if coord exceed max o is minor of zero return a value for loop to other side.
+     * 
+     * @param coord just coordinate
+     * @param max   upper bound (not included)
+     * @return
+     */
+    private int rotateCoord(final int coord, final int max) {
+        int c = coord;
+        while (c < 0) {
+            c = c + max;
+        }
+        return c % max;
+    }
+
+    protected int rotateRow(final int row) {
+        return this.rotateCoord(row, this.rows);
+    }
+
+    protected int rotateCol(final int col) {
+        return this.rotateCoord(col, this.cols);
+    }
+
+    @Override
     public int getCardinal() {
-        return level;
+        return this.cardinal;
+    }
+
+    @Override
+    public List<Entity> getEntities() {
+        return Collections.unmodifiableList(this.entities.stream().collect(Collectors.toList()));
     }
 
     @Override
     public void setCardinal(final int cardinal) {
-        this.level = cardinal;
+        this.cardinal = cardinal;
     }
 
     protected final void setLevel(final int level) {
@@ -62,7 +110,7 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     @Override
     public final void addEntity(final Entity entity) {
-        super.addEntityToSet(entity);
+        this.entities.add(entity);
     }
 
     @Override
@@ -78,12 +126,12 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     @Override
     public Cell getCell(final int col, final int row) {
-        return this.cells.get(super.rotateCol(col)).get(super.rotateRow(row));
+        return this.cells.get(this.rotateCol(col)).get(this.rotateRow(row));
     }
 
     @Override
     public List<Entity> performMovements() {
-        return Collections.unmodifiableList(super.getEntities().stream().filter(e -> e instanceof Entity.Movable)
+        return Collections.unmodifiableList(this.entities.stream().filter(e -> e instanceof Entity.Movable)
                 .filter(m -> ((Entity.Movable) m).getDirection().isPresent()).filter(m -> ((Movable) m).move())
                 .collect(Collectors.toList()));
     }
@@ -115,7 +163,7 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     private List<Entity> getEntityOfType(final EntityType type) {
         return Collections.unmodifiableList(
-                super.getEntities().stream().filter(e -> e.getType().equals(type)).collect(Collectors.toList()));
+                this.entities.stream().filter(e -> e.getType().equals(type)).collect(Collectors.toList()));
     }
 
     @Override
@@ -130,7 +178,7 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
 
     @Override
     public final void removeEntity(final Entity entity) {
-        super.removeEntityFromSet(entity);
+        this.entities.remove(entity);
     }
 
     @Override
@@ -186,6 +234,60 @@ abstract class CoreLevelAbstract extends LevelAbstract implements CoreLevel {
     @Override
     public List<Entity> getSnakes() {
         return this.getEntityOfType(EntityType.SNAKE);
+    }
 
+    @Override
+    public List<Cell> getFreeAreas(final int width, final int height) {
+        return this.getCells().stream().filter(c -> this.isFreeArea(c, width, height)).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Cell> getFreeSquares(final int side) {
+        return this.getFreeAreas(side, side);
+    }
+
+    @Override
+    public boolean isFreeArea(final Cell cell, final int width, final int height) {
+        if (!this.isFreeCell(cell)) {
+            return false;
+        }
+        Cell c = cell;
+        for (int i = 0; i < width; i++) {
+            if (!this.isFreeSide(c, Direction.DOWN, height)) {
+                return false;
+            }
+            c = this.getSideCell(c, Direction.RIGHT);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean isFreeSide(final Cell cell, final Direction direction, final int length) {
+
+        if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT) && length >= this.getCols()) {
+            return false;
+        }
+        if (direction.equals(Direction.RIGHT) || direction.equals(Direction.RIGHT) && length >= this.getRows()) {
+            return false;
+        }
+
+        if (!this.isFreeCell(cell)) {
+            return false;
+        }
+
+        Cell sideCell = this.getSideCell(cell, direction);
+        if (this.getOccupiedCells().contains(cell)) {
+            return false;
+        }
+        if (length == 1) {
+            return true;
+        }
+        return this.isFreeSide(sideCell, direction, length - 1);
+    }
+
+    @Override
+    public boolean isFreeCell(final Cell cell) {
+        return this.getEntities().stream().flatMap(e -> e.getCells().stream()).filter(c -> c.equals(cell)).findAny()
+                .isEmpty();
     }
 }

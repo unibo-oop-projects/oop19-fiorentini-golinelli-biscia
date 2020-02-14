@@ -19,7 +19,7 @@ final class SnakeImpl extends EntityAbstract
      * @param cells cells to compose snake
      * @param name  name of snake
      */
-    SnakeImpl(final CoreLevel level, final List<Cell> cells) {
+    SnakeImpl(final Level.CoreLevel level, final List<Cell> cells) {
         super(level, cells);
         if (cells.size() == 1) {
             this.increaseLength = 1;
@@ -36,7 +36,7 @@ final class SnakeImpl extends EntityAbstract
      * @param cells cells to compose snake
      * @param name  name of snake
      */
-    SnakeImpl(final CoreLevel level) {
+    SnakeImpl(final Level.CoreLevel level) {
         this(level, Arrays.asList(level.getNewSnakePosition()));
     }
 

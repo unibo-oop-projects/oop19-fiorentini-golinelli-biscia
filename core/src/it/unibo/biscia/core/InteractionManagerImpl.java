@@ -13,10 +13,10 @@ final class InteractionManagerImpl implements InteractionManager {
     private final List<Entity> dead;
     private final List<Entity> removed = new LinkedList<>();
     private final List<Entity> updated = new LinkedList<>();
-    private final CoreLevel coreLevel;
+    private final Level.CoreLevel coreLevel;
     private final List<Entity> moved;
 
-    InteractionManagerImpl(final CoreLevel coreLevel, final List<Entity> movedEntities) {
+    InteractionManagerImpl(final Level.CoreLevel coreLevel, final List<Entity> movedEntities) {
         this.coreLevel = coreLevel;
         this.moved = movedEntities;
         List<Entity> snakes = new LinkedList<>(coreLevel.getSnakes());

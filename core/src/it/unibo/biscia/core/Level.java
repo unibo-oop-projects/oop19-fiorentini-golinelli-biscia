@@ -45,12 +45,45 @@ public interface Level {
     int getRows();
 
     /**
-     * extends Level with changing possibility.
+     * Additional functions for internal use.
      *
      */
-    interface LevelManaged extends Level {
+    interface CoreLevel extends Level {
 
-        void setCardinal(int cardinal);
+        /**
+         * Get a single cell on board.
+         * 
+         * @param col index of column
+         * @param row index of row
+         * @return a single cell at coordinate indicated
+         */
+        Cell getCell(int col, int row);
+
+        /**
+         * return the full sequences of cell of a column.
+         * 
+         * @return list of all cells grid
+         */
+        List<Cell> getCells();
+
+        /**
+         * return the cell to the side of passed cell.
+         * 
+         * @param col       column index of cell to start
+         * @param row       row index of cell to start
+         * @param direction side to request
+         * @return cell at side indicated
+         */
+        Cell getSideCell(int col, int row, Direction direction);
+
+        /**
+         * return the cell to the side of passed cell.
+         * 
+         * @param cell      cell to start
+         * @param direction side to request
+         * @return cell at side indicated
+         */
+        Cell getSideCell(Cell cell, Direction direction);
 
         /**
          * for all Movable on entities perform move.
@@ -59,20 +92,7 @@ public interface Level {
          */
         List<Entity> performMovements();
 
-        Cell getCell(int col, int row);
-
-        void addEntity(Entity entity);
-
-        void removeEntity(Entity entity);
-    }
-
-    /**
-     * rich a level with various information getters.
-     *
-     */
-    interface LevelInformation extends LevelManaged {
-
-        Cell getSideCell(int col, int row, Direction direction);
+        void setCardinal(int cardinal);
 
         List<Entity> entitiesOnCells(List<Cell> cells);
 
@@ -82,15 +102,28 @@ public interface Level {
 
         List<Cell> getFreeCells();
 
-        List<Cell> getFreeAreas(int width, int height);
+        Cell getNewSnakePosition();
 
-        List<Cell> getFreeSquares(int side);
-
-        List<Entity> getFood();
+        List<Entity> getFoods();
 
         List<Entity> getWalls();
 
         List<Entity> getSnakes();
 
+        void addEntity(Entity entity);
+
+        void removeEntity(Entity entity);
+
+        List<Cell> getFreeAreas(int width, int height);
+
+        List<Cell> getFreeSquares(int side);
+
+        boolean isFreeCell(Cell cell);
+
+        boolean isFreeArea(Cell cell, int width, int height);
+
+        boolean isFreeSide(Cell cell, Direction direction, int length);
+
     }
+
 }

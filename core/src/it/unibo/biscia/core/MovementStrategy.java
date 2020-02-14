@@ -18,7 +18,7 @@ interface MovementStrategy {
      * @param direction direction of movement
      * @return the new list of cells moved
      */
-    List<Cell> move(Level.LevelManaged level, List<Cell> cells, Direction direction);
+    List<Cell> move(Level.CoreLevel level, List<Cell> cells, Direction direction);
 
     /**
      * possible type of movement of a entity on the grid.
@@ -29,11 +29,11 @@ interface MovementStrategy {
         /**
          * no movement.
          */
-        NONE((final Level.LevelManaged level, final List<Cell> cells, final Direction direction) -> cells),
+        NONE((final Level.CoreLevel level, final List<Cell> cells, final Direction direction) -> cells),
         /**
          * all parts moved on direction.
          */
-        TRANSLATE((final Level.LevelManaged level, final List<Cell> cells, final Direction direction) -> {
+        TRANSLATE((final Level.CoreLevel level, final List<Cell> cells, final Direction direction) -> {
             return cells.stream().map(cell -> level.getCell(cell.getCol() + direction.getStepCol(),
                     cell.getRow() + direction.getStepRow())).collect(Collectors.toList());
         }),
@@ -41,7 +41,7 @@ interface MovementStrategy {
          * the first part (cell) of entity move on direction and other substitute the
          * position of previous part.
          */
-        SLITHER((final Level.LevelManaged level, List<Cell> cells, Direction direction) -> {
+        SLITHER((final Level.CoreLevel level, List<Cell> cells, Direction direction) -> {
             return IntStream.range(0, cells.size())
                     .mapToObj(i -> (Cell) (i == 0 ? level.getCell(cells.get(0).getCol() + direction.getStepCol(),
                             cells.get(0).getRow() + direction.getStepRow()) : cells.get(i - 1)))
@@ -62,7 +62,7 @@ interface MovementStrategy {
          * @param direction
          * @return
          */
-        public List<Cell> move(final Level.LevelManaged level, final List<Cell> cells, final Direction direction) {
+        public List<Cell> move(final Level.CoreLevel level, final List<Cell> cells, final Direction direction) {
             return this.strategy.move(level, cells, direction);
         }
 

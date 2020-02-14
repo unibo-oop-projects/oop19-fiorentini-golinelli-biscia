@@ -14,7 +14,7 @@ class WallImpl extends EntityAbstract implements Entity {
      * @param level the level over make the wall
      * @param cells the cells of entity
      */
-    WallImpl(final CoreLevel level, final List<Cell> cells) {
+    WallImpl(final Level.CoreLevel level, final List<Cell> cells) {
         super(level, cells);
     }
 
@@ -26,7 +26,7 @@ class WallImpl extends EntityAbstract implements Entity {
      * @param length    length of entity
      * @param direction direction to develop
      */
-    WallImpl(final CoreLevel level, final Cell startCell, final int length, final Direction direction) {
+    WallImpl(final Level.CoreLevel level, final Cell startCell, final int length, final Direction direction) {
         super(level, startCell, length, direction);
     }
 

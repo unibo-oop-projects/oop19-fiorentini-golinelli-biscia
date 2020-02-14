@@ -32,7 +32,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private boolean started;
     private final Map<Player.PlayerManaged, Optional<Direction>> players = new HashMap<>();
     private Timer timer;
-    private CoreLevel level;
+    private Level.CoreLevel level;
 
     /**
      * make a new controller.
@@ -319,8 +319,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     added.add((Entity) newFood);
                 });
                 while (this.level.getWalls().size() < this.level.getCardinal() - 1) {
-                    Entity Food = new FoodImpl(this.level, 1);
-                    this.level.addEntity(new WallImpl(this.level, Food.getCells().get(0),
+                    Entity food = new FoodImpl(this.level, 1);
+                    this.level.addEntity(new WallImpl(this.level, food.getCells().get(0),
                             this.level.getWalls().size() + 1, Direction.RIGHT));
                 }
 

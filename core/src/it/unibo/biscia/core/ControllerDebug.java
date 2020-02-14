@@ -23,7 +23,7 @@ final class ControllerDebug implements Controller, StateObserver {
      * 
      * @param controller controller to decorate
      */
-    public ControllerDebug(final Controller controller) {
+    ControllerDebug(final Controller controller) {
         this.controller = controller;
         controller.attachStateObserver(this);
     }
