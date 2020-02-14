@@ -48,7 +48,9 @@ public interface Level {
      * Additional functions for internal use.
      *
      */
-    interface CoreLevel extends Level {
+    interface LevelManaged extends Level {
+
+        void setCardinal(int cardinal);
 
         /**
          * Get a single cell on board.
@@ -58,13 +60,6 @@ public interface Level {
          * @return a single cell at coordinate indicated
          */
         Cell getCell(int col, int row);
-
-        /**
-         * return the full sequences of cell of a column.
-         * 
-         * @return list of all cells grid
-         */
-        List<Cell> getCells();
 
         /**
          * return the cell to the side of passed cell.
@@ -86,13 +81,28 @@ public interface Level {
         Cell getSideCell(Cell cell, Direction direction);
 
         /**
+         * return the full sequences of cells.
+         * 
+         * @return list of all cells grid
+         */
+        List<Cell> getCells();
+
+        void addEntity(Entity entity);
+
+        void removeEntity(Entity entity);
+
+        List<Entity> getFoods();
+
+        List<Entity> getWalls();
+
+        List<Entity> getSnakes();
+
+        /**
          * for all Movable on entities perform move.
          * 
          * @return list of entities moved
          */
         List<Entity> performMovements();
-
-        void setCardinal(int cardinal);
 
         List<Entity> entitiesOnCells(List<Cell> cells);
 
@@ -103,16 +113,6 @@ public interface Level {
         List<Cell> getFreeCells();
 
         Cell getNewSnakePosition();
-
-        List<Entity> getFoods();
-
-        List<Entity> getWalls();
-
-        List<Entity> getSnakes();
-
-        void addEntity(Entity entity);
-
-        void removeEntity(Entity entity);
 
         List<Cell> getFreeAreas(int width, int height);
 

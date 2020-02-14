@@ -1,7 +1,7 @@
 package it.unibo.biscia.core;
 
 import it.unibo.biscia.core.Entity.Movable;
-import it.unibo.biscia.core.Level.CoreLevel;
+import it.unibo.biscia.core.Level.LevelManaged;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-class CoreLevelImpl implements CoreLevel {
+class CoreLevelImpl implements LevelManaged {
 
     private int level;
     private final List<List<Cell>> cells;

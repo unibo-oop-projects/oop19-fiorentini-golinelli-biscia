@@ -1,12 +1,12 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Level.CoreLevel;
+import it.unibo.biscia.core.Level.LevelManaged;
 
 import java.util.Objects;
 
 final class CellImpl implements Cell {
 
-    private final Level.CoreLevel level;
+    private final Level.LevelManaged level;
     private final int col;
     private final int row;
     private final int hashCache;
@@ -19,7 +19,7 @@ final class CellImpl implements Cell {
      * @param col   positive column index of cell
      * @param row   positive row index of cell
      */
-    CellImpl(final CoreLevel level, final int col, final int row) {
+    CellImpl(final LevelManaged level, final int col, final int row) {
         if (col < 0 || row < 0) {
             throw new IllegalArgumentException();
         }

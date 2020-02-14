@@ -32,7 +32,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private boolean started;
     private final Map<Player.PlayerManaged, Optional<Direction>> players = new HashMap<>();
     private Timer timer;
-    private Level.CoreLevel level;
+    private Level.LevelManaged level;
     private EntityFactory entityFactory;
 
     /**
@@ -164,6 +164,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (this.started) {
             throw new IllegalStateException();
         }
+        new LevelFactoryImpl().getFromFile("dfff");
         this.level = new CoreLevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         entityFactory = new EntityFactoryImpl(this.level);
         this.level.setCardinal(1);

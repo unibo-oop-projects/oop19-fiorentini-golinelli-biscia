@@ -1,6 +1,6 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Level.CoreLevel;
+import it.unibo.biscia.core.Level.LevelManaged;
 
 import java.util.Collections;
 import java.util.List;
@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 abstract class EntityAbstract implements Entity {
 
     private final List<Cell> cells;
-    private final Level.CoreLevel level;
+    private final Level.LevelManaged level;
 
     /**
      * the list of cells (required not empty) do not contains duplicate, else throw
@@ -19,7 +19,7 @@ abstract class EntityAbstract implements Entity {
      * 
      * @param cells list of cell that compose entity
      */
-    protected EntityAbstract(final Level.CoreLevel level, final List<Cell> cells) {
+    protected EntityAbstract(final Level.LevelManaged level, final List<Cell> cells) {
         this.level = level;
         this.cells = validateCells(cells);
     }
@@ -31,7 +31,7 @@ abstract class EntityAbstract implements Entity {
      * @param length    length of entity
      * @param direction direction to develop
      */
-    protected EntityAbstract(final Level.CoreLevel level, final Cell startCell, final int length,
+    protected EntityAbstract(final Level.LevelManaged level, final Cell startCell, final int length,
             final Direction direction) {
         this.level = level;
         this.cells = validateCells(Stream.iterate(startCell, c -> this.level.getSideCell(c, direction)).limit(length)
@@ -55,7 +55,7 @@ abstract class EntityAbstract implements Entity {
      * 
      * @return
      */
-    protected final CoreLevel getLevel() {
+    protected final LevelManaged getLevel() {
         return this.level;
     }
 

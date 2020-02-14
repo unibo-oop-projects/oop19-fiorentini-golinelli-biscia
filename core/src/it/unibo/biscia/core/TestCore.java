@@ -15,7 +15,7 @@ public class TestCore {
      */
     @Test
     public void testLevel() {
-        final Level.CoreLevel cl = new CoreLevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
+        final Level.LevelManaged cl = new CoreLevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         final Level l = (Level) cl;
         assertEquals(Level.MIN_COLS, cl.getCols(), "number of cols");
         assertEquals(Level.MIN_ROWS, cl.getRows(), "number of rows");

@@ -225,9 +225,9 @@ final class EntityFactoryImpl implements EntityFactory {
         return new EntityFactoryImpl.Entity(entity.getCells(), entity.getType());
     }
 
-    private final Level.CoreLevel level;
+    private final Level.LevelManaged level;
 
-    EntityFactoryImpl(final Level.CoreLevel level) {
+    EntityFactoryImpl(final Level.LevelManaged level) {
         this.level = level;
     }
 
