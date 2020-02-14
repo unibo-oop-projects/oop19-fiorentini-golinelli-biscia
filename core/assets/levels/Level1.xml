@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Level cols="80" rows="60">
+	<Wall>
+		<Cell col="1" row="1">
+		<Cell col="1" row="2">
+	</Wall>
+</Level>
