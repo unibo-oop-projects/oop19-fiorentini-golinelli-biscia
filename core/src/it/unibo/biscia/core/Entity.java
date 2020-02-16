@@ -64,7 +64,7 @@ public interface Entity {
              * @param direction direction of movement
              * @return the new list of cells moved
              */
-            List<Cell> move(Level.LevelManaged level, List<Cell> cells, Direction direction);
+            List<Cell> move(Level level, List<Cell> cells, Direction direction);
 
             /**
              * possible type of movement of a entity on the grid.
@@ -75,11 +75,11 @@ public interface Entity {
                 /**
                  * no movement.
                  */
-                NONE((final Level.LevelManaged level, final List<Cell> cells, final Direction direction) -> cells),
+                NONE((final Level level, final List<Cell> cells, final Direction direction) -> cells),
                 /**
                  * all parts moved on direction.
                  */
-                TRANSLATE((final Level.LevelManaged level, final List<Cell> cells, final Direction direction) -> {
+                TRANSLATE((final Level level, final List<Cell> cells, final Direction direction) -> {
                     return cells.stream().map(cell -> level.getCell(cell.getCol() + direction.getStepCol(),
                             cell.getRow() + direction.getStepRow())).collect(Collectors.toList());
                 }),
@@ -87,7 +87,7 @@ public interface Entity {
                  * the first part (cell) of entity move on direction and other substitute the
                  * position of previous part.
                  */
-                SLITHER((final Level.LevelManaged level, List<Cell> cells, Direction direction) -> {
+                SLITHER((final Level level, final List<Cell> cells, final Direction direction) -> {
                     return IntStream
                             .range(0,
                                     cells.size())
@@ -111,7 +111,7 @@ public interface Entity {
                  * @param direction
                  * @return
                  */
-                public List<Cell> move(final Level.LevelManaged level, final List<Cell> cells, final Direction direction) {
+                public List<Cell> move(final Level level, final List<Cell> cells, final Direction direction) {
                     return this.strategy.move(level, cells, direction);
                 }
 
@@ -139,7 +139,7 @@ public interface Entity {
      *
      */
     interface Eatable extends Entity {
-        int MAX_ENERGY = 3;
+        int MAX_ENERGY = 9;
 
         /**
          * The energy gained eating the food.

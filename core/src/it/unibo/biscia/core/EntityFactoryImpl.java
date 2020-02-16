@@ -221,10 +221,6 @@ final class EntityFactoryImpl implements EntityFactory {
         }
     }
 
-    private EntityFactoryImpl.Entity makeFromEntity(final it.unibo.biscia.core.Entity entity) {
-        return new EntityFactoryImpl.Entity(entity.getCells(), entity.getType());
-    }
-
     private final Level.LevelManaged level;
 
     EntityFactoryImpl(final Level.LevelManaged level) {

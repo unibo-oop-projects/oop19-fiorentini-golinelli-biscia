@@ -11,11 +11,16 @@ import java.util.List;
  */
 public interface Controller extends ActionObserver, StateSubject {
     /**
+     * max speed for game.
+     */
+    int MAX_SPEED = 100;
+
+    /**
      * possibles speed for game.
      *
      */
     enum Speed {
-        STATIC, VERY_SLOW, SLOW, NORMAL, FAST, VERY_FAST, MAX;
+        STATIC, SPEED1, SPEED2, SPEED3, SPEED4, SPEED5, SPEED6, SPEED7, SPEED8, SPEED9, MAX;
     }
 
     /**

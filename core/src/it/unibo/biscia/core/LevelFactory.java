@@ -1,11 +1,10 @@
 package it.unibo.biscia.core;
 
 interface LevelFactory {
-    Level getFirstLevel();
 
-    Level getLevel(int cardinal);
+    Level.LevelManaged getFirstLevel();
 
-    Level getNextLevel(Level level);
+    Level.LevelManaged getLevel(int cardinal);
 
-    Level getFromFile(String filename);
+    Level.LevelManaged getNextLevel(Level level);
 }

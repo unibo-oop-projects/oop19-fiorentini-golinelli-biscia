@@ -1,5 +1,9 @@
 package it.unibo.biscia;
 
+import it.unibo.biscia.core.ControllerImpl;
+
+import java.util.Arrays;
+
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
@@ -18,6 +22,8 @@ public final class Biscia extends ApplicationAdapter {
     public void create() {
         batch = new SpriteBatch();
         img = new Texture("badlogic.jpg");
+        it.unibo.biscia.core.Controller c = new ControllerImpl(Arrays.asList("Piero"), 1, true);
+
     }
 
     @Override

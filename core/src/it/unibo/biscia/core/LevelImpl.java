@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-class CoreLevelImpl implements LevelManaged {
+class LevelImpl implements LevelManaged {
 
     private int level;
     private final List<List<Cell>> cells;
@@ -23,12 +23,19 @@ class CoreLevelImpl implements LevelManaged {
     private final Set<Entity> entities = new HashSet<>();
 
     /**
+     * basic constructor for empty board at min size.
+     */
+    protected LevelImpl() {
+        this(Level.MIN_COLS, Level.MIN_ROWS);
+    }
+
+    /**
      * basic constructor for empty board.
      * 
      * @param cols number of columns
      * @param rows number of rows
      */
-    protected CoreLevelImpl(final int cols, final int rows) {
+    protected LevelImpl(final int cols, final int rows) {
         if (cols <= 0 || rows <= 0) {
             throw new IllegalArgumentException();
         }
@@ -47,7 +54,7 @@ class CoreLevelImpl implements LevelManaged {
      * @param rows     number of rows
      * @param entities to start
      */
-    protected CoreLevelImpl(final int cols, final int rows, final List<Entity> entities) {
+    protected LevelImpl(final int cols, final int rows, final List<Entity> entities) {
         this(cols, rows);
         for (final var entity : entities) {
             this.addEntity(entity);
@@ -108,6 +115,14 @@ class CoreLevelImpl implements LevelManaged {
 
     @Override
     public final void addEntity(final Entity entity) {
+        final var occ = this.getOccupiedCells().stream().distinct().collect(Collectors.toSet());
+        entity.getCells().forEach(c -> {
+            if (occ.contains(c)) {
+                System.out.println("entities on busy cell entitycells=" + entity.getCells() + " occupied=" + occ);
+                throw new IllegalArgumentException();
+            }
+        });
+
         this.entities.add(entity);
     }
 
@@ -293,7 +308,7 @@ class CoreLevelImpl implements LevelManaged {
     public List<Cell> getArea(final Cell cell, final int width, final int height) {
         int w = Math.abs(width);
         int h = Math.abs(height);
-        if (w >= this.getCols() || h >= this.getRows()) {
+        if (w > this.getCols() || h > this.getRows()) {
             throw new IllegalArgumentException();
         }
         return Stream.iterate(cell, c -> this.getSideCell(c, width > 0 ? Direction.RIGHT : Direction.LEFT)).limit(w)
