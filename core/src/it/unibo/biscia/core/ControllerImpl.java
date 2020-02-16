@@ -46,7 +46,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
      * @param increaseSpeed if speed increase between levels
      */
     public ControllerImpl(final List<String> players, final int initialSpeed, final boolean increaseSpeed) {
-        this.levelFactory = new LevelFactoryImpl("");
+        final String sep = System.getProperty("file.separator");
+        this.levelFactory = new LevelFactoryImpl(
+                System.getProperty("user.dir") + sep + ".." + sep + "core" + sep + "assets" + sep + "levels" + sep);
         if (initialSpeed < 0 || initialSpeed > Controller.MAX_SPEED) {
             throw new IllegalArgumentException();
         }

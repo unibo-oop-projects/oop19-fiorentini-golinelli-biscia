@@ -24,6 +24,7 @@ class LevelFactoryImpl implements LevelFactory {
 
     LevelFactoryImpl(final String path) {
         levelPath = path;
+        System.out.println(path);
     }
 
     private Level.LevelManaged getEmptyLevel(final int cardinal) {
