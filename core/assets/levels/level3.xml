@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Level cols="80" rows="60">
 	<Wall>
-		<Cell col="54" row="1" />
-		<Cell col="1" row="2" />
+		<Cell col="1" row="1" />
+		<Cell col="2" row="2" />
+		<Cell col="3" row="3" />
+		<Cell col="4" row="4" />
+		<Cell col="5" row="5" />
+		<Cell col="6" row="6" />
+		<Cell col="7" row="7" />
+		<Cell col="8" row="8" />
+		<Cell col="9" row="9" />
+		<Cell col="10" row="10" />
 	</Wall>
 </Level>

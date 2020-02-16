@@ -91,18 +91,13 @@ public interface Level {
 
         void removeEntity(Entity entity);
 
-        List<Entity> getFoods();
+        List<Entity.Eatable> getEatables();
 
         List<Entity> getWalls();
 
-        List<Entity> getSnakes();
+        List<Entity.Movable> getMovables();
 
-        /**
-         * for all Movable on entities perform move.
-         * 
-         * @return list of entities moved
-         */
-        List<Entity> performMovements();
+        List<Entity.Movable.Directable> getDirectables();
 
         List<Entity> entitiesOnCells(List<Cell> cells);
 

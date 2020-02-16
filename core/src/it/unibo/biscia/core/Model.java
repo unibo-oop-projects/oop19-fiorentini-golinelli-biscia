@@ -3,7 +3,9 @@ package it.unibo.biscia.core;
 import java.util.List;
 import java.util.Map;
 
-interface InteractionManager {
+interface Model {
+
+    boolean performMovement(Map<Entity, Direction> commands);
 
     Map<Entity, Entity> getEat();
 
@@ -12,4 +14,5 @@ interface InteractionManager {
     List<Entity> getRemoved();
 
     List<Entity> getUpdated();
+
 }

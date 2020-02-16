@@ -143,13 +143,6 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
-    public List<Entity> performMovements() {
-        return Collections.unmodifiableList(this.entities.stream().filter(e -> e instanceof Entity.Movable)
-                .filter(m -> ((Entity.Movable) m).getDirection().isPresent()).filter(m -> ((Movable) m).move())
-                .collect(Collectors.toList()));
-    }
-
-    @Override
     public List<Entity> entitiesOnCells(final List<Cell> cells) {
         return Collections.unmodifiableList(
                 cells.stream().flatMap(c -> this.entitiesOnCell(c).stream()).distinct().collect(Collectors.toList()));
@@ -180,13 +173,18 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
-    public final List<Entity> getFoods() {
-        return getEntityOfType(EntityType.FOOD);
+    public final List<Entity.Eatable> getEatables() {
+
+        return this.entities.stream().filter(e -> e instanceof Entity.Eatable).map(e -> (Entity.Eatable) e)
+                .collect(Collectors.toList());
     }
 
     @Override
     public final List<Entity> getWalls() {
-        return getEntityOfType(EntityType.WALL);
+
+        return this.entities.stream().filter(e -> !(e instanceof Entity.Eatable))
+                .filter(e -> !(e instanceof Entity.Movable.Directable)).collect(Collectors.toList());
+
     }
 
     @Override
@@ -220,7 +218,7 @@ class LevelImpl implements LevelManaged {
     @Override
     public final Cell getNewSnakePosition() {
         Cell cell;
-        if (!this.getSnakes().isEmpty()) {
+        if (!this.getDirectables().isEmpty()) {
             cell = this.getCell(this.getCols() / 3 / 2, this.getRows() / 2);
         } else {
             cell = this.getCell(this.getCols() / 3, this.getRows() / 2);
@@ -245,8 +243,16 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
-    public List<Entity> getSnakes() {
-        return this.getEntityOfType(EntityType.SNAKE);
+    public List<Movable> getMovables() {
+        return this.entities.stream().filter(e -> e instanceof Entity.Movable).map(e -> (Entity.Movable) e)
+                .collect(Collectors.toList());
+
+    }
+
+    @Override
+    public List<Entity.Movable.Directable> getDirectables() {
+        return this.getMovables().stream().filter(e -> e instanceof Entity.Movable.Directable)
+                .map(e -> (Entity.Movable.Directable) e).collect(Collectors.toList());
     }
 
     @Override

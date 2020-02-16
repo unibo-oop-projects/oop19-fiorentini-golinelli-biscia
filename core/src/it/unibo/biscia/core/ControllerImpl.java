@@ -34,6 +34,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private Level.LevelManaged level;
     private EntityFactory entityFactory;
     private LevelFactory levelFactory;
+    private Model model;
 
     /**
      * make a new controller.
@@ -198,6 +199,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         final List<Boolean> gameOver = new LinkedList<>();
         final List<Level.LevelManaged> newLevel = new LinkedList<>();
         verifyIsStarted();
+        // if game has speed then setting thec default direction for any player
         if (!this.speed.equals(Speed.STATIC)) {
             for (var p : this.players.keySet()) {
                 if (!Objects.isNull(p.getSnake()) && this.players.get(p).isEmpty()) {
@@ -220,19 +222,26 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 ((Entity.Movable.Directable) player.getSnake()).setDirection(direction);
             }
         });
-        List<Entity> moved = new LinkedList<>(this.level.performMovements());
-        if (this.speed.equals(Speed.STATIC)) {
-            for (var p : this.players.keySet()) {
-                this.players.replace(p, Optional.empty());
-                if (!Objects.isNull(p.getSnake())) {
-                    ((Entity.Movable.Directable) p.getSnake()).setDirection(Optional.empty());
-                }
+        if (Objects.isNull(this.model)) {
+            this.model = new ModelImpl(this.level, !this.speed.equals(Speed.STATIC));
+        }
+        // make a list of command from players
+        Map<Entity, Direction> commands = new HashMap<>();
+        this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
+                .filter(e -> !Objects.isNull(e.getKey().getSnake()))
+                .forEach(e -> commands.put(e.getKey().getSnake(), e.getValue().get()));
+        for (var p : this.players.keySet()) {
+            this.players.replace(p, Optional.empty());
+            if (!Objects.isNull(p.getSnake())) {
+                ((Entity.Movable.Directable) p.getSnake()).setDirection(Optional.empty());
             }
         }
-        InteractionManager m = new InteractionManagerImpl(this.level, moved);
+        if (!model.performMovement(commands)) {
+            return;
+        }
         Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
         List<Entity> added = new LinkedList<>();
-        m.getEat().forEach((snake, food) -> {
+        this.model.getEat().forEach((snake, food) -> {
             this.level.removeEntity(food);
             var op = this.getPlayerBySnake(snake);
             if (op.isPresent()) {
@@ -251,7 +260,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
             }
 
         });
-        m.getDead().forEach(snake -> {
+        this.model.getDead().forEach(snake -> {
             this.level.removeEntity(snake);
             var op = this.getPlayerBySnake(snake);
             if (op.isPresent()) {
@@ -266,11 +275,11 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 playersUpdates.add(op.get());
             }
         });
-        if (!m.getRemoved().isEmpty()) {
-            this.stateSubject.notify(o -> o.remove(m.getRemoved()));
+        if (!this.model.getRemoved().isEmpty()) {
+            this.stateSubject.notify(o -> o.remove(this.model.getRemoved()));
         }
-        if (!m.getUpdated().isEmpty()) {
-            this.stateSubject.notify(o -> o.update(m.getUpdated()));
+        if (!this.model.getUpdated().isEmpty()) {
+            this.stateSubject.notify(o -> o.update(this.model.getUpdated()));
         }
         if (!added.isEmpty()) {
             this.stateSubject.notify(o -> o.add(added));
@@ -299,6 +308,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 this.addSnakesAndFood();
                 this.stateSubject.notify(o -> o.pause());
                 this.stateSubject.notify(o -> o.newLevel(this.level));
+                this.model = new ModelImpl(this.level, !this.speed.equals(Speed.STATIC));
             }
         }
     }
