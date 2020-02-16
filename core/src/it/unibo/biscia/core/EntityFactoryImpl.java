@@ -1,7 +1,6 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Entity.Movable.MovementStrategy;
-import it.unibo.biscia.core.Entity.Movable.MovementStrategy.Movement;
+import it.unibo.biscia.core.Entity.Movable.MovementType;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -67,7 +66,7 @@ final class EntityFactoryImpl implements EntityFactory {
     private class Movable extends EntityFactoryImpl.Entity implements it.unibo.biscia.core.Entity.Movable {
         private Optional<Direction> direction;
         private final int interval;
-        private final Movement movement;
+        private final MovementType movement;
         private int skipped;
 
         /**
@@ -77,8 +76,7 @@ final class EntityFactoryImpl implements EntityFactory {
          * @param movementInterval
          */
         private Movable(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
-                final int movementInterval,
-                final it.unibo.biscia.core.Entity.Movable.MovementStrategy.Movement movement) {
+                final int movementInterval, final it.unibo.biscia.core.Entity.Movable.MovementType movement) {
             super(entity.getCells(), entity.getType());
             this.direction = direction;
             this.interval = movementInterval;
@@ -98,7 +96,7 @@ final class EntityFactoryImpl implements EntityFactory {
             skipped = 0;
 
             List<Cell> newCells = this.movement.move(level, this.getCells(), this.direction.get());
-
+            this.direction = this.movement.getDirectionAfterMove();
             if (newCells.size() == this.getCells().size()) {
                 boolean changed = false;
                 for (int i = 0; i < newCells.size() && !changed; i++) {
@@ -125,8 +123,7 @@ final class EntityFactoryImpl implements EntityFactory {
     private final class Directable extends EntityFactoryImpl.Movable
             implements it.unibo.biscia.core.Entity.Movable.Directable {
         private Directable(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
-                final int movementInterval,
-                final it.unibo.biscia.core.Entity.Movable.MovementStrategy.Movement movementStrategy) {
+                final int movementInterval, final it.unibo.biscia.core.Entity.Movable.MovementType movementStrategy) {
             super(entity, direction, movementInterval, movementStrategy);
         }
 
@@ -134,17 +131,8 @@ final class EntityFactoryImpl implements EntityFactory {
         public void setDirection(final Optional<Direction> direction) {
             // allow direction only if the movement in this direction not crush on second
             // cell of entity.
-            if (direction.isPresent()) {
-                if (this.getCells().size() > 1) {
-                    if (super.movement.equals(Movement.SLITHER)) {
-                        Cell newCell = super.movement.move(EntityFactoryImpl.this.level,
-                                Arrays.asList(this.getCells().get(0)), direction.get()).get(0);
-                        if (newCell.equals(this.getCells().get(1))) {
-                            return;
-                        }
-                    }
-                }
-
+            if (!super.movement.acceptDirection(level, this.getCells(), direction)) {
+                return;
             }
             super.direction = direction;
         }
@@ -228,15 +216,15 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     @Override
-    public it.unibo.biscia.core.Entity.Movable.Directable makeBabySnake() {
-        return makeAdultSnake(Arrays.asList(this.level.getNewSnakePosition()), 0, Optional.empty());
+    public it.unibo.biscia.core.Entity.Movable.Directable makeBabySnake(final boolean runEver) {
+        return makeAdultSnake(Arrays.asList(this.level.getNewSnakePosition()), 0, Optional.empty(), runEver);
     }
 
     @Override
     public it.unibo.biscia.core.Entity.Movable.Directable makeAdultSnake(final List<Cell> cells, final int energy,
-            final Optional<Direction> direction) {
+            final Optional<Direction> direction, final boolean runEver) {
         return new Snake(new EntityFactoryImpl.Directable(new EntityFactoryImpl.Entity(cells, EntityType.SNAKE),
-                direction, 1, MovementStrategy.Movement.SLITHER), 0);
+                direction, 1, runEver ? MovementType.SLITHER : MovementType.SLITHER_AND_STOP), 0);
     }
 
     @Override

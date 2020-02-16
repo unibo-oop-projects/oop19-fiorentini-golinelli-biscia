@@ -167,11 +167,6 @@ class LevelImpl implements LevelManaged {
                 this.getCells().stream().filter(c -> !(occ.contains(c))).collect(Collectors.toList()));
     }
 
-    private List<Entity> getEntityOfType(final EntityType type) {
-        return Collections.unmodifiableList(
-                this.entities.stream().filter(e -> e.getType().equals(type)).collect(Collectors.toList()));
-    }
-
     @Override
     public final List<Entity.Eatable> getEatables() {
 

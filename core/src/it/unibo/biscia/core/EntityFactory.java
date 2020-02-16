@@ -8,9 +8,10 @@ import java.util.Optional;
  *
  */
 interface EntityFactory {
-    Entity.Movable.Directable makeBabySnake();
+    Entity.Movable.Directable makeBabySnake(boolean runEver);
 
-    Entity.Movable.Directable makeAdultSnake(List<Cell> cells, int energy, Optional<Direction> direction);
+    Entity.Movable.Directable makeAdultSnake(List<Cell> cells, int energy, Optional<Direction> direction,
+            boolean runEver);
 
     Entity.Eatable makeCasualFood(int energy);
 

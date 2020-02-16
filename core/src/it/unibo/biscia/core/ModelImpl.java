@@ -16,7 +16,7 @@ final class ModelImpl implements Model {
     private final List<Entity> removed = new LinkedList<>();
     private final List<Entity> updated = new LinkedList<>();
 
-    ModelImpl(final Level.LevelManaged coreLevel, boolean snakeRunAllways) {
+    ModelImpl(final Level.LevelManaged coreLevel, final boolean snakeRunAllways) {
         this.coreLevel = coreLevel;
         this.snakeRunAllways = snakeRunAllways;
     }
@@ -68,26 +68,36 @@ final class ModelImpl implements Model {
         List<Entity.Movable> moved = new LinkedList<>();
         this.coreLevel.getMovables().stream().filter(m -> m.getDirection().isPresent()).filter(m -> m.move())
                 .forEach(m -> moved.add(m));
-
-        if (!this.snakeRunAllways) {
-            moved.stream().filter(m -> m instanceof Entity.Movable.Directable).map(m -> (Entity.Movable.Directable) m)
-                    .peek(d -> d.getDirection().isPresent()).forEach(d -> d.setDirection(Optional.empty()));
-        }
+        /*
+         * if (!this.snakeRunAllways) { moved.stream().filter(m -> m instanceof
+         * Entity.Movable.Directable).map(m -> (Entity.Movable.Directable) m) .peek(d ->
+         * d.getDirection().isPresent()).forEach(d -> d.setDirection(Optional.empty()));
+         * }
+         */
         if (moved.isEmpty()) {
             return false;
         }
-        List<Entity> snakes = new LinkedList<>(coreLevel.getDirectables());
-        // determine snake dead, all snakes intersect other snake or wall
+
+        // if no intersection no eat or dead
         List<Cell> cellsOfEntities = coreLevel.getEntities().stream().flatMap(e -> e.getCells().stream())
                 .collect(Collectors.toList());
         if (cellsOfEntities.size() == cellsOfEntities.stream().distinct().count()) {
             moved.forEach(e -> this.updated.add(e));
             return true;
         }
-        snakes.stream()
-                .filter(s -> this.getIntersect(s).stream()
-                        .anyMatch(e -> e.getType().equals(EntityType.SNAKE) || e.getType().equals(EntityType.WALL)))
-                .distinct().peek(s -> this.removed.add(s)).forEach(s -> this.dead.add(s));
+        List<Entity> snakes = new LinkedList<>(coreLevel.getDirectables());
+        // determine snake dead, all snakes intersect other snake or wall
+        for (var snake : snakes) {
+            if (snakes.stream().filter(s -> !s.equals(snake))
+                    .filter(s -> s.getCells().contains(snake.getCells().get(0))).findAny().isPresent()
+                    || this.coreLevel.getWalls().stream().filter(s -> !s.equals(snake))
+                            .filter(s -> s.getCells().contains(snake.getCells().get(0))).findAny().isPresent()
+                    || snake.getCells().stream().skip(1).filter(c -> c.equals(snake.getCells().get(0))).findAny()
+                            .isPresent()) {
+                this.removed.add(snake);
+                this.dead.add(snake);
+            }
+        }
         for (var e : this.dead) {
             snakes.remove(e);
         }

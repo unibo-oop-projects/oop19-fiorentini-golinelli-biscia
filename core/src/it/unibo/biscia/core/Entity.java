@@ -1,5 +1,6 @@
 package it.unibo.biscia.core;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -66,55 +67,103 @@ public interface Entity {
              */
             List<Cell> move(Level level, List<Cell> cells, Direction direction);
 
+        }
+
+        /**
+         * possible type of movement of a entity on the grid.
+         *
+         */
+        enum MovementType {
+
             /**
-             * possible type of movement of a entity on the grid.
-             *
+             * no movement.
              */
-            enum Movement {
+            NONE(false, false, true),
+            /**
+             * all parts moved on direction.
+             */
+            TRANSLATE(true, false, false),
+            /**
+             * the first part (cell) of entity move on direction and other substitute the
+             * position of previous part.
+             */
+            SLITHER(true, true, false),
+            /**
+             * the first part (cell) of entity move on direction and other substitute the
+             * position of previous part.
+             */
+            SLITHER_AND_STOP(true, true, true),;
 
-                /**
-                 * no movement.
-                 */
-                NONE((final Level level, final List<Cell> cells, final Direction direction) -> cells),
-                /**
-                 * all parts moved on direction.
-                 */
-                TRANSLATE((final Level level, final List<Cell> cells, final Direction direction) -> {
-                    return cells.stream().map(cell -> level.getCell(cell.getCol() + direction.getStepCol(),
-                            cell.getRow() + direction.getStepRow())).collect(Collectors.toList());
-                }),
-                /**
-                 * the first part (cell) of entity move on direction and other substitute the
-                 * position of previous part.
-                 */
-                SLITHER((final Level level, final List<Cell> cells, final Direction direction) -> {
-                    return IntStream
-                            .range(0,
-                                    cells.size())
-                            .mapToObj(
-                                    i -> (Cell) (i == 0 ? level.getCell(cells.get(0).getCol() + direction.getStepCol(),
-                                            cells.get(0).getRow() + direction.getStepRow()) : cells.get(i - 1)))
-                            .collect(Collectors.toList());
-                });
+            private Direction lastDirection;
+            private final MovementStrategy strategy;
+            private final boolean stopAfterMove;
+            private final boolean move;
+            private final boolean slither;
 
-                private MovementStrategy strategy;
-
-                Movement(final MovementStrategy strategy) {
-                    this.strategy = strategy;
+            MovementType(final boolean move, final boolean slither, final boolean stopAfter) {
+                this.move = move;
+                this.slither = slither;
+                this.stopAfterMove = stopAfter;
+                if (this.move) {
+                    if (slither) {
+                        this.strategy = ((Level level, List<Cell> cells,
+                                Direction direction) -> IntStream.range(0, cells.size())
+                                        .mapToObj(i -> (Cell) (i == 0
+                                                ? level.getCell(cells.get(0).getCol() + direction.getStepCol(),
+                                                        cells.get(0).getRow() + direction.getStepRow())
+                                                : cells.get(i - 1)))
+                                        .collect(Collectors.toList()));
+                    } else {
+                        this.strategy = ((Level level, List<Cell> cells, Direction direction) -> cells.stream()
+                                .map(cell -> level.getCell(cell.getCol() + direction.getStepCol(),
+                                        cell.getRow() + direction.getStepRow()))
+                                .collect(Collectors.toList()));
+                    }
+                } else {
+                    this.strategy = ((Level level, List<Cell> cells, Direction direction) -> cells);
                 }
+            }
 
-                /**
-                 * apply the movement to list of cell.
-                 * 
-                 * @param level
-                 * @param cells
-                 * @param direction
-                 * @return
-                 */
-                public List<Cell> move(final Level level, final List<Cell> cells, final Direction direction) {
-                    return this.strategy.move(level, cells, direction);
+            /**
+             * apply the movement to list of cell.
+             * 
+             * @param level
+             * @param cells
+             * @param direction
+             * @return
+             */
+            List<Cell> move(final Level level, final List<Cell> cells, final Direction direction) {
+                this.lastDirection = direction;
+                return this.strategy.move(level, cells, direction);
+            }
+
+            Optional<Direction> getDirectionAfterMove() {
+                if (this.stopAfterMove) {
+                    return Optional.empty();
                 }
+                return Optional.of(this.lastDirection);
 
+            }
+
+            boolean acceptDirection(final Level level, final List<Cell> cells, final Optional<Direction> direction) {
+                if (!this.move) {
+                    return false;
+                }
+                if (direction.isEmpty()) {
+                    if (this.slither) {
+                        return false;
+                    }
+                } else {
+                    if (this.slither) {
+                        if (cells.size() > 1) {
+                            Cell newCell = this.move(level, Arrays.asList(cells.get(0)), direction.get()).get(0);
+                            if (newCell.equals(cells.get(1))) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+                return true;
             }
 
         }
