@@ -83,14 +83,15 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     @Override
     public void move(final Player player, final Direction direction) {
-        // TODO Auto-generated method stub
         verifyIsStarted();
-        Optional<PlayerManaged> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
-        if (op.isEmpty()) {
-            throw new InvalidParameterException();
+        // accept command only out of pause
+        if (!this.pause) {
+            Optional<PlayerManaged> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
+            if (op.isEmpty()) {
+                throw new InvalidParameterException();
+            }
+            this.players.put(op.get(), Optional.of(direction));
         }
-        this.players.put(op.get(), Optional.of(direction));
-
     }
 
     private void startTimer() {
@@ -119,10 +120,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.pause = true;
         if (!Objects.isNull(this.timer)) {
             this.timer.stopTimer();
-            /*
-             * try { this.timer.join(); } catch (InterruptedException e) { // TODO
-             * Auto-generated catch block e.printStackTrace(); }
-             */
             this.timer = new ControllerImpl.Timer(0);
         }
 
@@ -199,29 +196,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         final List<Boolean> gameOver = new LinkedList<>();
         final List<Level.LevelManaged> newLevel = new LinkedList<>();
         verifyIsStarted();
-        // if game has speed then setting thec default direction for any player
-        if (!this.speed.equals(Speed.STATIC)) {
-            for (var p : this.players.keySet()) {
-                if (!Objects.isNull(p.getSnake()) && this.players.get(p).isEmpty()) {
-                    Direction d = Direction.LEFT;
-                    if (p.getSnake().getCells().size() > 1) {
-                        for (Direction d1 : Direction.values()) {
-                            if (this.level.getSideCell(p.getSnake().getCells().get(1), d1)
-                                    .equals(p.getSnake().getCells().get(0))) {
-                                d = d1;
-                                break;
-                            }
-                        }
-                    }
-                    this.players.replace(p, Optional.of(d));
-                }
-            }
-        }
-        this.players.forEach((player, direction) -> {
-            if (!Objects.isNull(player.getSnake()) && direction.isPresent()) {
-                ((Entity.Movable.Directable) player.getSnake()).setDirection(direction);
-            }
-        });
         if (Objects.isNull(this.model)) {
             this.model = new ModelImpl(this.level, !this.speed.equals(Speed.STATIC));
         }
@@ -230,12 +204,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
                 .filter(e -> !Objects.isNull(e.getKey().getSnake()))
                 .forEach(e -> commands.put(e.getKey().getSnake(), e.getValue().get()));
-        for (var p : this.players.keySet()) {
-            this.players.replace(p, Optional.empty());
-            if (!Objects.isNull(p.getSnake())) {
-                ((Entity.Movable.Directable) p.getSnake()).setDirection(Optional.empty());
-            }
-        }
+        /*
+         * for (var p : this.players.keySet()) { this.players.replace(p,
+         * Optional.empty()); if (!Objects.isNull(p.getSnake())) {
+         * ((Entity.Movable.Directable) p.getSnake()).setDirection(Optional.empty()); }
+         * }
+         */
         if (!model.performMovement(commands)) {
             return;
         }
@@ -357,7 +331,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     e.printStackTrace();
                 }
             }
-            // System.out.println("end run");
         }
     }
 }
