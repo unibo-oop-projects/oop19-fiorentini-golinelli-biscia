@@ -83,9 +83,17 @@ public class TestBiscia {
             });
 
             var stateObs = new StateObserver() {
-                private boolean iniziato = false;
-                private boolean pause = true;
+                private volatile boolean iniziato = false;
+                private volatile boolean pause = true;
                 private Level level;
+
+                public boolean getPause() {
+                    return this.pause;
+                }
+
+                public boolean getIniziato() {
+                    return this.iniziato;
+                }
 
                 @Override
                 public void update(final List<Entity> entities) {
@@ -167,20 +175,27 @@ public class TestBiscia {
             };
 
             controller.start();
-
-            assertTrue("start not in pause", stateObs.pause);
+            Thread.sleep(1000);
+            assertTrue("start not in pause", stateObs.getPause());
             controller.pauseAndResume();
-            assertTrue("Resume fail", !stateObs.pause);
+            Thread.sleep(1000);
+            assertTrue("Resume fail", !stateObs.getPause());
             controller.pauseAndResume();
-            assertTrue("Pause fail", stateObs.pause);
+            Thread.sleep(1000);
+            assertTrue("Pause fail", stateObs.getPause());
             controller.pauseAndResume();
-            assertTrue("Resume 2 fail", !stateObs.pause);
+            Thread.sleep(1000);
+            assertTrue("Resume 2 fail", !stateObs.getPause());
             controller.pauseAndResume();
-            assertTrue("Pause 2 fail", stateObs.pause);
+            Thread.sleep(1000);
+            assertTrue("Pause 2 fail", stateObs.getPause());
             controller.pauseAndResume();
-            assertTrue("Resume 3 fail", !stateObs.pause);
+            Thread.sleep(1000);
+            assertTrue("Resume 3 fail", !stateObs.getPause());
             controller.move(players.get(0), Direction.UP);
+            Thread.sleep(1000);
             controller.move(players.get(1), Direction.DOWN);
+            Thread.sleep(1000);
             wait.start();
             wait.join();
         } catch (Exception e) {

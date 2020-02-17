@@ -46,5 +46,6 @@ public final class GenericEventSubjectImpl<T> implements GenericEventSubject<T> 
                 }
             }).start();
         }
+
     }
 }

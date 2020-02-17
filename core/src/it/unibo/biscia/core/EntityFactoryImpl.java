@@ -1,7 +1,5 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Entity.Movable.MovementType;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -76,7 +74,7 @@ final class EntityFactoryImpl implements EntityFactory {
          * @param movementInterval
          */
         private Movable(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
-                final int movementInterval, final it.unibo.biscia.core.Entity.Movable.MovementType movement) {
+                final int movementInterval, final MovementType movement) {
             super(entity.getCells(), entity.getType());
             this.direction = direction;
             this.interval = movementInterval;
@@ -122,8 +120,8 @@ final class EntityFactoryImpl implements EntityFactory {
     private final class Directable extends EntityFactoryImpl.Movable
             implements it.unibo.biscia.core.Entity.Movable.Directable {
         private Directable(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
-                final int movementInterval, final it.unibo.biscia.core.Entity.Movable.MovementType movementStrategy) {
-            super(entity, direction, movementInterval, movementStrategy);
+                final int movementInterval, final MovementType movementType) {
+            super(entity, direction, movementInterval, movementType);
         }
 
         @Override
@@ -217,7 +215,9 @@ final class EntityFactoryImpl implements EntityFactory {
     @Override
     public it.unibo.biscia.core.Entity.Movable.Directable makeBabySnake(final boolean runEver) {
         return makeAdultSnake(Arrays.asList(this.level.getNewSnakePosition()), 0,
-                (runEver ? Optional.of(Direction.values()[Direction.RIGHT.ordinal() + this.level.getDirectables().size()]) : Optional.empty()),
+                (runEver ? Optional
+                        .of(Direction.values()[Direction.RIGHT.ordinal() + this.level.getDirectables().size()])
+                        : Optional.empty()),
                 runEver);
     }
 

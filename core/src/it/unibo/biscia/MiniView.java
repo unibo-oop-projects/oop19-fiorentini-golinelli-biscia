@@ -114,6 +114,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
         private void addElements(final List<Entity> entities) {
             for (var e : entities) {
+                System.out.println(e);
                 this.elementi.put(e, new Elemento(e));
             }
             this.paintBoard();
@@ -121,6 +122,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
         private void removeElements(final List<Entity> entities) {
             for (var e : entities) {
+                System.out.println(e);
                 this.elementi.remove(e);
             }
             this.paintBoard();
@@ -128,6 +130,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
         private void updateElements(final List<Entity> entities) {
             for (var e : entities) {
+                System.out.println(e);
                 this.elementi.remove(e);
                 this.elementi.put(e, new Elemento(e));
             }

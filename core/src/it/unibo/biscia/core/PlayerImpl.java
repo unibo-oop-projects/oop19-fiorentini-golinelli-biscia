@@ -38,6 +38,7 @@ class PlayerImpl implements PlayerManaged {
     @Override
     public void dead() {
         this.lives--;
+        this.points += Player.POINTS_FOR_DEAD;
     }
 
     @Override

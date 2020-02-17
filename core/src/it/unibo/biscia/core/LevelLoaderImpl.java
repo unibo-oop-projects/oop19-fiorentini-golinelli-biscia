@@ -18,11 +18,11 @@ import org.xml.sax.SAXException;
  * for level generation.
  *
  */
-class LevelFactoryImpl implements LevelFactory {
+class LevelLoaderImpl implements LevelLoader {
 
     private final String levelPath;
 
-    LevelFactoryImpl(final String path) {
+    LevelLoaderImpl(final String path) {
         levelPath = path;
     }
 

@@ -23,18 +23,19 @@ import java.util.stream.Collectors;
  *
  */
 public final class ControllerImpl implements Controller, ActionObserver {
-
     private final GenericEventSubject<StateObserver> stateSubject = new GenericEventSubjectImpl<>();
     private Controller.Speed speed;
-    private volatile boolean pause = true;
     private final boolean increaseSpeed;
+    private volatile boolean pause = true;
     private boolean started;
     private final Map<Player.PlayerManaged, Optional<Direction>> players = new HashMap<>();
     private Timer timer;
+    private LevelLoader levelLoader;
     private Level.LevelManaged level;
     private EntityFactory entityFactory;
-    private LevelFactory levelFactory;
     private Model model;
+    private int intFodEnergy;
+    private boolean gameOver = false;
 
     /**
      * make a new controller.
@@ -48,7 +49,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
      */
     public ControllerImpl(final List<String> players, final int initialSpeed, final boolean increaseSpeed) {
         final String sep = System.getProperty("file.separator");
-        this.levelFactory = new LevelFactoryImpl(
+        this.levelLoader = new LevelLoaderImpl(
                 System.getProperty("user.dir") + sep + ".." + sep + "core" + sep + "assets" + sep + "levels" + sep);
         if (initialSpeed < 0 || initialSpeed > Controller.MAX_SPEED) {
             throw new IllegalArgumentException();
@@ -119,7 +120,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.pause = true;
         if (!Objects.isNull(this.timer)) {
             this.timer.stopTimer();
-            this.timer = new ControllerImpl.Timer(0);
         }
 
     }
@@ -163,13 +163,25 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private void addSnakesAndFood() {
         this.players.forEach((p, s) -> {
             // p.setSnake(new SnakeImpl(this.level));
-            p.setSnake(this.entityFactory.makeBabySnake(!this.speed.equals(Speed.STATIC)));
-            if (this.speed.equals(Speed.STATIC)) {
-                ((Entity.Movable.Directable) p.getSnake()).setDirection(Optional.empty());
+            if (Objects.isNull(p.getEntity())) {
+                p.setSnake(this.entityFactory.makeBabySnake(!this.speed.equals(Speed.STATIC)));
+                this.level.addEntity((Entity) p.getSnake());
             }
-            this.level.addEntity((Entity) p.getSnake());
         });
-        this.level.addEntity(this.entityFactory.makeCasualFood(1));
+        if (this.level.getEatables().size() == 0) {
+            this.intFodEnergy++;
+            this.level.addEntity(this.entityFactory.makeCasualFood(this.intFodEnergy));
+        }
+    }
+
+    private void prepareNewLevel(final Level.LevelManaged level) {
+        this.level = level;
+        this.entityFactory = new EntityFactoryImpl(this.level);
+        addSnakesAndFood();
+        this.model = new ModelImpl(this.level);
+        this.pause = true;
+        stateSubject.notify(o -> o.pause());
+        stateSubject.notify(o -> o.newLevel(this.level));
     }
 
     @Override
@@ -177,14 +189,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (this.started) {
             throw new IllegalStateException();
         }
-
-        this.level = levelFactory.getFirstLevel();
-        entityFactory = new EntityFactoryImpl(this.level);
-        addSnakesAndFood();
         this.pause = true;
         this.started = true;
-        stateSubject.notify(o -> o.pause());
-        stateSubject.notify(o -> o.newLevel(this.level));
+        this.prepareNewLevel(levelLoader.getFirstLevel());
     }
 
     private Optional<PlayerManaged> getPlayerBySnake(final Entity snake) {
@@ -195,9 +202,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         final List<Boolean> gameOver = new LinkedList<>();
         final List<Level.LevelManaged> newLevel = new LinkedList<>();
         verifyIsStarted();
-        if (Objects.isNull(this.model)) {
-            this.model = new ModelImpl(this.level, !this.speed.equals(Speed.STATIC));
-        }
         // make a list of command from players
         Map<Entity, Direction> commands = new HashMap<>();
         this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
@@ -225,7 +229,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 this.level.addEntity(newFood);
                 added.add((Entity) newFood);
             } else {
-                newLevel.add(this.levelFactory.getNextLevel(this.level));
+                newLevel.add(this.levelLoader.getNextLevel(this.level));
             }
 
         });
@@ -263,6 +267,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
         if (!gameOver.isEmpty()) {
             this.stopTimer();
+            this.gameOver = true;
             this.stateSubject.notify(o -> o.gameOver());
         } else {
             if (!newLevel.isEmpty()) {
@@ -273,12 +278,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                         this.speed = Controller.Speed.values()[this.speed.ordinal() + 1];
                     }
                 }
-                this.level = newLevel.get(0);
-                entityFactory = new EntityFactoryImpl(this.level);
-                this.addSnakesAndFood();
-                this.stateSubject.notify(o -> o.pause());
-                this.stateSubject.notify(o -> o.newLevel(this.level));
-                this.model = new ModelImpl(this.level, !this.speed.equals(Speed.STATIC));
+                this.prepareNewLevel(newLevel.get(0));
             }
         }
     }
@@ -287,7 +287,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (!this.started) {
             throw new IllegalStateException("game not started");
         } else {
-            if (!Objects.isNull(this.timer) && this.timer.stop) {
+            if (this.gameOver) {
                 throw new IllegalStateException("game ended");
             }
         }

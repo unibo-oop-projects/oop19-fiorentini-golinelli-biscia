@@ -9,16 +9,14 @@ import java.util.stream.Collectors;
 
 final class ModelImpl implements Model {
     private final Level.LevelManaged coreLevel;
-    private final boolean snakeRunAllways;
 
     private final Map<Entity, Entity> eat = new HashMap<>();
     private final List<Entity> dead = new LinkedList<>();
     private final List<Entity> removed = new LinkedList<>();
     private final List<Entity> updated = new LinkedList<>();
 
-    ModelImpl(final Level.LevelManaged coreLevel, final boolean snakeRunAllways) {
+    ModelImpl(final Level.LevelManaged coreLevel) {
         this.coreLevel = coreLevel;
-        this.snakeRunAllways = snakeRunAllways;
     }
 
     private List<Entity> getIntersect(final Entity entity) {

@@ -42,8 +42,8 @@ class LevelImpl implements LevelManaged {
         this.cols = cols;
         this.rows = rows;
         this.level = 0;
-        this.cells = IntStream.range(0, cols).mapToObj(c -> IntStream.range(0, rows)
-                .mapToObj(r -> (Cell) new CellImpl(this, c, r)).collect(Collectors.toList()))
+        this.cells = IntStream.range(0, cols).mapToObj(
+                c -> IntStream.range(0, rows).mapToObj(r -> (Cell) new CellImpl(c, r)).collect(Collectors.toList()))
                 .collect(Collectors.toList());
     }
 

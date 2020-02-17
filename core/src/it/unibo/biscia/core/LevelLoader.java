@@ -1,6 +1,6 @@
 package it.unibo.biscia.core;
 
-interface LevelFactory {
+interface LevelLoader {
 
     Level.LevelManaged getFirstLevel();
 
