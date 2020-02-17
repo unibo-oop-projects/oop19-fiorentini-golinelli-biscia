@@ -206,12 +206,15 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     @Override
     public void pause() {
         MiniView.this.lblcommand.setText("pause");
-        MiniView.this.gamePanel.paintBoard();
+
+        // MiniView.this.gamePanel.paintBoard();
     }
 
     @Override
     public void resume() {
         MiniView.this.lblcommand.setText("resume");
+        // JOptionPane.showMessageDialog(null, "resume");
+
     }
 
     @Override
@@ -231,7 +234,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
     @Override
     public void remove(final List<Entity> entities) {
-        System.out.println("remove");
+        // System.out.println("remove");
         MiniView.this.gamePanel.removeElements(entities);
         if (entities.stream().filter(e -> e.getType().equals(EntityType.SNAKE)).findAny().isPresent()) {
             MiniView.this.ges.notify(o -> o.pauseAndResume());
@@ -241,7 +244,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
     @Override
     public void add(final List<Entity> entities) {
-        System.out.println("add");
+        // System.out.println("add");
         MiniView.this.gamePanel.addElements(entities);
     }
 
