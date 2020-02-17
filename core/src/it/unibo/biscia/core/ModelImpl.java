@@ -66,16 +66,8 @@ final class ModelImpl implements Model {
             }
         });
         List<Entity.Movable> moved = new LinkedList<>();
-        this.coreLevel.getMovables().stream().peek(e -> System.out.println("movable " + e))
-                .filter(m -> m.getDirection().isPresent())
-                .peek(e -> System.out.println("with direction " + e + " " + e.getDirection().get()))
-                .filter(m -> m.move()).peek(e -> System.out.println("moved " + e)).forEach(m -> moved.add(m));
-        /*
-         * if (!this.snakeRunAllways) { moved.stream().filter(m -> m instanceof
-         * Entity.Movable.Directable).map(m -> (Entity.Movable.Directable) m) .peek(d ->
-         * d.getDirection().isPresent()).forEach(d -> d.setDirection(Optional.empty()));
-         * }
-         */
+        this.coreLevel.getMovables().stream().filter(m -> m.getDirection().isPresent()).filter(m -> m.move())
+                .forEach(m -> moved.add(m));
         if (moved.isEmpty()) {
             return false;
         }

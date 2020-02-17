@@ -24,7 +24,6 @@ class LevelFactoryImpl implements LevelFactory {
 
     LevelFactoryImpl(final String path) {
         levelPath = path;
-        System.out.println(path);
     }
 
     private Level.LevelManaged getEmptyLevel(final int cardinal) {
@@ -47,7 +46,6 @@ class LevelFactoryImpl implements LevelFactory {
         var entityFactory = new EntityFactoryImpl(ret);
         if (file.exists() && !file.isDirectory()) {
             if (!populateFromFile(entityFactory, ret, file)) {
-                System.out.println("popolamento da file fallito");
                 ret = getEmptyLevel(cardinal);
             }
         } else {
@@ -99,13 +97,11 @@ class LevelFactoryImpl implements LevelFactory {
             try {
                 document = documentBuilder.parse(file);
                 if (!document.getDocumentElement().getNodeName().equals("Level")) {
-                    System.out.println("root name inconguenete " + document.getDocumentElement().getNodeName());
                     return false;
                 }
                 List<Entity> walls;
                 walls = this.getWallNodes(entityFactory, level, document);
                 if (walls.isEmpty()) {
-                    System.out.println("nessu nodo nel file");
                     return false;
                 }
                 walls.forEach(w -> level.addEntity(w));

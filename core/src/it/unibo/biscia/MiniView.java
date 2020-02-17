@@ -47,7 +47,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
      * @param args command line arguments
      */
     public static void main(final String... args) {
-        final int velocity = 0;
+        final int velocity = 50;
         // System.out.println(f.getCanonicalPath());
         it.unibo.biscia.core.Controller c =
                 // new ControllerDebug(

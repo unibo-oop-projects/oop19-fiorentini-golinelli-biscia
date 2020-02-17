@@ -78,7 +78,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 this.speed = Speed.values()[Math.floorDiv(initialSpeed - 1, Speed.values().length) + 1];
             }
         }
-        System.out.println(initialSpeed + " " + this.speed);
     }
 
     @Override
@@ -203,13 +202,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
         Map<Entity, Direction> commands = new HashMap<>();
         this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
                 .filter(e -> !Objects.isNull(e.getKey().getSnake()))
-                .forEach(e -> commands.put(e.getKey().getSnake(), e.getValue().get()));
-        /*
-         * for (var p : this.players.keySet()) { this.players.replace(p,
-         * Optional.empty()); if (!Objects.isNull(p.getSnake())) {
-         * ((Entity.Movable.Directable) p.getSnake()).setDirection(Optional.empty()); }
-         * }
-         */
+                .peek(e -> commands.put(e.getKey().getSnake(), e.getValue().get()))
+                .forEach(e -> e.setValue(Optional.empty()));
+
         if (!model.performMovement(commands)) {
             return;
         }
@@ -314,7 +309,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     this.interval = interval;
                 }
             }
-            System.out.println("timer " + interval);
         }
 
         public void stopTimer() {

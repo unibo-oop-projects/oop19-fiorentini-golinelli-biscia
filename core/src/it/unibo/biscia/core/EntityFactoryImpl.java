@@ -130,7 +130,6 @@ final class EntityFactoryImpl implements EntityFactory {
         public void setDirection(final Optional<Direction> direction) {
             // allow direction only if the movement in this direction not crush on second
             // cell of entity.
-            System.out.println("set direction " + (direction.isEmpty() ? "no" : direction.get()));
             if (!super.movement.acceptDirection(level, this.getCells(), direction)) {
                 return;
             }
@@ -217,7 +216,9 @@ final class EntityFactoryImpl implements EntityFactory {
 
     @Override
     public it.unibo.biscia.core.Entity.Movable.Directable makeBabySnake(final boolean runEver) {
-        return makeAdultSnake(Arrays.asList(this.level.getNewSnakePosition()), 0, Optional.empty(), runEver);
+        return makeAdultSnake(Arrays.asList(this.level.getNewSnakePosition()), 0,
+                (runEver ? Optional.of(Direction.values()[Direction.RIGHT.ordinal() + this.level.getDirectables().size()]) : Optional.empty()),
+                runEver);
     }
 
     @Override

@@ -118,7 +118,6 @@ class LevelImpl implements LevelManaged {
         final var occ = this.getOccupiedCells().stream().distinct().collect(Collectors.toSet());
         entity.getCells().forEach(c -> {
             if (occ.contains(c)) {
-                System.out.println("entities on busy cell entitycells=" + entity.getCells() + " occupied=" + occ);
                 throw new IllegalArgumentException();
             }
         });
