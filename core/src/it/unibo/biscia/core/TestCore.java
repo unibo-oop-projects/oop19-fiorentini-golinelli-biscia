@@ -1,10 +1,17 @@
 package it.unibo.biscia.core;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import it.unibo.biscia.core.Level.LevelManaged;
+
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.junit.Test;
@@ -78,7 +85,9 @@ public class TestCore {
      */
     @Test
     public void testEntityFactoryAndLevel() {
-        var level = new LevelImpl();
+        final int cols = 30;
+        final int rows = 20;
+        var level = new LevelImpl(cols, rows);
         EntityFactory entityFactory = new EntityFactoryImpl(level);
 
         int occupies = (level.getCols() + level.getRows() - 2) * 2;
@@ -141,7 +150,14 @@ public class TestCore {
     @Test
     public void testInteractionManager() {
         // test for interaction of elements
-
+        // static mode move snake do not move without command
+        // static mode move snake move with command and not move after
+        // dynamic mode, any movement move the snakes
+        // eat food
+        // crash snake on wall (dead)
+        // crash snake on his body (dead)
+        // crash snake on other snake body (aony one snake dead)
+        // crash snake on other snake head (both snake dead)
     }
 
     @Test
@@ -160,6 +176,44 @@ public class TestCore {
 
     @Test
     public void testMovementType() {
+        // NONE no movement, after movement empty
+        // translation movement e after movement equals at before, accept any direction
+        // SLITHERS movement e after movement equals at before, not accept direction on
+        // neck
+        // SLITHERS and stop movement e after movement empty, not accept direction on
+        // neck
+
+        LevelManaged level = new LevelImpl(20, 20);
+        List<Cell> cells = Arrays.asList(new CellImpl(10, 10), new CellImpl(10, 11), new CellImpl(10, 12));
+        for (var direction : Direction.values()) {
+            assertFalse("NONE not accept any direction",
+                    MovementType.NONE.acceptDirection(level, cells, Optional.of(direction)));
+            assertTrue("TRANSLATE accept any direction",
+                    MovementType.TRANSLATE.acceptDirection(level, cells, Optional.of(direction)));
+            if (level.getSideCell(cells.get(0), direction).equals(cells.get(1))) {
+                assertFalse("SLITHER not accept direction of neck",
+                        MovementType.SLITHER.acceptDirection(level, cells, Optional.of(direction)));
+                assertFalse("SLITHER_AND_STOP not accept direction of neck",
+                        MovementType.SLITHER_AND_STOP.acceptDirection(level, cells, Optional.of(direction)));
+            } else {
+                assertTrue("SLITHER accept any direction except neck",
+                        MovementType.SLITHER.acceptDirection(level, cells, Optional.of(direction)));
+                assertTrue("SLITHER_AND_STOP accept any direction except neck",
+                        MovementType.SLITHER_AND_STOP.acceptDirection(level, cells, Optional.of(direction)));
+
+            }
+            assertEquals(cells, MovementType.NONE.move(level, cells, direction), "NONE not move");
+            var cellsAfter = MovementType.TRANSLATE.move(level, cells, direction);
+            assertNotEquals(cells, cellsAfter, "TRANSLATE move");
+            assertNotEquals(cellsAfter, MovementType.TRANSLATE.move(level, cellsAfter, direction), "TRANSLATE move");
+
+            assertNotEquals(cells, MovementType.SLITHER.move(level, cells, direction), "SLITHER move");
+            assertNotEquals(cells, MovementType.SLITHER_AND_STOP.move(level, cells, direction),
+                    "SLITHER_AND_STOP move");
+
+            assertTrue("direction after empty", MovementType.NONE.getDirectionAfterMove().isEmpty());
+
+        }
 
     }
 }
