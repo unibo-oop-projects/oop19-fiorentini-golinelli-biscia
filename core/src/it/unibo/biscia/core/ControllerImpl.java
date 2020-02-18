@@ -162,11 +162,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     private void addSnakesAndFood() {
         this.players.forEach((p, s) -> {
-            // p.setSnake(new SnakeImpl(this.level));
-            if (Objects.isNull(p.getEntity())) {
-                p.setDirectable(this.entityFactory.makeBabySnake(!this.speed.equals(Speed.STATIC)));
-                this.level.addEntity((Entity) p.getDirectable());
-            }
+            p.setDirectable(this.entityFactory.makeBabySnake(!this.speed.equals(Speed.STATIC)));
+            this.level.addEntity((Entity) p.getDirectable());
         });
         if (this.level.getEatables().size() == 0) {
             this.intFodEnergy++;
