@@ -1,7 +1,7 @@
 package it.unibo.biscia.view.managers;
 
 /**
- * Utility class for managing fonts.
+ * Utility class for managing fonts files.
  *
  */
 public final class FontManager {
