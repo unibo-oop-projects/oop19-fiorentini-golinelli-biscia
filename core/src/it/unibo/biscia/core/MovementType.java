@@ -1,7 +1,5 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Entity.Movable.MovementStrategy;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +32,7 @@ enum MovementType {
     SLITHER_AND_STOP(true, true, true),;
 
     private Direction lastDirection;
-    private final MovementStrategy strategy;
+    private final Entity.EntityManaged.Movable.MovementStrategy strategy;
     private final boolean stopAfterMove;
     private final boolean move;
     private final boolean slither;

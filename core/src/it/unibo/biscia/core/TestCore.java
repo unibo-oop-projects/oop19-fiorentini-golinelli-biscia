@@ -62,6 +62,9 @@ public class TestCore {
 
     }
 
+    /**
+     * test on cells.
+     */
     @Test
     public void testCell() {
         final int cols = 1000;
@@ -147,6 +150,9 @@ public class TestCore {
         }
     }
 
+    /**
+     * test on interaction manager.
+     */
     @Test
     public void testInteractionManager() {
         // test for interaction of elements
@@ -160,6 +166,9 @@ public class TestCore {
         // crash snake on other snake head (both snake dead)
     }
 
+    /**
+     * test on player.
+     */
     @Test
     public void testPlayer() {
         String name = "prova";
@@ -171,9 +180,15 @@ public class TestCore {
         assertEquals(Player.POINTS_FOR_DEAD, pm.getPoints(), "points after dead");
         pm.addPoints(Player.POINTS_FOR_FOOD_ENERGY);
         assertEquals(Player.POINTS_FOR_DEAD + Player.POINTS_FOR_FOOD_ENERGY, pm.getPoints(), "points added");
-
+        // test new snake not possibile if present
+        // test dead remove snake
+        // test dead not possible in empty directable
+        // test new snake added
     }
 
+    /**
+     * test for movement.
+     */
     @Test
     public void testMovementType() {
         // NONE no movement, after movement empty

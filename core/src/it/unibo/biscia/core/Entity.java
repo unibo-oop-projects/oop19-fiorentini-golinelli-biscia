@@ -1,5 +1,7 @@
 package it.unibo.biscia.core;
 
+import it.unibo.biscia.core.Level.LevelManaged;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -24,75 +26,93 @@ public interface Entity {
     EntityType getType();
 
     /**
-     * add to Entity methods for perform movements.
+     * Entity with addictional method from internal management.
      *
      */
-    interface Movable extends Entity {
-        /**
-         * calling for move object.
-         * 
-         * @return true if movement is performed
-         */
-        boolean move();
+    interface EntityManaged extends Entity {
+
+        LevelManaged getLevel();
 
         /**
-         * get the direction for next movement.
-         * 
-         * @return the direction to move at next move
-         */
-        Optional<Direction> getDirection();
-
-        /**
-         * add to Movable methods for set direction of movement.
+         * add to Entity methods for perform movements.
          *
          */
-        interface Directable extends Movable {
-            void setDirection(Optional<Direction> direction);
-        }
-
-        @FunctionalInterface
-        interface MovementStrategy {
+        interface Movable extends EntityManaged {
+            /**
+             * calling for move object.
+             * 
+             * @return true if movement is performed
+             */
+            boolean move();
 
             /**
-             * perform a movement on list of cells.
+             * get the direction for next movement.
              * 
-             * @param grid      space available for movement
-             * @param cells     list of cells to move
-             * @param direction direction of movement
-             * @return the new list of cells moved
+             * @return the direction to move at next move
              */
-            List<Cell> move(Level level, List<Cell> cells, Direction direction);
+            Optional<Direction> getDirection();
+
+            /**
+             * add to Movable methods for set direction of movement.
+             *
+             */
+            interface Directable extends Movable {
+                void setDirection(Optional<Direction> direction);
+            }
+
+            @FunctionalInterface
+            interface MovementStrategy {
+
+                /**
+                 * perform a movement on list of cells.
+                 * 
+                 * @param grid      space available for movement
+                 * @param cells     list of cells to move
+                 * @param direction direction of movement
+                 * @return the new list of cells moved
+                 */
+                List<Cell> move(Level level, List<Cell> cells, Direction direction);
+
+            }
 
         }
 
-    }
-
-    /**
-     * add to Entity the methods for eat food.
-     *
-     */
-    interface Eater extends Entity {
         /**
-         * calling for eat energy food.
-         * 
-         * @param energy energy supplies from food,
+         * add to Entity the methods for eat food.
+         *
          */
-        void eat(int energy);
-    }
+        interface Eater extends EntityManaged {
+            /**
+             * calling for eat energy food.
+             * 
+             * @param energy energy supplies from food,
+             */
+            void eat(int energy);
 
-    /**
-     * add to Entity the quantity of energy it provides.
-     *
-     */
-    interface Eatable extends Entity {
-        int MAX_ENERGY = 9;
+            /**
+             * add a cell and reduce energy.
+             * 
+             * @param cell cell to add
+             */
+            void addCell(Cell cell);
+
+        }
 
         /**
-         * The energy gained eating the food.
-         * 
-         * @return an integer value
+         * add to Entity the quantity of energy it provides.
+         *
          */
-        int getEnergy();
+        interface Eatable extends EntityManaged {
+            int MAX_ENERGY = 4;
+
+            /**
+             * The energy gained eating the food.
+             * 
+             * @return an integer value
+             */
+            int getEnergy();
+        }
+
     }
 
 }

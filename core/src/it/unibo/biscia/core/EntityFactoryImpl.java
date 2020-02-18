@@ -1,5 +1,7 @@
 package it.unibo.biscia.core;
 
+import it.unibo.biscia.core.Level.LevelManaged;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -10,7 +12,7 @@ import java.util.stream.Collectors;
 
 final class EntityFactoryImpl implements EntityFactory {
 
-    private class Entity implements it.unibo.biscia.core.Entity {
+    private class Entity implements it.unibo.biscia.core.Entity.EntityManaged {
         private final List<Cell> cells;
         private final EntityType type;
 
@@ -47,12 +49,15 @@ final class EntityFactoryImpl implements EntityFactory {
             return this.type;
         }
 
-        protected boolean addCell(final Cell cell) {
+        @Override
+        public LevelManaged getLevel() {
+            return EntityFactoryImpl.this.level;
+        }
+
+        protected void addCell(final Cell cell) {
             if (!this.cells.contains(cell)) {
                 this.cells.add(cell);
-                return true;
             }
-            return false;
         }
 
     }
@@ -61,7 +66,8 @@ final class EntityFactoryImpl implements EntityFactory {
      * extends entity for add movements.
      *
      */
-    private class Movable extends EntityFactoryImpl.Entity implements it.unibo.biscia.core.Entity.Movable {
+    private class Movable extends EntityFactoryImpl.Entity
+            implements it.unibo.biscia.core.Entity.EntityManaged.Movable {
         private Optional<Direction> direction;
         private final int interval;
         private final MovementType movement;
@@ -118,7 +124,7 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     private final class Directable extends EntityFactoryImpl.Movable
-            implements it.unibo.biscia.core.Entity.Movable.Directable {
+            implements it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable {
         private Directable(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
                 final int movementInterval, final MovementType movementType) {
             super(entity, direction, movementInterval, movementType);
@@ -136,7 +142,8 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     private final class Snake extends EntityFactoryImpl.Entity
-            implements it.unibo.biscia.core.Entity.Eater, it.unibo.biscia.core.Entity.Movable.Directable {
+            implements it.unibo.biscia.core.Entity.EntityManaged.Eater,
+            it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable {
         private static final int INITIAL_SIZE = 3;
         private int increaseLength;
         private EntityFactoryImpl.Directable directable;
@@ -167,9 +174,7 @@ final class EntityFactoryImpl implements EntityFactory {
                 return false;
             }
             if (this.increaseLength > 0) {
-                if (this.directable.addCell(cell)) {
-                    this.increaseLength--;
-                }
+                this.addCell(cell);
             }
             return true;
         }
@@ -188,11 +193,20 @@ final class EntityFactoryImpl implements EntityFactory {
         @Override
         public void eat(final int energy) {
             this.increaseLength = this.increaseLength + energy;
+        }
+
+        @Override
+        public void addCell(final Cell cell) {
+            if (!this.getCells().contains(cell)) {
+                this.directable.addCell(cell);
+                this.increaseLength--;
+            }
 
         }
+
     }
 
-    private final class Eatable extends Entity implements it.unibo.biscia.core.Entity.Eatable {
+    private final class Eatable extends Entity implements it.unibo.biscia.core.Entity.EntityManaged.Eatable {
         private final int energy;
 
         private Eatable(final Entity entity, final int energy) {
@@ -213,7 +227,7 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     @Override
-    public it.unibo.biscia.core.Entity.Movable.Directable makeBabySnake(final boolean runEver) {
+    public it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable makeBabySnake(final boolean runEver) {
         return makeAdultSnake(Arrays.asList(this.level.getNewSnakePosition()), 0,
                 (runEver ? Optional
                         .of(Direction.values()[Direction.RIGHT.ordinal() + this.level.getDirectables().size()])
@@ -222,14 +236,14 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     @Override
-    public it.unibo.biscia.core.Entity.Movable.Directable makeAdultSnake(final List<Cell> cells, final int energy,
-            final Optional<Direction> direction, final boolean runEver) {
+    public it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable makeAdultSnake(final List<Cell> cells,
+            final int energy, final Optional<Direction> direction, final boolean runEver) {
         return new Snake(new EntityFactoryImpl.Directable(new EntityFactoryImpl.Entity(cells, EntityType.SNAKE),
                 direction, 1, runEver ? MovementType.SLITHER : MovementType.SLITHER_AND_STOP), 0);
     }
 
     @Override
-    public it.unibo.biscia.core.Entity.Eatable makeCasualFood(final int energy) {
+    public it.unibo.biscia.core.Entity.EntityManaged.Eatable makeCasualFood(final int energy) {
         List<Cell> cells = this.level.getFreeCells();
         if (cells.isEmpty()) {
             throw new IllegalStateException("no empty space");
@@ -239,7 +253,7 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     @Override
-    public it.unibo.biscia.core.Entity makeEdge() {
+    public it.unibo.biscia.core.Entity.EntityManaged makeEdge() {
         return makeWall(
                 this.level
                         .getCells().stream().filter(c -> c.getCol() == 0 || c.getCol() == this.level.getCols() - 1
@@ -248,13 +262,14 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     @Override
-    public it.unibo.biscia.core.Entity makeLinearWall(final Cell start, final int length, final Direction direction) {
+    public it.unibo.biscia.core.Entity.EntityManaged makeLinearWall(final Cell start, final int length,
+            final Direction direction) {
         return makeWall(level.getArea(start, direction.getStepCol() == 0 ? 1 : length,
                 direction.getStepRow() == 0 ? 1 : length));
     }
 
     @Override
-    public it.unibo.biscia.core.Entity makeWall(final List<Cell> cells) {
+    public it.unibo.biscia.core.Entity.EntityManaged makeWall(final List<Cell> cells) {
         return new Entity(cells, EntityType.WALL);
     }
 

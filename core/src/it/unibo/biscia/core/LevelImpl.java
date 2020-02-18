@@ -1,6 +1,6 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Entity.Movable;
+import it.unibo.biscia.core.Entity.EntityManaged.Movable;
 import it.unibo.biscia.core.Level.LevelManaged;
 
 import java.util.Collections;
@@ -167,17 +167,22 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
-    public final List<Entity.Eatable> getEatables() {
+    public final List<Entity.EntityManaged.Eatable> getEatables() {
+        return this.entities.stream().filter(e -> e instanceof Entity.EntityManaged.Eatable)
+                .map(e -> (Entity.EntityManaged.Eatable) e).collect(Collectors.toList());
+    }
 
-        return this.entities.stream().filter(e -> e instanceof Entity.Eatable).map(e -> (Entity.Eatable) e)
-                .collect(Collectors.toList());
+    @Override
+    public List<Entity.EntityManaged.Eater> getEater() {
+        return this.entities.stream().filter(e -> e instanceof Entity.EntityManaged.Eater)
+                .map(e -> (Entity.EntityManaged.Eater) e).collect(Collectors.toList());
     }
 
     @Override
     public final List<Entity> getWalls() {
 
-        return this.entities.stream().filter(e -> !(e instanceof Entity.Eatable))
-                .filter(e -> !(e instanceof Entity.Movable.Directable)).collect(Collectors.toList());
+        return this.entities.stream().filter(e -> !(e instanceof Entity.EntityManaged.Eatable))
+                .filter(e -> !(e instanceof Entity.EntityManaged.Movable.Directable)).collect(Collectors.toList());
 
     }
 
@@ -238,15 +243,15 @@ class LevelImpl implements LevelManaged {
 
     @Override
     public List<Movable> getMovables() {
-        return this.entities.stream().filter(e -> e instanceof Entity.Movable).map(e -> (Entity.Movable) e)
-                .collect(Collectors.toList());
+        return this.entities.stream().filter(e -> e instanceof Entity.EntityManaged.Movable)
+                .map(e -> (Entity.EntityManaged.Movable) e).collect(Collectors.toList());
 
     }
 
     @Override
-    public List<Entity.Movable.Directable> getDirectables() {
-        return this.getMovables().stream().filter(e -> e instanceof Entity.Movable.Directable)
-                .map(e -> (Entity.Movable.Directable) e).collect(Collectors.toList());
+    public List<Entity.EntityManaged.Movable.Directable> getDirectables() {
+        return this.getMovables().stream().filter(e -> e instanceof Entity.EntityManaged.Movable.Directable)
+                .map(e -> (Entity.EntityManaged.Movable.Directable) e).collect(Collectors.toList());
     }
 
     @Override

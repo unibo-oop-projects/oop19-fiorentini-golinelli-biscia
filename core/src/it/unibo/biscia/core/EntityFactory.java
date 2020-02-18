@@ -1,5 +1,7 @@
 package it.unibo.biscia.core;
 
+import it.unibo.biscia.core.Entity.EntityManaged;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -15,7 +17,7 @@ interface EntityFactory {
      *                command
      * @return a Directable entity
      */
-    Entity.Movable.Directable makeBabySnake(boolean runEver);
+    Entity.EntityManaged.Movable.Directable makeBabySnake(boolean runEver);
 
     /**
      * make a snake with cells, energy and direction passed (for reprise after load
@@ -28,7 +30,7 @@ interface EntityFactory {
      *                  command
      * @return a Directable entity
      */
-    Entity.Movable.Directable makeAdultSnake(List<Cell> cells, int energy, Optional<Direction> direction,
+    Entity.EntityManaged.Movable.Directable makeAdultSnake(List<Cell> cells, int energy, Optional<Direction> direction,
             boolean runEver);
 
     /**
@@ -37,14 +39,14 @@ interface EntityFactory {
      * @param energy energy of food
      * @return a new food
      */
-    Entity.Eatable makeCasualFood(int energy);
+    Entity.EntityManaged.Eatable makeCasualFood(int energy);
 
     /**
      * make a wall around the level.
      * 
      * @return wall
      */
-    Entity makeEdge();
+    EntityManaged makeEdge();
 
     /**
      * make a linear wall from position to length ondirection passed.
@@ -54,7 +56,7 @@ interface EntityFactory {
      * @param direction direction of wall
      * @return wall
      */
-    Entity makeLinearWall(Cell start, int length, Direction direction);
+    EntityManaged makeLinearWall(Cell start, int length, Direction direction);
 
     /**
      * make a wall on cells passed.
@@ -62,6 +64,6 @@ interface EntityFactory {
      * @param cells list of cell to compose wall
      * @return wall
      */
-    Entity makeWall(List<Cell> cells);
+    EntityManaged makeWall(List<Cell> cells);
 
 }

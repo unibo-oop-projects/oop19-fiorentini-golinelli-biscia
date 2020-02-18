@@ -90,10 +90,6 @@ public class TestBiscia {
                     return this.pause;
                 }
 
-                public boolean getIniziato() {
-                    return this.iniziato;
-                }
-
                 @Override
                 public void update(final List<Entity> entities) {
                     System.out.println("test update " + entities + " Level=" + this.level);

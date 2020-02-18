@@ -2,17 +2,31 @@ package it.unibo.biscia.core;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 interface InteractionManager {
 
-    boolean performMovement(Map<Entity, Direction> commands);
+    boolean performMovement(Map<Entity.EntityManaged.Movable.Directable, Direction> commands);
 
-    Map<Entity, Entity> getEat();
+    /**
+     * list of eat on last movement.
+     * 
+     * @return Map of entity to eat and food eated
+     */
+    Map<Entity.EntityManaged.Eater, List<Entity.EntityManaged.Eatable>> getEat();
 
-    List<Entity> getDead();
+    /**
+     * list of removed entity on last movement (eat or crush).
+     * 
+     * @return list of entity
+     */
+    Set<Entity> getRemoved();
 
-    List<Entity> getRemoved();
-
-    List<Entity> getUpdated();
+    /**
+     * list of entity moved.
+     * 
+     * @return
+     */
+    Set<Entity> getUpdated();
 
 }

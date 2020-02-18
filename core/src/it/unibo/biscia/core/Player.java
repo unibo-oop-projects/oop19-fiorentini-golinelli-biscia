@@ -68,13 +68,13 @@ public interface Player {
          * 
          * @param directable the snake
          */
-        void setDirectable(Entity.Movable.Directable directable);
+        void setDirectable(Entity.EntityManaged.Movable.Directable directable);
 
         /**
          * return the snake assigned to player.
          * 
          * @return the snake
          */
-        Entity getDirectable();
+        Entity.EntityManaged.Movable.Directable getDirectable();
     }
 }

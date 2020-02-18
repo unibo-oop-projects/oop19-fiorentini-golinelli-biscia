@@ -1,19 +1,22 @@
 package it.unibo.biscia.core;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 final class InteractionManagerlImpl implements InteractionManager {
     private final Level.LevelManaged coreLevel;
 
-    private final Map<Entity, Entity> eat = new HashMap<>();
-    private final List<Entity> dead = new LinkedList<>();
-    private final List<Entity> removed = new LinkedList<>();
-    private final List<Entity> updated = new LinkedList<>();
+    private final Map<Entity.EntityManaged.Eater, List<Entity.EntityManaged.Eatable>> eat = new HashMap<>();
+    private final Set<Entity> dead = new HashSet<>();
+    private final Set<Entity> removed = new HashSet<>();
+    private final Set<Entity> updated = new HashSet<>();
 
     InteractionManagerlImpl(final Level.LevelManaged coreLevel) {
         this.coreLevel = coreLevel;
@@ -32,43 +35,58 @@ final class InteractionManagerlImpl implements InteractionManager {
     }
 
     @Override
-    public Map<Entity, Entity> getEat() {
+    public Map<Entity.EntityManaged.Eater, List<Entity.EntityManaged.Eatable>> getEat() {
         return this.eat;
     }
 
     @Override
-    public List<Entity> getDead() {
-        return this.dead;
-    }
-
-    @Override
-    public List<Entity> getRemoved() {
+    public Set<Entity> getRemoved() {
         return this.removed;
     }
 
     @Override
-    public List<Entity> getUpdated() {
+    public Set<Entity> getUpdated() {
         return this.updated;
     }
 
     @Override
-    public boolean performMovement(final Map<Entity, Direction> commands) {
+    public boolean performMovement(final Map<Entity.EntityManaged.Movable.Directable, Direction> commands) {
         this.dead.clear();
         this.eat.clear();
         this.removed.clear();
         this.updated.clear();
         // set direction to directable elements
         commands.forEach((entity, direction) -> {
-            if (entity instanceof Entity.Movable.Directable) {
-                ((Entity.Movable.Directable) entity).setDirection(Optional.of(direction));
+            if (entity instanceof Entity.EntityManaged.Movable.Directable) {
+                ((Entity.EntityManaged.Movable.Directable) entity).setDirection(Optional.of(direction));
             }
         });
-        List<Entity.Movable> moved = new LinkedList<>();
+        List<Entity.EntityManaged.Movable> moved = new LinkedList<>();
         this.coreLevel.getMovables().stream().filter(m -> m.getDirection().isPresent()).filter(m -> m.move())
                 .forEach(m -> moved.add(m));
         if (moved.isEmpty()) {
             return false;
         }
+        // any eater interset eatable eat his
+        this.coreLevel.getEater().forEach(eater -> {
+            Set<Entity.EntityManaged.Eatable> eateds = new HashSet<>();
+            for (var eatable : this.coreLevel.getEatables()) {
+                for (Cell cell : eatable.getCells()) {
+                    if (eater.getCells().contains(cell)) {
+                        eateds.add(eatable);
+                    }
+                }
+            }
+            for (var eated : eateds) {
+                this.removed.add((Entity) eated);
+                this.coreLevel.removeEntity((Entity) eated);
+                if (this.eat.containsKey(eater)) {
+                    this.eat.get(eater).add(eated);
+                } else {
+                    this.eat.put(eater, Arrays.asList(eated));
+                }
+            }
+        });
 
         // if no intersection no eat or dead
         List<Cell> cellsOfEntities = coreLevel.getEntities().stream().flatMap(e -> e.getCells().stream())
@@ -88,21 +106,12 @@ final class InteractionManagerlImpl implements InteractionManager {
                             .isPresent()) {
                 this.removed.add(snake);
                 this.dead.add(snake);
+                this.coreLevel.removeEntity(snake);
             }
         }
         for (var e : this.dead) {
             directables.remove(e);
         }
-        // determination of food eated snakes not dead intersect food
-        directables.forEach(snake -> {
-            Optional<Entity> food = this.getIntersect(snake).stream().filter(e -> e.getType().equals(EntityType.FOOD))
-                    .findAny();
-            if (food.isPresent()) {
-                this.eat.put(snake, food.get());
-                this.removed.add(food.get());
-                this.updated.add(snake);
-            }
-        });
 
         moved.forEach(m -> {
             if (this.removed.stream().filter(e -> m.equals(e)).findAny().isEmpty()) {

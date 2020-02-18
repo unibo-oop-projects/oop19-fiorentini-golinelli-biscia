@@ -10,11 +10,11 @@ public interface Level {
     /**
      * min number of columns.
      */
-    int MIN_COLS = 80;
+    int MIN_COLS = 30;
     /**
      * min number of rows.
      */
-    int MIN_ROWS = 60;
+    int MIN_ROWS = 20;
 
     /**
      * the number of current level.
@@ -91,13 +91,15 @@ public interface Level {
 
         void removeEntity(Entity entity);
 
-        List<Entity.Eatable> getEatables();
+        List<Entity.EntityManaged.Eatable> getEatables();
+
+        List<Entity.EntityManaged.Eater> getEater();
 
         List<Entity> getWalls();
 
-        List<Entity.Movable> getMovables();
+        List<Entity.EntityManaged.Movable> getMovables();
 
-        List<Entity.Movable.Directable> getDirectables();
+        List<Entity.EntityManaged.Movable.Directable> getDirectables();
 
         List<Entity> entitiesOnCells(List<Cell> cells);
 
