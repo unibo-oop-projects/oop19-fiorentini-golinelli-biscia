@@ -12,8 +12,29 @@ import com.badlogic.gdx.assets.AssetManager;
 public final class Biscia extends Game {
 
     /**
-     * AssetManager for storing assets.
+     * Utility class containing costants for the game.
+     * 
      */
+    public static final class Constants {
+        /**
+         * The window title.
+         */
+        public static final String WINDOW_TITLE = "Biscia v: 1.0.0";
+
+        /**
+         * The window width.
+         */
+        public static final int WINDOW_WIDTH = 800;
+
+        /**
+         * The window height.
+         */
+        public static final int WINDOW_HEIGHT = 600;
+
+        private Constants() {
+        }
+    }
+
     private final AssetManager manager;
 
     public Biscia() {

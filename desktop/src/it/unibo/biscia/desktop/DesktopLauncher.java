@@ -1,7 +1,6 @@
 package it.unibo.biscia.desktop;
 
 import it.unibo.biscia.Biscia;
-import it.unibo.biscia.view.Constants;
 
 import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
@@ -22,9 +21,9 @@ public final class DesktopLauncher {
      */
     public static void main(final String[] arg) {
         final LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
-        config.title = Constants.WINDOW_TITLE;
-        config.width = Constants.WINDOW_WIDTH;
-        config.height = Constants.WINDOW_HEIGHT;
+        config.title = Biscia.Constants.WINDOW_TITLE;
+        config.width = Biscia.Constants.WINDOW_WIDTH;
+        config.height = Biscia.Constants.WINDOW_HEIGHT;
         config.resizable = false;
         new LwjglApplication(new Biscia(), config);
     }

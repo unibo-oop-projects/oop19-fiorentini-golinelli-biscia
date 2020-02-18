@@ -11,7 +11,8 @@ public final class FontManager {
     private FontManager() {
     }
 
-    public static void loadFont(final AssetManager manager, final String fontPath, final int size) {
+    public static void loadFont(final AssetManager manager, final String fontPath, final String fontName,
+            final int size) {
 
     }
 
