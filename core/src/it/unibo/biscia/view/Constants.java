@@ -1,7 +1,7 @@
 package it.unibo.biscia.view;
 
 /**
- * Utility class containing costants for the game view.
+ * Utility class containing costants for the game.
  * 
  */
 public final class Constants {
@@ -19,6 +19,28 @@ public final class Constants {
      * The window height.
      */
     public static final int WINDOW_HEIGHT = 600;
+
+    /**
+     * Fonts.
+     *
+     */
+    public enum Fonts {
+        /**
+         * Arcade default font.
+         */
+        ARCADE("assets/fonts/arcade.ttf");
+
+        private final String fontPath;
+
+        Fonts(final String fontPath) {
+            this.fontPath = fontPath;
+        }
+
+        @Override
+        public String toString() {
+            return fontPath;
+        }
+    }
 
     private Constants() {
     }
