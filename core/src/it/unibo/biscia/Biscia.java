@@ -16,11 +16,11 @@ public final class Biscia extends Game {
 
     @Override
     public void render() {
-
+        super.render();
     }
 
     @Override
     public void dispose() {
-
+        super.dispose();
     }
 }
