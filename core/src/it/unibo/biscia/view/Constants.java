@@ -8,17 +8,17 @@ public final class Constants {
     /**
      * The window title.
      */
-    protected static final String WINDOW_TITLE = "Biscia v: 1.0.0";
+    public static final String WINDOW_TITLE = "Biscia v: 1.0.0";
 
     /**
      * The window width.
      */
-    protected static final int WINDOW_WIDTH = 800;
+    public static final int WINDOW_WIDTH = 800;
 
     /**
      * The window height.
      */
-    protected static final int WINDOW_HEIGHT = 600;
+    public static final int WINDOW_HEIGHT = 600;
 
     private Constants() {
     }
