@@ -3,7 +3,7 @@ package it.unibo.biscia.core;
 import java.util.List;
 import java.util.Map;
 
-interface Model {
+interface InteractionManager {
 
     boolean performMovement(Map<Entity, Direction> commands);
 

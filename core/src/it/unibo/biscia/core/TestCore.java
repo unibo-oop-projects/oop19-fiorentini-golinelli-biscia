@@ -4,6 +4,9 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.junit.Test;
 
 /**
@@ -23,6 +26,9 @@ public class TestCore {
         assertEquals(Level.MIN_ROWS, cl.getRows(), "number of rows");
         // work compare from type converted from private interface to public interface?
         assertEquals(l, cl, "Compare class and superclass");
+        assertEquals(cl.getCols() * cl.getRows(), cl.getCells().size(), "cell count");
+        assertEquals(cl.getCols() * cl.getRows(), cl.getFreeCells().size(), "full free cell count");
+        assertEquals(0, cl.getOccupiedCells().size(), "empty occupied cell count");
         // test for cell relations
         assertEquals(l.getCell(1, 0), l.getSideCell(0, 0, Direction.RIGHT), "Right side");
         assertEquals(l.getCell(0, 1), l.getSideCell(0, 0, Direction.DOWN), "Down side");
@@ -49,11 +55,29 @@ public class TestCore {
 
     }
 
+    @Test
+    public void testCell() {
+        final int cols = 1000;
+        Set<Cell> l = new HashSet<>(cols * cols);
+        for (int c = 0; c < cols; c++) {
+            for (int r = 0; r < cols; r++) {
+                Cell cell = new CellImpl(c, r);
+                assertTrue("Duplicate cell", l.add(cell));
+                assertEquals(c, cell.getCol(), "cell.getCol()");
+                assertEquals(r, cell.getRow(), "cell.getRow()");
+                assertEquals(new CellImpl(c, r), cell, "cell not equals");
+                assertEquals(new CellImpl(c, r).hashCode(), cell.hashCode(), "hashcode not equals");
+            }
+        }
+        assertEquals(cols * cols, l.size(), "size of set");
+
+    }
+
     /**
      * test for entity factory.
      */
     @Test
-    public void testEntityFactory() {
+    public void testEntityFactoryAndLevel() {
         var level = new LevelImpl();
         EntityFactory entityFactory = new EntityFactoryImpl(level);
 
@@ -115,7 +139,9 @@ public class TestCore {
     }
 
     @Test
-    public void testModel() {
+    public void testInteractionManager() {
+        // test for interaction of elements
+
     }
 
     @Test

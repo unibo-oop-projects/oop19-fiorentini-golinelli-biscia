@@ -51,7 +51,6 @@ public class TestBiscia {
      * test for controller.
      */
     @Test
-
     public void testController() {
 
         try {

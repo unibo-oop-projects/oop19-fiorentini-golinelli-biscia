@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-final class ModelImpl implements Model {
+final class InteractionManagerlImpl implements InteractionManager {
     private final Level.LevelManaged coreLevel;
 
     private final Map<Entity, Entity> eat = new HashMap<>();
@@ -15,7 +15,7 @@ final class ModelImpl implements Model {
     private final List<Entity> removed = new LinkedList<>();
     private final List<Entity> updated = new LinkedList<>();
 
-    ModelImpl(final Level.LevelManaged coreLevel) {
+    InteractionManagerlImpl(final Level.LevelManaged coreLevel) {
         this.coreLevel = coreLevel;
     }
 

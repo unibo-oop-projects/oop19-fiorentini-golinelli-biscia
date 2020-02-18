@@ -33,7 +33,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private LevelLoader levelLoader;
     private Level.LevelManaged level;
     private EntityFactory entityFactory;
-    private Model model;
+    private InteractionManager interactionManager;
     private int intFodEnergy;
     private boolean gameOver = false;
 
@@ -178,7 +178,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.level = level;
         this.entityFactory = new EntityFactoryImpl(this.level);
         addSnakesAndFood();
-        this.model = new ModelImpl(this.level);
+        this.interactionManager = new InteractionManagerlImpl(this.level);
         this.pause = true;
         stateSubject.notify(o -> o.pause());
         stateSubject.notify(o -> o.newLevel(this.level));
@@ -209,12 +209,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 .peek(e -> commands.put(e.getKey().getSnake(), e.getValue().get()))
                 .forEach(e -> e.setValue(Optional.empty()));
 
-        if (!model.performMovement(commands)) {
+        if (!interactionManager.performMovement(commands)) {
             return;
         }
         Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
         List<Entity> added = new LinkedList<>();
-        this.model.getEat().forEach((snake, food) -> {
+        this.interactionManager.getEat().forEach((snake, food) -> {
             this.level.removeEntity(food);
             var op = this.getPlayerBySnake(snake);
             if (op.isPresent()) {
@@ -233,7 +233,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
             }
 
         });
-        this.model.getDead().forEach(snake -> {
+        this.interactionManager.getDead().forEach(snake -> {
             this.level.removeEntity(snake);
             var op = this.getPlayerBySnake(snake);
             if (op.isPresent()) {
@@ -249,11 +249,11 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 playersUpdates.add(op.get());
             }
         });
-        if (!this.model.getRemoved().isEmpty()) {
-            this.stateSubject.notify(o -> o.remove(this.model.getRemoved()));
+        if (!this.interactionManager.getRemoved().isEmpty()) {
+            this.stateSubject.notify(o -> o.remove(this.interactionManager.getRemoved()));
         }
-        if (!this.model.getUpdated().isEmpty()) {
-            this.stateSubject.notify(o -> o.update(this.model.getUpdated()));
+        if (!this.interactionManager.getUpdated().isEmpty()) {
+            this.stateSubject.notify(o -> o.update(this.interactionManager.getUpdated()));
         }
         if (!added.isEmpty()) {
             this.stateSubject.notify(o -> o.add(added));
