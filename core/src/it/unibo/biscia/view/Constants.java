@@ -20,6 +20,8 @@ public final class Constants {
      */
     protected static final int WINDOW_HEIGHT = 600;
 
+    int title;
+
     private Constants() {
     }
 }
