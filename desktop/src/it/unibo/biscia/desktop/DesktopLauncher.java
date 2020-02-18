@@ -25,6 +25,7 @@ public final class DesktopLauncher {
         config.title = Constants.WINDOW_TITLE;
         config.width = Constants.WINDOW_WIDTH;
         config.height = Constants.WINDOW_HEIGHT;
+        config.resizable = false;
         new LwjglApplication(new Biscia(), config);
     }
 }
