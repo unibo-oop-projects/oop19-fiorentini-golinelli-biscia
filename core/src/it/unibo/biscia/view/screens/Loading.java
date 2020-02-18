@@ -20,17 +20,6 @@ public final class Loading extends ScreenAdapter {
         this.stage = new Stage();
         this.biscia = (Biscia) Gdx.app.getApplicationListener();
 
-//        // set loaders for .ttf files (True Type fonts)
-//        biscia.getAssetManager().setLoader(FreeTypeFontGenerator.class,
-//                new FreeTypeFontGeneratorLoader(new InternalFileHandleResolver()));
-//        biscia.getAssetManager().setLoader(BitmapFont.class, ".ttf",
-//                new FreetypeFontLoader(new InternalFileHandleResolver()));
-//        // font configurations
-//        FreeTypeFontLoaderParameter mySmallFont = new FreeTypeFontLoaderParameter();
-//        mySmallFont.fontFileName = "arial.ttf";
-//        mySmallFont.fontParameters.size = 10;
-//        //loads the font
-//        biscia.getAssetManager().load("arial.ttf", BitmapFont.class, mySmallFont);
     }
 
     @Override
