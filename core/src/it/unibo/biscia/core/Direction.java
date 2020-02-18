@@ -32,6 +32,7 @@ public enum Direction {
 
     /**
      * entity of step on columns for direction.
+     * 
      * @return integer
      */
     public int getStepCol() {
@@ -40,6 +41,7 @@ public enum Direction {
 
     /**
      * entity of step on row for direction.
+     * 
      * @return integer
      */
     public int getStepRow() {
@@ -61,19 +63,6 @@ public enum Direction {
             break;
         }
         return "";
-    }
-
-    /**
-     * for obtain the opposite direction of this.
-     * @return the opposite direction
-     */
-    public Direction getOpposite() {
-        for (final Direction d: Direction.values()) {
-            if (d.stepCol == -1 * this.stepCol && d.stepRow == -1 * this.stepRow) {
-                return d;
-            }
-        }
-        return this;
     }
 
 }
