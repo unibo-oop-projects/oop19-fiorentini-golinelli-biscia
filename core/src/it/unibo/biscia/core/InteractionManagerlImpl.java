@@ -77,10 +77,10 @@ final class InteractionManagerlImpl implements InteractionManager {
             moved.forEach(e -> this.updated.add(e));
             return true;
         }
-        List<Entity> snakes = new LinkedList<>(coreLevel.getDirectables());
+        List<Entity> directables = new LinkedList<>(coreLevel.getDirectables());
         // determine snake dead, all snakes intersect other snake or wall
-        for (var snake : snakes) {
-            if (snakes.stream().filter(s -> !s.equals(snake))
+        for (var snake : directables) {
+            if (directables.stream().filter(s -> !s.equals(snake))
                     .filter(s -> s.getCells().contains(snake.getCells().get(0))).findAny().isPresent()
                     || this.coreLevel.getWalls().stream().filter(s -> !s.equals(snake))
                             .filter(s -> s.getCells().contains(snake.getCells().get(0))).findAny().isPresent()
@@ -91,10 +91,10 @@ final class InteractionManagerlImpl implements InteractionManager {
             }
         }
         for (var e : this.dead) {
-            snakes.remove(e);
+            directables.remove(e);
         }
         // determination of food eated snakes not dead intersect food
-        snakes.forEach(snake -> {
+        directables.forEach(snake -> {
             Optional<Entity> food = this.getIntersect(snake).stream().filter(e -> e.getType().equals(EntityType.FOOD))
                     .findAny();
             if (food.isPresent()) {

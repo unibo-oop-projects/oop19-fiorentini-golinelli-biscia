@@ -6,7 +6,7 @@ class PlayerImpl implements PlayerManaged {
     private final String name;
     private int lives = Player.INITIAL_LIVES;
     private int points;
-    private Entity.Movable.Directable snake;
+    private Entity.Movable.Directable directable;
 
     /**
      * simple constructor by name.
@@ -32,7 +32,7 @@ class PlayerImpl implements PlayerManaged {
 
     @Override
     public Entity getEntity() {
-        return (Entity) this.snake;
+        return (Entity) this.directable;
     }
 
     @Override
@@ -47,13 +47,13 @@ class PlayerImpl implements PlayerManaged {
     }
 
     @Override
-    public void setSnake(final Entity.Movable.Directable snake) {
-        this.snake = snake;
+    public void setDirectable(final Entity.Movable.Directable directable) {
+        this.directable = directable;
     }
 
     @Override
-    public Entity getSnake() {
-        return (Entity) this.snake;
+    public Entity getDirectable() {
+        return (Entity) this.directable;
     }
 
     @Override

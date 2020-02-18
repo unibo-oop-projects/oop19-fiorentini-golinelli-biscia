@@ -164,8 +164,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.players.forEach((p, s) -> {
             // p.setSnake(new SnakeImpl(this.level));
             if (Objects.isNull(p.getEntity())) {
-                p.setSnake(this.entityFactory.makeBabySnake(!this.speed.equals(Speed.STATIC)));
-                this.level.addEntity((Entity) p.getSnake());
+                p.setDirectable(this.entityFactory.makeBabySnake(!this.speed.equals(Speed.STATIC)));
+                this.level.addEntity((Entity) p.getDirectable());
             }
         });
         if (this.level.getEatables().size() == 0) {
@@ -195,7 +195,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private Optional<PlayerManaged> getPlayerBySnake(final Entity snake) {
-        return this.players.keySet().stream().filter(p -> p.getSnake().equals(snake)).findAny();
+        return this.players.keySet().stream().filter(p -> p.getDirectable().equals(snake)).findAny();
     }
 
     private void clickTimer() {
@@ -205,8 +205,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
         // make a list of command from players
         Map<Entity, Direction> commands = new HashMap<>();
         this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
-                .filter(e -> !Objects.isNull(e.getKey().getSnake()))
-                .peek(e -> commands.put(e.getKey().getSnake(), e.getValue().get()))
+                .filter(e -> !Objects.isNull(e.getKey().getDirectable()))
+                .peek(e -> commands.put(e.getKey().getDirectable(), e.getValue().get()))
                 .forEach(e -> e.setValue(Optional.empty()));
 
         if (!interactionManager.performMovement(commands)) {
@@ -242,7 +242,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 if (op.get().getLives() > 0) {
                     Entity.Movable.Directable newSnake = this.entityFactory
                             .makeBabySnake(!this.speed.equals(Speed.STATIC));
-                    op.get().setSnake(newSnake);
+                    op.get().setDirectable(newSnake);
                     added.add((Entity) newSnake);
                     this.level.addEntity((Entity) newSnake);
                 }
