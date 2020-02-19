@@ -7,38 +7,22 @@ package it.unibo.biscia.view.managers;
 public final class FontManager {
 
     /**
-     * Font's paths.
-     *
+     * Arcade font
      */
-    public enum Fonts {
-        /**
-         * arcade font.
-         */
-        ARCADE("fonts/arcade.ttf");
+    public static final Asset<Font> ARCADE = new AssetImpl<>("fonts/arcade.ttf", "arcade_default");
 
-        private final String filePath;
+    private final class Font {
+        private final int size;
 
-        Fonts(final String filePath) {
-            this.filePath = filePath;
+        Font(final int size) {
+            this.size = size;
         }
 
-        public String getPath() {
-            return filePath;
-        }
-
-        public String getName() {
-            return this.name() + ".ttf";
+        public int getSize() {
+            return size;
         }
     }
 
     private FontManager() {
     }
-
-//    @Override
-//    public <T> AssetLoaderParameters<T> getParams(final String fileName) {
-//        FreeTypeFontLoaderParameter font = new FreeTypeFontLoaderParameter();
-//        font.fontFileName = fileName;
-//        font.fontParameters.size = 10;
-//        return font;
-//    }
 }
