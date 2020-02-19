@@ -27,7 +27,7 @@ public abstract class AbstractScreen extends ScreenAdapter {
         return manager;
     }
 
-    public Stage getStage() {
+    public final Stage getStage() {
         return stage;
     }
 
