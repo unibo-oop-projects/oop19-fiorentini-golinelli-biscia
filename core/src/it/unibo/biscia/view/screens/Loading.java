@@ -58,14 +58,9 @@ public final class Loading extends ScreenAdapter {
 
             if (this.manager.update()) {
                 loadingText.addAction(Actions.sequence(Actions.fadeOut(1f),
-                        Actions.run(() -> this.biscia.setScreen(new MainMenu()))));
+                        Actions.run(() -> this.biscia.setScreen(new MainMenu())), Actions.run(() -> this.dispose())));
             }
         }
-    }
-
-    @Override
-    public void dispose() {
-        System.out.println("ciao!");
     }
 
 }
