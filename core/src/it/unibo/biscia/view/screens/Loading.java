@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.utils.Align;
 
 /**
  * This screen will load assets for the game.
@@ -36,6 +37,8 @@ public final class Loading extends ScreenAdapter {
 
         Label loadingText = new Label("Loading..",
                 new Label.LabelStyle(this.manager.get(FontManager.ARCADE.getName()), Color.WHITE));
+        loadingText.setFillParent(true);
+        loadingText.setAlignment(Align.center);
         this.stage.addActor(loadingText);
     }
 
