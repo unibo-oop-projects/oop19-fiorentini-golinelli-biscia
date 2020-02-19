@@ -45,10 +45,11 @@ public final class Loading extends AbstractScreen {
             this.getStage().act();
             this.getStage().draw();
 
+            // TODO: devi vedere bene come disposare gli elementi dellos tage prima di
+            // ricrearne uno nuovo
             if (this.getManager().update()) {
                 loadingText.addAction(Actions.sequence(Actions.fadeOut(1f),
-                        Actions.run(() -> this.getBiscia().setScreen(new MainMenu())),
-                        Actions.run(() -> this.dispose())));
+                        Actions.Actions.run(() -> this.getBiscia().setScreen(new MainMenu()))));
             }
         }
     }
