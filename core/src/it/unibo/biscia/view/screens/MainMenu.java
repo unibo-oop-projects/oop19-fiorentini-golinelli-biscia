@@ -26,10 +26,4 @@ public class MainMenu extends AbstractScreen {
         this.getStage().draw();
     }
 
-    @Override
-    public void dispose() {
-        // TODO Auto-generated method stub
-
-    }
-
 }
