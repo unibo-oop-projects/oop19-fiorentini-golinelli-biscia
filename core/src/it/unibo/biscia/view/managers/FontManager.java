@@ -7,14 +7,18 @@ package it.unibo.biscia.view.managers;
 public final class FontManager {
 
     /**
-     * Arcade font
+     * Arcade font.
      */
-    public static final Asset<Font> ARCADE = new AssetImpl<>("fonts/arcade.ttf", "arcade_default");
+    public static final Asset<Font> ARCADE = new AssetImpl<>("fonts/arcade.ttf", "arcade_default", new Font(10));
 
-    private final class Font {
+    /**
+     * A font asset.
+     *
+     */
+    public static final class Font {
         private final int size;
 
-        Font(final int size) {
+        private Font(final int size) {
             this.size = size;
         }
 

@@ -26,9 +26,9 @@ public final class Loading extends ScreenAdapter {
         this.biscia = (Biscia) Gdx.app.getApplicationListener();
 
         FreeTypeFontLoaderParameter font = new FreeTypeFontLoaderParameter();
-        font.fontFileName = FontManager.Fonts.ARCADE.getPath();
-        font.fontParameters.size = 10;
-        this.biscia.getAssetManager().load(FontManager.Fonts.ARCADE.getName(), BitmapFont.class, font);
+        font.fontFileName = FontManager.ARCADE.getPath();
+        font.fontParameters.size = FontManager.ARCADE.getInfo().getSize();
+        this.biscia.getAssetManager().load(FontManager.ARCADE.getName(), BitmapFont.class, font);
 
         // call finishLoading to BLOCK the application
         // this will load the font and then
@@ -41,7 +41,7 @@ public final class Loading extends ScreenAdapter {
         // here you can load everything else
 
         Label loadingText = new Label("Loading..",
-                new Label.LabelStyle(biscia.getAssetManager().get(FontManager.Fonts.ARCADE.getName()), Color.WHITE));
+                new Label.LabelStyle(biscia.getAssetManager().get(FontManager.ARCADE.getName()), Color.WHITE));
         this.stage.addActor(loadingText);
     }
 
@@ -50,8 +50,7 @@ public final class Loading extends ScreenAdapter {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        if (biscia.getAssetManager().isLoaded(FontManager.Fonts.ARCADE.getName())) {
-            System.out.println("ciao!");
+        if (biscia.getAssetManager().isLoaded(FontManager.ARCADE.getName())) {
             this.stage.act();
             this.stage.draw();
         }

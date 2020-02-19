@@ -8,7 +8,7 @@ public class AssetImpl<T> implements Asset<T> {
 
     protected AssetImpl(final String path, final String name, final T info) {
         this.path = path;
-        this.name = name + path.substring(path.lastIndexOf('.') + 1);
+        this.name = name + path.substring(path.lastIndexOf('.'));
         this.info = info;
     }
 
