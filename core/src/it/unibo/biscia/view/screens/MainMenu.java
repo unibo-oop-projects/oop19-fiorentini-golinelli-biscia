@@ -1,49 +1,26 @@
 package it.unibo.biscia.view.screens;
 
-import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 
-public class MainMenu implements Screen {
+public class MainMenu extends ScreenAdapter {
+
+    private final Stage stage;
+
+    MainMenu() {
+        this.stage = new Stage();
+    }
 
     @Override
     public void show() {
         // TODO Auto-generated method stub
-
+        super.show();
     }
 
     @Override
-    public void render(final float delta) {
+    public void render(float delta) {
         // TODO Auto-generated method stub
-
-    }
-
-    @Override
-    public void resize(final int width, final int height) {
-        // TODO Auto-generated method stub
-
-    }
-
-    @Override
-    public void pause() {
-        // TODO Auto-generated method stub
-
-    }
-
-    @Override
-    public void resume() {
-        // TODO Auto-generated method stub
-
-    }
-
-    @Override
-    public void hide() {
-        // TODO Auto-generated method stub
-
-    }
-
-    @Override
-    public void dispose() {
-        // TODO Auto-generated method stub
-
+        super.render(delta);
     }
 
 }
