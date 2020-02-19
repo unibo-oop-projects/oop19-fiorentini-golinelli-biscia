@@ -1,0 +1,23 @@
+package it.unibo.biscia.view.managers;
+
+public class AssetImpl implements Asset {
+
+    private final String path;
+    private final String name;
+
+    protected AssetImpl(final String path) {
+        this.path = path;
+        this.name = path.substring(path.lastIndexOf("/") + 1);
+    }
+
+    @Override
+    public final String getName() {
+        return this.name;
+    }
+
+    @Override
+    public final String getPath() {
+        return this.path;
+    }
+
+}
