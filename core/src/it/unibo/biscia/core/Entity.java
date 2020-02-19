@@ -82,6 +82,8 @@ public interface Entity {
          *
          */
         interface Eater extends EntityManaged {
+            int INCREMENT_FOR_ENERGY = 3;
+
             /**
              * calling for eat energy food.
              * 
@@ -103,7 +105,7 @@ public interface Entity {
          *
          */
         interface Eatable extends EntityManaged {
-            int MAX_ENERGY = 4;
+            int MAX_ENERGY = 9;
 
             /**
              * The energy gained eating the food.

@@ -33,7 +33,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private LevelLoader levelLoader;
     private Level.LevelManaged level;
     private EntityFactory entityFactory;
-    private InteractionManager interactionManager;
     private int intFodEnergy;
     private boolean gameOver = false;
 
@@ -184,7 +183,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.entityFactory = new EntityFactoryImpl(this.level);
         this.players.keySet().forEach(p -> p.setDirectable(null));
         var ret = addSnakeAndFood();
-        this.interactionManager = new InteractionManagerlImpl(this.level);
         this.pause = true;
         stateSubject.notify(o -> o.pause());
         stateSubject.notify(o -> o.newLevel(this.level));
@@ -261,19 +259,23 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 .filter(e -> !Objects.isNull(e.getKey().getDirectable()))
                 .peek(e -> commands.put(e.getKey().getDirectable(), e.getValue().get()))
                 .forEach(e -> e.setValue(Optional.empty()));
+        // perform movement and detect interactions
+        InteractionManager interactionManager = new InteractionManagerlImpl(this.level);
 
         if (!interactionManager.performMovement(commands)) {
             return;
         }
-        Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
+
+        final Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
         final List<Boolean> gameOver = new LinkedList<>();
         final List<Level.LevelManaged> newLevel = new LinkedList<>();
         final Set<Entity> added = new HashSet<>();
-        final Set<Entity> removed = new HashSet<>(this.interactionManager.getRemoved());
-        final Set<Entity> updated = new HashSet<>(this.interactionManager.getUpdated());
-        this.eatFood(this.interactionManager.getEat()).forEach(p -> playersUpdates.add(p));
+        final Set<Entity> removed = new HashSet<>(interactionManager.getRemoved());
+        final Set<Entity> updated = new HashSet<>(interactionManager.getUpdated());
 
-        Set<PlayerManaged> playersDead = this.killSnakes(this.interactionManager.getRemoved());
+        this.eatFood(interactionManager.getEat()).forEach(p -> playersUpdates.add(p));
+
+        Set<PlayerManaged> playersDead = this.killSnakes(interactionManager.getRemoved());
         if (playersDead.size() > 0) {
             playersDead.forEach(p -> playersUpdates.add(p));
             if (playersDead.stream().filter(p -> p.getLives() == 0).findAny().isPresent()) {
@@ -288,7 +290,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
             }
         }
         if (gameOver.isEmpty()) {
-            if (this.interactionManager.getEat().values().stream().flatMap(l -> l.stream())
+            if (interactionManager.getEat().values().stream().flatMap(l -> l.stream())
                     .filter(food -> food.getEnergy() == Entity.EntityManaged.Eatable.MAX_ENERGY).findAny()
                     .isPresent()) {
                 newLevel.add(this.levelLoader.getNextLevel(this.level));
@@ -348,7 +350,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private final class Timer extends Thread {
-        private static final int MIN_TIMER_INTERVAL = 30;
+        private static final int MIN_TIMER_INTERVAL = 10;
         private static final int MAX_TIMER_INTERVAL = 200;
         private volatile boolean stop = false;
         private final int interval;

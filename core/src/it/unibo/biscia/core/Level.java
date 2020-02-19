@@ -10,11 +10,11 @@ public interface Level {
     /**
      * min number of columns.
      */
-    int MIN_COLS = 30;
+    int MIN_COLS = 80;
     /**
      * min number of rows.
      */
-    int MIN_ROWS = 20;
+    int MIN_ROWS = 50;
 
     /**
      * the number of current level.

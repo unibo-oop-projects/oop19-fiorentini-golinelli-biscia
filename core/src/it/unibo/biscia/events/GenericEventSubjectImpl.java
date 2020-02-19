@@ -38,13 +38,13 @@ public final class GenericEventSubjectImpl<T> implements GenericEventSubject<T> 
             ob = new HashSet<T>(this.observers);
         }
         for (final T t : ob) {
-            new Thread(() -> {
-                try {
-                    event.accept(t);
-                } catch (UnsupportedOperationException uoe) {
-                    uoe.printStackTrace();
-                }
-            }).start();
+            // new Thread(() -> {
+            try {
+                event.accept(t);
+            } catch (UnsupportedOperationException uoe) {
+                uoe.printStackTrace();
+            }
+            // }).start();
         }
 
     }

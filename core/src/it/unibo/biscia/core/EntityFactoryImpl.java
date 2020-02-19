@@ -144,14 +144,14 @@ final class EntityFactoryImpl implements EntityFactory {
     private final class Snake extends EntityFactoryImpl.Entity
             implements it.unibo.biscia.core.Entity.EntityManaged.Eater,
             it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable {
-        private static final int INITIAL_SIZE = 3;
+        private static final int INITIAL_SIZE = 2;
         private int increaseLength;
         private EntityFactoryImpl.Directable directable;
 
         private Snake(final EntityFactoryImpl.Directable directable, final int startEnergy) {
             super(directable.getCells(), EntityType.SNAKE);
             this.directable = directable;
-            this.increaseLength = startEnergy;
+            this.increaseLength = startEnergy * INCREMENT_FOR_ENERGY;
             if (this.getCells().size() + this.increaseLength < INITIAL_SIZE) {
                 this.increaseLength = INITIAL_SIZE - this.getCells().size();
             }
@@ -192,7 +192,7 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public void eat(final int energy) {
-            this.increaseLength = this.increaseLength + energy;
+            this.increaseLength = this.increaseLength + energy * INCREMENT_FOR_ENERGY;
         }
 
         @Override
