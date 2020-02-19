@@ -27,7 +27,7 @@ public final class AssetManagerDecorator extends AssetManager {
     /**
      * Builds font's parameters and loads it.
      * 
-     * @param fontAsset
+     * @param fontAsset The asset of type FontManager.Font
      */
     public void loadFont(final Asset<FontManager.Font> fontAsset) {
         FreeTypeFontLoaderParameter params = new FreeTypeFontLoaderParameter();
