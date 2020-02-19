@@ -12,13 +12,13 @@ public class MainMenu extends ScreenAdapter {
     }
 
     @Override
-    public void show() {
+    public final void show() {
         // TODO Auto-generated method stub
         super.show();
     }
 
     @Override
-    public void render(float delta) {
+    public final void render(float delta) {
         // TODO Auto-generated method stub
         super.render(delta);
     }
