@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader;
+import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader.FreeTypeFontLoaderParameter;
 
 public final class AssetManagerDecorator extends AssetManager {
 
@@ -17,6 +18,13 @@ public final class AssetManagerDecorator extends AssetManager {
         FileHandleResolver resolver = new InternalFileHandleResolver();
         this.setLoader(FreeTypeFontGenerator.class, new FreeTypeFontGeneratorLoader(resolver));
         this.setLoader(BitmapFont.class, ".ttf", new FreetypeFontLoader(resolver));
+    }
+
+    public void loadFont(final Asset<FontManager.Font> fontAsset) {
+        FreeTypeFontLoaderParameter params = new FreeTypeFontLoaderParameter();
+        params.fontFileName = fontAsset.getPath();
+        params.fontParameters.size = fontAsset.getInfo().getSize();
+        this.load(fontAsset.getName(), BitmapFont.class, params);
     }
 
 }
