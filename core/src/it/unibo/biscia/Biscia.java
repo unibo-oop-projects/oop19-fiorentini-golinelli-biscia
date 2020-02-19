@@ -49,6 +49,7 @@ public final class Biscia extends Game {
 
     @Override
     public void dispose() {
+        this.manager.clear();
         super.dispose();
     }
 
