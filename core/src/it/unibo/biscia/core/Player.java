@@ -76,5 +76,10 @@ public interface Player {
          * @return the snake
          */
         Entity.EntityManaged.Movable.Directable getDirectable();
+
+        /**
+         * remove a directable inside the player
+         */
+        void removeDirectable();
     }
 }

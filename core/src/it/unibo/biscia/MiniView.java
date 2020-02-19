@@ -51,8 +51,8 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
         // System.out.println(f.getCanonicalPath());
         it.unibo.biscia.core.Controller c =
                 // new ControllerDebug(
-                new ControllerImpl(Arrays.asList("Biscia", "Vipera"), 0, false
-                // new ControllerImpl(Arrays.asList("Biscia"), velocity, false
+                // new ControllerImpl(Arrays.asList("Biscia", "Vipera"), 0, false
+                new ControllerImpl(Arrays.asList("Biscia"), velocity, true
                 // )
                 );
         MiniView miniView = new MiniView();

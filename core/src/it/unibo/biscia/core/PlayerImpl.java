@@ -88,4 +88,9 @@ class PlayerImpl implements PlayerManaged {
         return "Player name=" + name + ", lives=" + this.lives + ", points=" + this.points;
     }
 
+    @Override
+    public void removeDirectable() {
+        this.directable = Optional.empty();
+    }
+
 }
