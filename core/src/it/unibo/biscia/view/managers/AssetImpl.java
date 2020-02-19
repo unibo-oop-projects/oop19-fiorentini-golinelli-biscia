@@ -1,6 +1,6 @@
 package it.unibo.biscia.view.managers;
 
-public class AssetImpl implements Asset {
+public class AssetImpl<T> implements Asset<T> {
 
     private final String path;
     private final String name;
