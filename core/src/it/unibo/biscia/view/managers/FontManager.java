@@ -14,7 +14,7 @@ public final class FontManager {
         /**
          * arcade font.
          */
-        ARCADE("assets/fonts/arcade.ttf");
+        ARCADE("fonts/arcade.ttf");
 
         private final String filePath;
 
@@ -24,6 +24,10 @@ public final class FontManager {
 
         public String getPath() {
             return filePath;
+        }
+
+        public String getName() {
+            return this.name() + ".ttf";
         }
     }
 

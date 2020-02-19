@@ -34,6 +34,10 @@ public final class SoundManager {
         public String getPath() {
             return filePath;
         }
+
+        public String getName() {
+            return this.name() + ".mp3";
+        }
     }
 
     private SoundManager() {
