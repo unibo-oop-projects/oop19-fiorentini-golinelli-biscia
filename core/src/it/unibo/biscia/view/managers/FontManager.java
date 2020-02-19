@@ -9,7 +9,7 @@ public final class FontManager {
     /**
      * Arcade font.
      */
-    public static final Asset<Font> ARCADE = new AssetImpl<>("fonts/arcade.ttf", "arcade_default", new Font(10));
+    public static final Asset<Font> ARCADE = new AssetImpl<>("fonts/arcade.ttf", "arcade_default", new Font(28));
 
     /**
      * A font asset.
