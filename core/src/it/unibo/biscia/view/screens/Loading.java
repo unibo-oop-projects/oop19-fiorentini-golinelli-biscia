@@ -4,7 +4,6 @@ import it.unibo.biscia.Biscia;
 import it.unibo.biscia.view.managers.AssetManagerDecorator;
 import it.unibo.biscia.view.managers.FontManager;
 
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
@@ -58,8 +57,8 @@ public final class Loading extends ScreenAdapter {
             this.stage.draw();
 
             if (this.manager.update()) {
-                System.out.println("finto!");
-                loadingText.addAction(Actions.sequence(Actions.fadeOut(1f), Actions.run(() -> Gdx.app.getApplicationListener().)));
+                loadingText.addAction(Actions.sequence(Actions.fadeOut(1f),
+                        Actions.run(() -> this.biscia.setScreen(new MainMenu()))));
             }
         }
     }
