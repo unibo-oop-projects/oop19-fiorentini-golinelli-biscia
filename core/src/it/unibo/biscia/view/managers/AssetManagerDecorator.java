@@ -9,6 +9,10 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader.FreeTypeFontLoaderParameter;
 
+/**
+ * A decorator for the asset manager.
+ *
+ */
 public final class AssetManagerDecorator extends AssetManager {
 
     public AssetManagerDecorator() {
@@ -20,6 +24,11 @@ public final class AssetManagerDecorator extends AssetManager {
         this.setLoader(BitmapFont.class, ".ttf", new FreetypeFontLoader(resolver));
     }
 
+    /**
+     * Builds font's parameters and loads it.
+     * 
+     * @param fontAsset
+     */
     public void loadFont(final Asset<FontManager.Font> fontAsset) {
         FreeTypeFontLoaderParameter params = new FreeTypeFontLoaderParameter();
         params.fontFileName = fontAsset.getPath();
