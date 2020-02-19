@@ -15,6 +15,7 @@ public final class FontManager {
      * A font asset.
      *
      */
+    // TODO: Maybe extract in packege with interface
     public static final class Font {
         private final int size;
 

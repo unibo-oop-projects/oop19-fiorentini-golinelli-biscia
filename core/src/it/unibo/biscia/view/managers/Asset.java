@@ -5,6 +5,7 @@ package it.unibo.biscia.view.managers;
  *
  * @param <T>
  */
+//TODO: Maybe extract in package with interface
 public interface Asset<T> {
     String getName();
 
