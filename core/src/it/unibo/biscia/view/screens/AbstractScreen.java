@@ -5,13 +5,16 @@ import it.unibo.biscia.view.managers.AssetManagerDecorator;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 
 public abstract class AbstractScreen extends ScreenAdapter {
 
     private final Biscia biscia;
     private final AssetManagerDecorator manager;
+    private final Stage stage;
 
     protected AbstractScreen() {
+        this.stage = new Stage();
         this.biscia = (Biscia) Gdx.app.getApplicationListener();
         this.manager = (AssetManagerDecorator) this.biscia.getAssetManager();
     }
@@ -22,6 +25,10 @@ public abstract class AbstractScreen extends ScreenAdapter {
 
     public final AssetManagerDecorator getManager() {
         return manager;
+    }
+
+    public Stage getStage() {
+        return stage;
     }
 
     @Override
