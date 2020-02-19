@@ -4,19 +4,26 @@ package it.unibo.biscia.view.managers;
  * Utility class for managing fonts files.
  *
  */
-public final class FontManager implements Manager {
+public final class FontManager {
 
     /**
      * Font's paths.
      *
      */
-    public static final class Fonts {
+    public enum Fonts {
         /**
          * arcade font.
          */
-        public static final String ARCADE = "assets/arcade.ttf";
+        ARCADE("assets/fonts/arcade.ttf");
 
-        private Fonts() {
+        private final String filePath;
+
+        Fonts(final String filePath) {
+            this.filePath = filePath;
+        }
+
+        public String getPath() {
+            return filePath;
         }
     }
 

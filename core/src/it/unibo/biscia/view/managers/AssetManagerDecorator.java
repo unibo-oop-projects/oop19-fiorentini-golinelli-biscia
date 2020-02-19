@@ -19,13 +19,4 @@ public final class AssetManagerDecorator extends AssetManager {
         this.setLoader(BitmapFont.class, ".ttf", new FreetypeFontLoader(resolver));
     }
 
-//    @Override
-//    public synchronized <T> void load(final String fileName, final Class<T> type) {
-//        AssetLoaderParameters<T> params = null;
-//        if (type.equals(BitmapFont.class)) {
-//            params = FontManager.getParams(fileName));
-//        }
-//        this.load(Gdx.files.internal(fileName).name(), type, params);
-//    }
-
 }

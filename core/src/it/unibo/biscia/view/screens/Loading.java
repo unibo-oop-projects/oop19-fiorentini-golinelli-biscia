@@ -1,10 +1,13 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.Biscia;
+import it.unibo.biscia.view.managers.FontManager;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader.FreeTypeFontLoaderParameter;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 
 /**
@@ -20,6 +23,10 @@ public final class Loading extends ScreenAdapter {
         this.stage = new Stage();
         this.biscia = (Biscia) Gdx.app.getApplicationListener();
 
+        FreeTypeFontLoaderParameter font = new FreeTypeFontLoaderParameter();
+        font.fontFileName = FontManager.Fonts.ARCADE.name();
+        font.fontParameters.size = 10;
+        this.biscia.getAssetManager().load(FontManager.Fonts.ARCADE.toString(), BitmapFont.class, font);
     }
 
     @Override

@@ -39,7 +39,6 @@ public final class Biscia extends Game {
 
     public Biscia() {
         this.manager = new AssetManagerDecorator();
-
     }
 
     @Override
