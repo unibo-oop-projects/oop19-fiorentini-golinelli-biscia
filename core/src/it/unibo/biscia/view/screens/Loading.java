@@ -51,7 +51,16 @@ public final class Loading extends ScreenAdapter {
         if (this.manager.isLoaded(FontManager.ARCADE.getName())) {
             this.stage.act();
             this.stage.draw();
+
+            if (this.manager.update()) {
+                System.out.println("finto!");
+            }
         }
+    }
+
+    @Override
+    public void dispose() {
+        System.out.println("ciao!");
     }
 
 }
