@@ -5,9 +5,9 @@ public class AssetImpl<T> implements Asset<T> {
     private final String path;
     private final String name;
 
-    protected AssetImpl(final String path) {
+    protected AssetImpl(final String path, final String name) {
         this.path = path;
-        this.name = path.substring(path.lastIndexOf("/") + 1);
+        this.name = name + path.substring(path.lastIndexOf('.') + 1);
     }
 
     @Override
