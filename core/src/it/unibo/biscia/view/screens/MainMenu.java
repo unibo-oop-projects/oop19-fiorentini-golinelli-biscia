@@ -1,26 +1,35 @@
 package it.unibo.biscia.view.screens;
 
-import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.scenes.scene2d.Stage;
+import it.unibo.biscia.view.managers.FontManager;
 
-public class MainMenu extends ScreenAdapter {
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.utils.Align;
 
-    private final Stage stage;
+public class MainMenu extends AbstractScreen {
 
-    MainMenu() {
-        this.stage = new Stage();
-    }
+    private Label labelText;
 
     @Override
     public final void show() {
-        // TODO Auto-generated method stub
-        super.show();
+        labelText = new Label("MainMenu!",
+                new Label.LabelStyle(this.getManager().get(FontManager.ARCADE.getName()), Color.WHITE));
+        labelText.setFontScale(0.5f);
+        labelText.setFillParent(true);
+        labelText.setAlignment(Align.center);
+        this.getStage().addActor(labelText);
     }
 
     @Override
-    public final void render(float delta) {
+    public final void render(final float delta) {
+        this.getStage().act();
+        this.getStage().draw();
+    }
+
+    @Override
+    public void dispose() {
         // TODO Auto-generated method stub
-        super.render(delta);
+
     }
 
 }
