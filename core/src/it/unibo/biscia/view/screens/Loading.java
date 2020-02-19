@@ -37,6 +37,7 @@ public final class Loading extends ScreenAdapter {
 
         Label loadingText = new Label("Loading..",
                 new Label.LabelStyle(this.manager.get(FontManager.ARCADE.getName()), Color.WHITE));
+        loadingText.setFontScale(0.5f);
         loadingText.setFillParent(true);
         loadingText.setAlignment(Align.center);
         this.stage.addActor(loadingText);
