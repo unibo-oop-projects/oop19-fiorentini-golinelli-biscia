@@ -52,11 +52,11 @@ public final class AssetManagerDecorator extends AssetManager {
         // creating the resources map to load with the skin .json file
         // it maps resource name with its istance
         final ObjectMap<String, Object> resources = new ObjectMap<String, Object>();
-        // for every resource's name in the skin's info, put it's instance inside the
-        // ObjectMap
+        // for every resource's name in the skin's info, get its instance inside the
+        // manager (via this.get()) and put it inside the ObjectMap
         skinAsset.getInfo().getResources().stream().map(a -> a.getName()).forEach(n -> resources.put(n, this.get(n)));
         // loads the skin with its resources
-        this.load(skinAsset.getName(), Skin.class, new SkinLoader.SkinParameter(resources));
+        this.load(skinAsset.getPath(), Skin.class, new SkinLoader.SkinParameter(resources));
     }
 
 }

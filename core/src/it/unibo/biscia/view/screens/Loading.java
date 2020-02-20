@@ -1,6 +1,7 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.view.managers.FontManager;
+import it.unibo.biscia.view.managers.SkinManager;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -19,11 +20,15 @@ public final class Loading extends AbstractScreen {
         // this will load the font and then
         // progressively load everything else.
         this.getManager().finishLoading();
+
     }
 
     @Override
     public void show() {
         // here you can load everything else
+
+        // loading the main skin with its assets
+        this.getManager().loadSkin(SkinManager.MAIN);
 
         loadingText = new Label("Loading..",
                 new Label.LabelStyle(this.getManager().get(FontManager.ARCADE.getName()), Color.WHITE));
