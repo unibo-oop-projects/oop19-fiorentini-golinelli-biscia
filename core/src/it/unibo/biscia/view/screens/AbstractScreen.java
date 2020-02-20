@@ -14,9 +14,9 @@ public abstract class AbstractScreen extends ScreenAdapter {
     private final Stage stage;
 
     protected AbstractScreen() {
-        this.stage = new Stage();
         this.biscia = (Biscia) Gdx.app.getApplicationListener();
         this.manager = (AssetManagerDecorator) this.biscia.getAssetManager();
+        this.stage = biscia.getStage();
     }
 
     public final Biscia getBiscia() {
@@ -45,6 +45,6 @@ public abstract class AbstractScreen extends ScreenAdapter {
     @Override
     public final void dispose() {
         this.stage.clear();
-        this.stage.dispose();
+        // this.stage.dispose();
     };
 }

@@ -7,6 +7,7 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 
 /**
  * ApplicationAdapter from libgdx.
@@ -38,6 +39,7 @@ public final class Biscia extends Game {
     }
 
     private final AssetManager manager;
+    private Stage stage;
 
     public Biscia() {
         this.manager = new AssetManagerDecorator();
@@ -45,6 +47,9 @@ public final class Biscia extends Game {
 
     @Override
     public void create() {
+        // can't make it final because Stage initialization needs to be inside Create
+        // method.
+        this.stage = new Stage();
         // switch to loading screeen
         this.setScreen(new Loading());
     }
@@ -58,11 +63,16 @@ public final class Biscia extends Game {
 
     @Override
     public void dispose() {
-        this.manager.clear();
+        this.manager.dispose();
+        this.stage.dispose();
         super.dispose();
     }
 
     public AssetManager getAssetManager() {
         return manager;
+    }
+
+    public Stage getStage() {
+        return stage;
     }
 }
