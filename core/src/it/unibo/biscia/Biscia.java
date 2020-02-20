@@ -38,7 +38,7 @@ public final class Biscia extends Game {
         }
     }
 
-    private final AssetManager manager;
+    private final AssetManagerDecorator manager;
     private Stage stage;
 
     public Biscia() {
