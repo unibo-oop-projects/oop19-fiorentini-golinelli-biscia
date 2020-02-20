@@ -1,10 +1,14 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.view.managers.FontManager;
+import it.unibo.biscia.view.managers.SkinManager;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 
 /**
  * The Main Menu Screen.
@@ -12,30 +16,27 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
  */
 public class MainMenu extends AbstractScreen {
 
-    private Label labelText1;
+    private TextButton textButton;
     private Label labelText2;
     private Table table;
 
     @Override
     public final void show() {
-        labelText1 = new Label("MainMenu!",
-                new Label.LabelStyle(this.getManager().get(FontManager.ARCADE.getName()), Color.WHITE));
-        labelText1.setFontScale(0.5f);
-        // labelText1.setFillParent(true);
-        // labelText1.setAlignment(Align.center);
-
+        textButton = new TextButton("mainMenu!", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        InputEvent event = new InputEvent();
+        event.setType(InputEvent.Type.enter);
+        event.setPointer(-1);
+        textButton.fire(event);
         labelText2 = new Label("Ciao!",
                 new Label.LabelStyle(this.getManager().get(FontManager.ARCADE.getName()), Color.WHITE));
         labelText2.setFontScale(0.5f);
-        // labelText2.setFillParent(true);
-        // labelText2.setAlignment(Align.center);
 
         this.table = new Table();
         this.table.debugAll();
         this.table.setFillParent(true);
         this.table.add().expand();
         this.table.row();
-        this.table.add(labelText1).expand();
+        this.table.add(textButton).expand();
         this.table.row();
         this.table.add(labelText2).expand();
         this.table.row();
