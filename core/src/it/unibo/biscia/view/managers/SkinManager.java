@@ -18,8 +18,8 @@ public final class SkinManager {
      * provided + ".json". This should not be a problem if you always reference to
      * this asset via getName method
      */
-    public static final Asset<Skin> MAIN = new AssetImpl<>("skins/skin.json", "main",
-            new Skin(new ArrayList<>(Arrays.asList(FontManager.ARCADE))));
+    public static final Asset<Skin> MAIN = new AssetImpl<>("skins/main.json", "main",
+            new Skin(new ArrayList<>(Arrays.asList(FontManager.ARCADE)), "skins/main.atlas"));
 
     /**
      * A Skin asset info. NOTE: A Skin can be composed besides its json file, of
@@ -28,13 +28,19 @@ public final class SkinManager {
      */
     public static final class Skin {
         private final List<Asset<?>> resources;
+        private final String atlasPath;
 
-        private Skin(final List<Asset<?>> resources) {
+        private Skin(final List<Asset<?>> resources, final String atlasPath) {
+            this.atlasPath = atlasPath;
             this.resources = resources;
         }
 
         public List<Asset<?>> getResources() {
             return Collections.unmodifiableList(resources);
+        }
+
+        public String getAtlasPath() {
+            return atlasPath;
         }
     }
 
