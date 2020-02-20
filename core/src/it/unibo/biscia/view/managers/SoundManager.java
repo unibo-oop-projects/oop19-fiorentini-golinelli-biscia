@@ -13,7 +13,7 @@ public final class SoundManager {
     public static final Asset<Sound> DIE = new AssetImpl<>("path", "name", new Sound());
 
     /**
-     * A Sound asset.
+     * A Sound asset info.
      *
      */
     public static final class Sound {

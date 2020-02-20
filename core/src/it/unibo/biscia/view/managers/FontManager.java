@@ -12,7 +12,7 @@ public final class FontManager {
     public static final Asset<Font> ARCADE = new AssetImpl<>("fonts/arcade.ttf", "arcade", new Font(28));
 
     /**
-     * A font asset.
+     * A font asset info.
      *
      */
     // TODO: Maybe extract in packege with interface
