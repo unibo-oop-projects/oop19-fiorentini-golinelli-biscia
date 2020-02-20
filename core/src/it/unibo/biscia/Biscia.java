@@ -1,17 +1,13 @@
 package it.unibo.biscia;
 
 import it.unibo.biscia.view.managers.AssetManagerDecorator;
-import it.unibo.biscia.view.managers.FontManager;
-import it.unibo.biscia.view.managers.SkinManager;
 import it.unibo.biscia.view.screens.Loading;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 /**
  * ApplicationAdapter from libgdx.
@@ -73,10 +69,7 @@ public final class Biscia extends Game {
     @Override
     public void dispose() {
         super.dispose();
-        // must add this line for a known bug of libGDX. See:
-        // https://stackoverflow.com/questions/39408448/assetmanager-and-skin-dispose-of-font-skin
-        this.manager.get(SkinManager.MAIN.getPath(), Skin.class).remove(FontManager.ARCADE.getName(), BitmapFont.class);
-        this.manager.clear();
+        this.manager.dispose();
         this.stage.dispose();
     }
 

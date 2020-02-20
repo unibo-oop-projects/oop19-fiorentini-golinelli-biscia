@@ -59,4 +59,12 @@ public final class AssetManagerDecorator extends AssetManager {
         this.load(skinAsset.getPath(), Skin.class, new SkinLoader.SkinParameter(resources));
     }
 
+    @Override
+    public synchronized void dispose() {
+        // must add this line for a known bug of libGDX. See:
+        // https://stackoverflow.com/questions/39408448/assetmanager-and-skin-dispose-of-font-skin
+        this.get(SkinManager.MAIN.getPath(), Skin.class).remove(FontManager.ARCADE.getName(), BitmapFont.class);
+        super.dispose();
+    }
+
 }
