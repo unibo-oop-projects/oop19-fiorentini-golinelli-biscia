@@ -48,11 +48,4 @@ public final class Loading extends AbstractScreen {
             }
         }
     }
-
-    @Override
-    public void hide() {
-        System.out.println("hidato!");
-        // this.dispose();
-    }
-
 }

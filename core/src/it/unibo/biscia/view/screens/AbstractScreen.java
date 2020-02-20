@@ -38,8 +38,12 @@ public abstract class AbstractScreen extends ScreenAdapter {
     public abstract void render(float delta);
 
     @Override
+    public final void hide() {
+        this.dispose();
+    }
+
+    @Override
     public final void dispose() {
-        System.out.println("ciao!");
         this.stage.clear();
         this.stage.dispose();
     };
