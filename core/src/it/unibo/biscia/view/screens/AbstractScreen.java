@@ -36,6 +36,7 @@ public abstract class AbstractScreen extends ScreenAdapter {
         return stage;
     }
 
+    // Here a screen must define the actors for better order
     @Override
     public abstract void show();
 

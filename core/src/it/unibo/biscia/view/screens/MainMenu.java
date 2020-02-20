@@ -26,7 +26,6 @@ public class MainMenu extends AbstractScreen {
 
     @Override
     public final void render(final float delta) {
-        // TODO: create main menu
     }
 
 }
