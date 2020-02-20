@@ -2,6 +2,7 @@ package it.unibo.biscia.view.managers;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -29,7 +30,7 @@ public final class SkinManager {
         }
 
         public List<Asset<?>> getResources() {
-            return resources;
+            return Collections.unmodifiableList(resources);
         }
     }
 
