@@ -54,10 +54,16 @@ final class EntityFactoryImpl implements EntityFactory {
             return EntityFactoryImpl.this.level;
         }
 
-        protected void addCell(final Cell cell) {
+        protected boolean addCell(final Cell cell) {
             if (!this.cells.contains(cell)) {
                 this.cells.add(cell);
+                return true;
             }
+            return false;
+        }
+
+        protected void removeCell(final int index) {
+            this.cells.remove(index);
         }
 
     }
@@ -144,7 +150,8 @@ final class EntityFactoryImpl implements EntityFactory {
 
     private final class Snake extends EntityFactoryImpl.Directable
             implements it.unibo.biscia.core.Entity.EntityManaged.Eater,
-            it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable {
+            it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable,
+            it.unibo.biscia.core.Entity.EntityManaged.Trimmable {
         private static final int INITIAL_SIZE = 2;
         private int increaseLength;
 
@@ -173,9 +180,7 @@ final class EntityFactoryImpl implements EntityFactory {
             if (!super.move()) {
                 return false;
             }
-            if (this.increaseLength > 0) {
-                this.addCell(cell);
-            }
+            this.grow(cell);
             return true;
         }
 
@@ -185,10 +190,25 @@ final class EntityFactoryImpl implements EntityFactory {
         }
 
         @Override
-        public void addCell(final Cell cell) {
-            if (!this.getCells().contains(cell)) {
-                super.addCell(cell);
-                this.increaseLength--;
+        public boolean grow(final Cell cell) {
+            if (this.increaseLength > 0) {
+                if (!this.getCells().contains(cell)) {
+                    if (super.addCell(cell)) {
+                        this.increaseLength--;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public void trim(final Cell cell) {
+            if (this.getCells().contains(cell)) {
+                int i = this.getCells().indexOf(cell);
+                while (this.getCells().size() > i) {
+                    super.removeCell(i);
+                }
             }
         }
 

@@ -102,7 +102,7 @@ public interface Entity {
              * 
              * @param cell cell to add
              */
-            void addCell(Cell cell);
+            boolean grow(Cell cell);
 
         }
 
@@ -119,6 +119,14 @@ public interface Entity {
              * @return an integer value
              */
             int getEnergy();
+        }
+
+        /**
+         * add to entity possibility of trim from cell to end of cells.
+         *
+         */
+        interface Trimmable extends EntityManaged {
+            void trim(Cell cell);
         }
 
     }
