@@ -124,7 +124,7 @@ final class EntityFactoryImpl implements EntityFactory {
 
     }
 
-    private final class Directable extends EntityFactoryImpl.Movable
+    private class Directable extends EntityFactoryImpl.Movable
             implements it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable {
         private Directable(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
                 final int movementInterval, final MovementType movementType) {
@@ -142,16 +142,15 @@ final class EntityFactoryImpl implements EntityFactory {
         }
     }
 
-    private final class Snake extends EntityFactoryImpl.Entity
+    private final class Snake extends EntityFactoryImpl.Directable
             implements it.unibo.biscia.core.Entity.EntityManaged.Eater,
             it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable {
         private static final int INITIAL_SIZE = 2;
         private int increaseLength;
-        private EntityFactoryImpl.Directable directable;
 
-        private Snake(final EntityFactoryImpl.Directable directable, final int startEnergy) {
-            super(directable.getCells(), EntityType.SNAKE);
-            this.directable = directable;
+        private Snake(final it.unibo.biscia.core.Entity entity, final Optional<Direction> direction,
+                final MovementType movementType, final int startEnergy) {
+            super(entity, direction, 1, movementType);
             this.increaseLength = startEnergy * INCREMENT_FOR_ENERGY;
             if (this.getCells().size() + this.increaseLength < INITIAL_SIZE) {
                 this.increaseLength = INITIAL_SIZE - this.getCells().size();
@@ -160,7 +159,7 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public List<Cell> getCells() {
-            return directable.getCells();
+            return super.getCells();
         }
 
         @Override
@@ -171,24 +170,13 @@ final class EntityFactoryImpl implements EntityFactory {
         @Override
         public boolean move() {
             Cell cell = this.getCells().get(this.getCells().size() - 1);
-            if (!this.directable.move()) {
+            if (!super.move()) {
                 return false;
             }
             if (this.increaseLength > 0) {
                 this.addCell(cell);
             }
             return true;
-        }
-
-        @Override
-        public Optional<Direction> getDirection() {
-            return this.directable.getDirection();
-        }
-
-        @Override
-        public void setDirection(final Optional<Direction> direction) {
-            this.directable.setDirection(direction);
-
         }
 
         @Override
@@ -199,10 +187,9 @@ final class EntityFactoryImpl implements EntityFactory {
         @Override
         public void addCell(final Cell cell) {
             if (!this.getCells().contains(cell)) {
-                this.directable.addCell(cell);
+                super.addCell(cell);
                 this.increaseLength--;
             }
-
         }
 
     }
@@ -239,8 +226,8 @@ final class EntityFactoryImpl implements EntityFactory {
     @Override
     public it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable makeAdultSnake(final List<Cell> cells,
             final int energy, final Optional<Direction> direction, final boolean runEver) {
-        return new Snake(new EntityFactoryImpl.Directable(new EntityFactoryImpl.Entity(cells, EntityType.SNAKE),
-                direction, 1, runEver ? MovementType.SLITHER : MovementType.SLITHER_AND_STOP), 0);
+        return new Snake(new Entity(cells, EntityType.SNAKE), direction,
+                runEver ? MovementType.SLITHER : MovementType.SLITHER_AND_STOP, 0);
     }
 
     @Override

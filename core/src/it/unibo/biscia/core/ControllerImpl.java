@@ -183,9 +183,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.entityFactory = new EntityFactoryImpl(this.level);
         this.players.keySet().forEach(p -> p.setDirectable(null));
         var ret = addSnakeAndFood();
-        this.pause = true;
-        stateSubject.notify(o -> o.pause());
-        stateSubject.notify(o -> o.newLevel(this.level));
         return ret;
     }
 
@@ -197,6 +194,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.pause = true;
         this.started = true;
         this.prepareNewLevel(this.levelLoader.getFirstLevel());
+        stateSubject.notify(o -> o.pause());
+        stateSubject.notify(o -> o.newLevel(this.level));
+
     }
 
     private Optional<PlayerManaged> getPlayerBySnake(final Entity snake) {
@@ -296,7 +296,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 newLevel.add(this.levelLoader.getNextLevel(this.level));
                 this.intFodEnergy = 0;
                 if (this.increaseSpeed) {
-                    System.out.println("increase spped");
                     if (this.speed != Controller.Speed.MAX) {
                         this.speed = Controller.Speed.values()[this.speed.ordinal() + 1];
                     }

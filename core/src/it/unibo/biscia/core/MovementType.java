@@ -69,10 +69,18 @@ enum MovementType {
      */
     Entity.EntityManaged.Movable.MovementEffect move(final Entity.EntityManaged.Movable entity,
             final Direction direction) {
-        System.out.println(entity.hashCode() + " " + entity.getCells() + " " + entity.getType());
         List<Cell> newCells = strategy.move(entity.getLevel(), entity.getCells(), direction);
-        final boolean crash = entity.getLevel().getEntities().stream().flatMap(e -> e.getCells().stream()).distinct()
-                .filter(c -> !entity.getCells().contains(c)).filter(c -> newCells.contains(c)).findAny().isPresent();
+        final boolean crash = entity.getLevel().getEntities().stream()
+                // exclude itself
+                .filter(e -> !entity.equals(e))
+                // allow eater eat food
+                .filter(e -> !(entity instanceof Entity.EntityManaged.Eater
+                        && e instanceof Entity.EntityManaged.Eatable))
+                // map to list o cells
+                .flatMap(e -> e.getCells().stream()).distinct()
+                // .filter(c -> !entity.getCells().contains(c))
+                // any is present on new cells
+                .filter(c -> newCells.contains(c)).findAny().isPresent();
         return new Entity.EntityManaged.Movable.MovementEffect() {
 
             @Override
@@ -87,11 +95,6 @@ enum MovementType {
             @Override
             public List<Cell> getCells() {
                 if (avoidCrash && crash) {
-                    System.out.println("crash ");
-                    System.out.println(newCells);
-                    System.out.println(entity.getLevel().getEntities().stream().filter(e -> !e.equals(entity))
-                            .flatMap(e -> e.getCells().stream()).filter(c -> newCells.contains(c))
-                            .collect(Collectors.toList()));
                     return entity.getCells();
                 }
                 return newCells;
