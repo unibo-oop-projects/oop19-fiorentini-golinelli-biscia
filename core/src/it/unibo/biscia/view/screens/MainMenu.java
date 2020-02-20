@@ -6,6 +6,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Align;
 
+/**
+ * The Main Menu Screen.
+ *
+ */
 public class MainMenu extends AbstractScreen {
 
     private Label labelText;
@@ -22,6 +26,7 @@ public class MainMenu extends AbstractScreen {
 
     @Override
     public final void render(final float delta) {
+        // TODO: create main menu
     }
 
 }

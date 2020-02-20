@@ -56,10 +56,13 @@ public final class Biscia extends Game {
 
     @Override
     public void render() {
+        // clears the screen
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        // refresh the stage
         this.getStage().act();
         this.getStage().draw();
+        // call the screen render method
         super.render();
     }
 

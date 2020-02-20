@@ -9,6 +9,7 @@ public final class SoundManager {
     /**
      * Sound for when the snake dies.
      */
+    // TODO: Implement sounds.
     public static final Asset<Sound> DIE = new AssetImpl<>("path", "name", new Sound());
 
     /**
