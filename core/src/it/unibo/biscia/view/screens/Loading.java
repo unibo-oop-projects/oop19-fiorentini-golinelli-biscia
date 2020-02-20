@@ -35,13 +35,9 @@ public final class Loading extends AbstractScreen {
 
     @Override
     public void render(final float delta) {
-            this.getStage().act();
-            this.getStage().draw();
-            
-            //if the manager done loading assets
-            if (this.getManager().update()) {
-                this.getBiscia().setScreen(new MainMenu());
-            }
+        // if the manager done loading assets
+        if (this.getManager().update()) {
+            this.getBiscia().setScreen(new MainMenu());
         }
     }
 }
