@@ -19,17 +19,17 @@ public final class SkinManager {
 
     /**
      * A Skin asset info. NOTE: A Skin can be composed besides its json file, of
-     * others resources too, in this case only FontManager.Font assets (maybe
-     * generated runtime like bitmap fonts).
+     * others resources too, in this case assets (maybe generated runtime like
+     * bitmap fonts).
      */
     public static final class Skin {
-        private final List<Asset<? extends FontManager.Font>> resources;
+        private final List<Asset<?>> resources;
 
-        private Skin(final List<Asset<? extends FontManager.Font>> resources) {
+        private Skin(final List<Asset<?>> resources) {
             this.resources = resources;
         }
 
-        public List<Asset<? extends FontManager.Font>> getResources() {
+        public List<Asset<?>> getResources() {
             return Collections.unmodifiableList(resources);
         }
     }
