@@ -2,12 +2,15 @@ package it.unibo.biscia.view.managers;
 
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.FileHandleResolver;
+import com.badlogic.gdx.assets.loaders.SkinLoader;
 import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader;
 import com.badlogic.gdx.graphics.g2d.freetype.FreetypeFontLoader.FreeTypeFontLoaderParameter;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.utils.ObjectMap;
 
 /**
  * A decorator for the asset manager.
@@ -30,10 +33,30 @@ public final class AssetManagerDecorator extends AssetManager {
      * @param fontAsset The asset of type FontManager.Font
      */
     public void loadFont(final Asset<FontManager.Font> fontAsset) {
+        // TODO: maybe i can improve this code generating the font my self
+        // generates font's parameters
         FreeTypeFontLoaderParameter params = new FreeTypeFontLoaderParameter();
         params.fontFileName = fontAsset.getPath();
         params.fontParameters.size = fontAsset.getInfo().getSize();
+        // generating the BitmapFont from the TrueTypeFont provided and loading it in
+        // the manager
         this.load(fontAsset.getName(), BitmapFont.class, params);
+    }
+
+    /**
+     * Build's a skin with its resources and loads it.
+     * 
+     * @param skinAsset The asset of type SkinManager.Skin
+     */
+    public void loadSkin(final Asset<SkinManager.Skin> skinAsset) {
+        // creating the resources map to load with the skin .json file
+        // it maps resource name with its istance
+        final ObjectMap<String, Object> resources = new ObjectMap<String, Object>();
+        // for every resource's name in the skin's info, put it's instance inside the
+        // ObjectMap
+        skinAsset.getInfo().getResources().stream().map(a -> a.getName()).forEach(n -> resources.put(n, this.get(n)));
+        // loads the skin with its resources
+        this.load(skinAsset.getName(), Skin.class, new SkinLoader.SkinParameter(resources));
     }
 
 }
