@@ -73,7 +73,7 @@ public final class Biscia extends Game {
     @Override
     public void dispose() {
         super.dispose();
-        // must add this line for a know bug of libGDX. See:
+        // must add this line for a known bug of libGDX. See:
         // https://stackoverflow.com/questions/39408448/assetmanager-and-skin-dispose-of-font-skin
         this.manager.get(SkinManager.MAIN.getPath(), Skin.class).remove(FontManager.ARCADE.getName(), BitmapFont.class);
         this.manager.clear();
