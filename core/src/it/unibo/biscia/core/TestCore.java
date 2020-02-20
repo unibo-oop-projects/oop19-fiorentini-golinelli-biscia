@@ -217,16 +217,15 @@ public class TestCore {
                         MovementType.SLITHER_AND_STOP.acceptDirection(level, cells, Optional.of(direction)));
 
             }
-            assertEquals(cells, MovementType.NONE.move(level, cells, direction), "NONE not move");
-            var cellsAfter = MovementType.TRANSLATE.move(level, cells, direction);
+            assertEquals(cells, MovementType.NONE.move(level, cells, direction).getCells(), "NONE not move");
+            List<Cell> cellsAfter = MovementType.TRANSLATE.move(level, cells, direction).getCells();
             assertNotEquals(cells, cellsAfter, "TRANSLATE move");
-            assertNotEquals(cellsAfter, MovementType.TRANSLATE.move(level, cellsAfter, direction), "TRANSLATE move");
+            assertNotEquals(cellsAfter, MovementType.TRANSLATE.move(level, cellsAfter, direction).getCells(),
+                    "TRANSLATE move");
 
-            assertNotEquals(cells, MovementType.SLITHER.move(level, cells, direction), "SLITHER move");
-            assertNotEquals(cells, MovementType.SLITHER_AND_STOP.move(level, cells, direction),
+            assertNotEquals(cells, MovementType.SLITHER.move(level, cells, direction).getCells(), "SLITHER move");
+            assertNotEquals(cells, MovementType.SLITHER_AND_STOP.move(level, cells, direction).getCells(),
                     "SLITHER_AND_STOP move");
-
-            assertTrue("direction after empty", MovementType.NONE.getDirectionAfterMove().isEmpty());
 
         }
 

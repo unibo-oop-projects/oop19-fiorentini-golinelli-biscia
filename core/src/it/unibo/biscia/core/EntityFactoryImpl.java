@@ -98,8 +98,9 @@ final class EntityFactoryImpl implements EntityFactory {
                 return false;
             }
             skipped = 0;
-            List<Cell> newCells = this.movement.move(level, this.getCells(), this.direction.get());
-            this.direction = this.movement.getDirectionAfterMove();
+            var movRes = this.movement.move(level, this.getCells(), this.direction.get());
+            List<Cell> newCells = movRes.getCells();
+            this.direction = movRes.getDirection();
             if (newCells.size() == this.getCells().size()) {
                 boolean changed = false;
                 for (int i = 0; i < newCells.size() && !changed; i++) {

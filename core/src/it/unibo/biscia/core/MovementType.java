@@ -67,17 +67,25 @@ enum MovementType {
      * @param direction
      * @return
      */
-    List<Cell> move(final Level level, final List<Cell> cells, final Direction direction) {
-        this.lastDirection = direction;
-        return this.strategy.move(level, cells, direction);
-    }
+    Entity.EntityManaged.Movable.MovementEffect move(final Level level, final List<Cell> cells,
+            final Direction direction) {
 
-    Optional<Direction> getDirectionAfterMove() {
-        if (this.stopAfterMove) {
-            return Optional.empty();
-        }
-        return Optional.of(this.lastDirection);
+        return new Entity.EntityManaged.Movable.MovementEffect() {
 
+            @Override
+            public Optional<Direction> getDirection() {
+                if (stopAfterMove) {
+                    return Optional.empty();
+                }
+                return Optional.of(direction);
+
+            }
+
+            @Override
+            public List<Cell> getCells() {
+                return strategy.move(level, cells, direction);
+            }
+        };
     }
 
     boolean acceptDirection(final Level level, final List<Cell> cells, final Optional<Direction> direction) {
@@ -91,7 +99,7 @@ enum MovementType {
         } else {
             if (this.slither) {
                 if (cells.size() > 1) {
-                    Cell newCell = this.move(level, Arrays.asList(cells.get(0)), direction.get()).get(0);
+                    Cell newCell = this.move(level, Arrays.asList(cells.get(0)), direction.get()).getCells().get(0);
                     if (newCell.equals(cells.get(1))) {
                         return false;
                     }
