@@ -98,7 +98,7 @@ final class EntityFactoryImpl implements EntityFactory {
                 return false;
             }
             skipped = 0;
-            var movRes = this.movement.move(level, this.getCells(), this.direction.get());
+            var movRes = this.movement.move(this, this.direction.get());
             List<Cell> newCells = movRes.getCells();
             this.direction = movRes.getDirection();
             if (newCells.size() == this.getCells().size()) {
@@ -135,7 +135,7 @@ final class EntityFactoryImpl implements EntityFactory {
         public void setDirection(final Optional<Direction> direction) {
             // allow direction only if the movement in this direction not crush on second
             // cell of entity.
-            if (!super.movement.acceptDirection(level, this.getCells(), direction)) {
+            if (!super.movement.acceptDirection(this, direction)) {
                 return;
             }
             super.direction = direction;

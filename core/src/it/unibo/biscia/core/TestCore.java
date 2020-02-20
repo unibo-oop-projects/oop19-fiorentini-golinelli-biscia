@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import it.unibo.biscia.core.Level.LevelManaged;
 
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -197,34 +196,38 @@ public class TestCore {
         // neck
         // SLITHERS and stop movement e after movement empty, not accept direction on
         // neck
-
-        LevelManaged level = new LevelImpl(20, 20);
-        List<Cell> cells = Arrays.asList(new CellImpl(10, 10), new CellImpl(10, 11), new CellImpl(10, 12));
+        final int side = 20;
+        final int startCoord = 10;
+        final int testLength = 3;
+        LevelManaged level = new LevelImpl(side, side);
+        List<Cell> cells = new EntityFactoryImpl(level)
+                .makeLinearWall(new CellImpl(startCoord, startCoord), testLength, Direction.RIGHT).getCells();
+        var entity = (Entity.EntityManaged.Movable) new EntityFactoryImpl(level).makeAdultSnake(cells, 0,
+                Optional.empty(), false);
         for (var direction : Direction.values()) {
             assertFalse("NONE not accept any direction",
-                    MovementType.NONE.acceptDirection(level, cells, Optional.of(direction)));
+                    MovementType.NONE.acceptDirection(entity, Optional.of(direction)));
             assertTrue("TRANSLATE accept any direction",
-                    MovementType.TRANSLATE.acceptDirection(level, cells, Optional.of(direction)));
+                    MovementType.TRANSLATE.acceptDirection(entity, Optional.of(direction)));
             if (level.getSideCell(cells.get(0), direction).equals(cells.get(1))) {
                 assertFalse("SLITHER not accept direction of neck",
-                        MovementType.SLITHER.acceptDirection(level, cells, Optional.of(direction)));
+                        MovementType.SLITHER.acceptDirection(entity, Optional.of(direction)));
                 assertFalse("SLITHER_AND_STOP not accept direction of neck",
-                        MovementType.SLITHER_AND_STOP.acceptDirection(level, cells, Optional.of(direction)));
+                        MovementType.SLITHER_AND_STOP.acceptDirection(entity, Optional.of(direction)));
             } else {
                 assertTrue("SLITHER accept any direction except neck",
-                        MovementType.SLITHER.acceptDirection(level, cells, Optional.of(direction)));
+                        MovementType.SLITHER.acceptDirection(entity, Optional.of(direction)));
                 assertTrue("SLITHER_AND_STOP accept any direction except neck",
-                        MovementType.SLITHER_AND_STOP.acceptDirection(level, cells, Optional.of(direction)));
+                        MovementType.SLITHER_AND_STOP.acceptDirection(entity, Optional.of(direction)));
 
             }
-            assertEquals(cells, MovementType.NONE.move(level, cells, direction).getCells(), "NONE not move");
-            List<Cell> cellsAfter = MovementType.TRANSLATE.move(level, cells, direction).getCells();
-            assertNotEquals(cells, cellsAfter, "TRANSLATE move");
-            assertNotEquals(cellsAfter, MovementType.TRANSLATE.move(level, cellsAfter, direction).getCells(),
-                    "TRANSLATE move");
+            assertEquals(cells, MovementType.NONE.move(entity, direction).getCells(), "NONE not move");
+            List<Cell> cellsAfter = MovementType.TRANSLATE.move(entity, direction).getCells();
+            assertNotEquals(cells, cellsAfter, "TRANSLATE not move");
+            assertEquals(cellsAfter, MovementType.TRANSLATE.move(entity, direction).getCells(), "TRANSLATE move");
 
-            assertNotEquals(cells, MovementType.SLITHER.move(level, cells, direction).getCells(), "SLITHER move");
-            assertNotEquals(cells, MovementType.SLITHER_AND_STOP.move(level, cells, direction).getCells(),
+            assertNotEquals(cells, MovementType.SLITHER.move(entity, direction).getCells(), "SLITHER move");
+            assertEquals(cellsAfter, MovementType.SLITHER_AND_STOP.move(entity, direction).getCells(),
                     "SLITHER_AND_STOP move");
 
         }

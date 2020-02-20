@@ -78,7 +78,7 @@ public interface Player {
         Entity.EntityManaged.Movable.Directable getDirectable();
 
         /**
-         * remove a directable inside the player
+         * remove a directable inside the player.
          */
         void removeDirectable();
     }

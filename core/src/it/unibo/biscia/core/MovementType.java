@@ -1,6 +1,5 @@
 package it.unibo.biscia.core;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -15,30 +14,31 @@ enum MovementType {
     /**
      * no movement.
      */
-    NONE(false, false, true),
+    NONE(false, false, true, false),
     /**
      * all parts moved on direction.
      */
-    TRANSLATE(true, false, false),
+    TRANSLATE(true, false, false, true),
     /**
      * the first part (cell) of entity move on direction and other substitute the
      * position of previous part.
      */
-    SLITHER(true, true, false),
+    SLITHER(true, true, false, false),
     /**
      * the first part (cell) of entity move on direction and other substitute the
      * position of previous part.
      */
-    SLITHER_AND_STOP(true, true, true),;
+    SLITHER_AND_STOP(true, true, true, false);
 
-    private Direction lastDirection;
     private final Entity.EntityManaged.Movable.MovementStrategy strategy;
     private final boolean stopAfterMove;
     private final boolean move;
+    private final boolean avoidCrash;
     private final boolean slither;
 
-    MovementType(final boolean move, final boolean slither, final boolean stopAfter) {
+    MovementType(final boolean move, final boolean slither, final boolean stopAfter, final boolean avoidCrash) {
         this.move = move;
+        this.avoidCrash = avoidCrash;
         this.slither = slither;
         this.stopAfterMove = stopAfter;
         if (this.move) {
@@ -63,13 +63,16 @@ enum MovementType {
      * apply the movement to list of cell.
      * 
      * @param level
-     * @param cells
+     * @param cells     list of cells
      * @param direction
      * @return
      */
-    Entity.EntityManaged.Movable.MovementEffect move(final Level level, final List<Cell> cells,
+    Entity.EntityManaged.Movable.MovementEffect move(final Entity.EntityManaged.Movable entity,
             final Direction direction) {
-
+        System.out.println(entity.hashCode() + " " + entity.getCells() + " " + entity.getType());
+        List<Cell> newCells = strategy.move(entity.getLevel(), entity.getCells(), direction);
+        final boolean crash = entity.getLevel().getEntities().stream().flatMap(e -> e.getCells().stream()).distinct()
+                .filter(c -> !entity.getCells().contains(c)).filter(c -> newCells.contains(c)).findAny().isPresent();
         return new Entity.EntityManaged.Movable.MovementEffect() {
 
             @Override
@@ -83,12 +86,20 @@ enum MovementType {
 
             @Override
             public List<Cell> getCells() {
-                return strategy.move(level, cells, direction);
+                if (avoidCrash && crash) {
+                    System.out.println("crash ");
+                    System.out.println(newCells);
+                    System.out.println(entity.getLevel().getEntities().stream().filter(e -> !e.equals(entity))
+                            .flatMap(e -> e.getCells().stream()).filter(c -> newCells.contains(c))
+                            .collect(Collectors.toList()));
+                    return entity.getCells();
+                }
+                return newCells;
             }
         };
     }
 
-    boolean acceptDirection(final Level level, final List<Cell> cells, final Optional<Direction> direction) {
+    boolean acceptDirection(final Entity.EntityManaged.Movable entity, final Optional<Direction> direction) {
         if (!this.move) {
             return false;
         }
@@ -98,9 +109,9 @@ enum MovementType {
             }
         } else {
             if (this.slither) {
-                if (cells.size() > 1) {
-                    Cell newCell = this.move(level, Arrays.asList(cells.get(0)), direction.get()).getCells().get(0);
-                    if (newCell.equals(cells.get(1))) {
+                if (entity.getCells().size() > 1) {
+                    Cell newCell = this.move(entity, direction.get()).getCells().get(0);
+                    if (newCell.equals(entity.getCells().get(1))) {
                         return false;
                     }
                 }

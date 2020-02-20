@@ -96,8 +96,8 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
          * 
          */
         private static final long serialVersionUID = 1L;
-        private int cols = 1;
-        private int rows = 1;
+        private int cols = 0;
+        private int rows = 0;
         private Map<Entity, Elemento> elementi = new HashMap<>();
 
         GamePanel() {
@@ -223,6 +223,9 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     @Override
     public void newLevel(final Level level) {
         System.out.println("new level " + level);
+        if (MiniView.this.gamePanel.cols > 0) {
+            JOptionPane.showMessageDialog(null, "End of level");
+        }
         MiniView.this.gamePanel.setBoard(level);
         MiniView.this.lblstato
                 .setText("Livello " + level.getCardinal() + " " + level.getEntities().size() + " elementi");
