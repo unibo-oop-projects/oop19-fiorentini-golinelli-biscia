@@ -8,7 +8,7 @@ public interface Player {
     /**
      * the initial number of lives of a player.
      */
-    int INITIAL_LIVES = 3;
+    int INITIAL_LIVES = 5;
     /**
      * point lost any dead.
      */
