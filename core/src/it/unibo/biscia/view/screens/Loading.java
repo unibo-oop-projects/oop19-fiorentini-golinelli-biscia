@@ -2,10 +2,7 @@ package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.view.managers.FontManager;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Align;
 
@@ -30,7 +27,7 @@ public final class Loading extends AbstractScreen {
 
         loadingText = new Label("Loading..",
                 new Label.LabelStyle(this.getManager().get(FontManager.ARCADE.getName()), Color.WHITE));
-        loadingText.setFontScale(0.5f);
+        // loadingText.setFontScale(0.5f);
         loadingText.setFillParent(true);
         loadingText.setAlignment(Align.center);
         this.getStage().addActor(loadingText);
@@ -38,8 +35,6 @@ public final class Loading extends AbstractScreen {
 
     @Override
     public void render(final float delta) {
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         if (this.getManager().isLoaded(FontManager.ARCADE.getName())) {
             this.getStage().act();
@@ -48,10 +43,16 @@ public final class Loading extends AbstractScreen {
             // TODO: devi vedere bene come disposare gli elementi dellos tage prima di
             // ricrearne uno nuovo
             if (this.getManager().update()) {
-                loadingText.addAction(Actions.sequence(Actions.fadeOut(1f),
-                        Actions.Actions.run(() -> this.getBiscia().setScreen(new MainMenu()))));
+                // this.dispose();
+                this.getBiscia().setScreen(new MainMenu());
             }
         }
+    }
+
+    @Override
+    public void hide() {
+        System.out.println("hidato!");
+        // this.dispose();
     }
 
 }

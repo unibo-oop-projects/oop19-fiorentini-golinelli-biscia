@@ -22,6 +22,7 @@ public class MainMenu extends AbstractScreen {
 
     @Override
     public final void render(final float delta) {
+
         this.getStage().act();
         this.getStage().draw();
     }
