@@ -35,15 +35,11 @@ public final class Loading extends AbstractScreen {
 
     @Override
     public void render(final float delta) {
-
-        if (this.getManager().isLoaded(FontManager.ARCADE.getName())) {
             this.getStage().act();
             this.getStage().draw();
-
-            // TODO: devi vedere bene come disposare gli elementi dellos tage prima di
-            // ricrearne uno nuovo
+            
+            //if the manager done loading assets
             if (this.getManager().update()) {
-                // this.dispose();
                 this.getBiscia().setScreen(new MainMenu());
             }
         }
