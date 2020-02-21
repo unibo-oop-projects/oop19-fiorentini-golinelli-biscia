@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 final class InteractionManagerlImpl implements InteractionManager {
     private final Level.LevelManaged coreLevel;
-
+    private final Level.LevelAnalyzer analyzer;
     private final Map<Entity.EntityManaged.Eater, List<Entity.EntityManaged.Eatable>> eat = new HashMap<>();
     private final Set<Entity> dead = new HashSet<>();
     private final Set<Entity> removed = new HashSet<>();
@@ -20,11 +20,12 @@ final class InteractionManagerlImpl implements InteractionManager {
 
     InteractionManagerlImpl(final Level.LevelManaged coreLevel) {
         this.coreLevel = coreLevel;
+        this.analyzer = new LevelAnalyzerImpl(coreLevel);
     }
 
     private List<Entity> getIntersect(final Entity entity) {
         List<Entity> ret = new LinkedList<>(entity.getCells().stream()
-                .flatMap(c -> this.coreLevel.entitiesOnCell(c).stream().filter(e -> !e.equals(entity)))
+                .flatMap(c -> this.analyzer.entitiesOnCell(c).stream().filter(e -> !e.equals(entity)))
                 .collect(Collectors.toList()));
         if (entity.getType() == EntityType.SNAKE) {
             if (entity.getCells().stream().distinct().count() < entity.getCells().size()) {
@@ -62,15 +63,15 @@ final class InteractionManagerlImpl implements InteractionManager {
             }
         });
         List<Entity.EntityManaged.Movable> moved = new LinkedList<>();
-        this.coreLevel.getMovables().stream().filter(m -> m.getDirection().isPresent()).filter(m -> m.move())
+        this.analyzer.getMovables().stream().filter(m -> m.getDirection().isPresent()).filter(m -> m.move())
                 .forEach(m -> moved.add(m));
         if (moved.isEmpty()) {
             return false;
         }
         // any eater interset eatable eat his
-        this.coreLevel.getEater().forEach(eater -> {
+        this.analyzer.getEater().forEach(eater -> {
             Set<Entity.EntityManaged.Eatable> eateds = new HashSet<>();
-            for (var eatable : this.coreLevel.getEatables()) {
+            for (var eatable : this.analyzer.getEatables()) {
                 for (Cell cell : eatable.getCells()) {
                     if (eater.getCells().contains(cell)) {
                         eateds.add(eatable);
@@ -95,12 +96,12 @@ final class InteractionManagerlImpl implements InteractionManager {
             moved.forEach(e -> this.updated.add(e));
             return true;
         }
-        List<Entity> directables = new LinkedList<>(coreLevel.getDirectables());
+        List<Entity> directables = new LinkedList<>(this.analyzer.getDirectables());
         // determine snake dead, all snakes intersect other snake or wall
         for (var snake : directables) {
             if (directables.stream().filter(s -> !s.equals(snake))
                     .filter(s -> s.getCells().contains(snake.getCells().get(0))).findAny().isPresent()
-                    || this.coreLevel.getWalls().stream().filter(s -> !s.equals(snake))
+                    || this.analyzer.getEntityOfType(EntityType.WALL).stream().filter(s -> !s.equals(snake))
                             .filter(s -> s.getCells().contains(snake.getCells().get(0))).findAny().isPresent()
                     || snake.getCells().stream().skip(1).filter(c -> c.equals(snake.getCells().get(0))).findAny()
                             .isPresent()) {

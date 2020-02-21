@@ -169,7 +169,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 ret.add((Entity) p.getDirectable());
             }
         });
-        if (this.level.getEatables().size() == 0) {
+        if (this.level.getEntities().stream().filter(e -> e.getType().equals(EntityType.FOOD)).findAny().isEmpty()) {
             this.intFodEnergy++;
             var food = this.entityFactory.makeCasualFood(this.intFodEnergy);
             this.level.addEntity(food);
@@ -232,7 +232,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private Set<Entity> removeAllFood() {
-        Set<Entity> removeAllFood = new HashSet<>(this.level.getEatables());
+        Set<Entity> removeAllFood = new HashSet<>(this.level.getEntities().stream()
+                .filter(e -> e.getType().equals(EntityType.FOOD)).collect(Collectors.toSet()));
         this.intFodEnergy = 0;
         removeAllFood.forEach(food -> this.level.removeEntity((Entity) food));
         return removeAllFood;

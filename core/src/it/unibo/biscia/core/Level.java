@@ -87,29 +87,39 @@ public interface Level {
          */
         List<Cell> getCells();
 
+        List<Cell> getArea(Cell cell, int width, int height);
+
         void addEntity(Entity entity);
 
         void removeEntity(Entity entity);
+
+    }
+
+    /**
+     * read various information from level.
+     *
+     */
+    interface LevelAnalyzer {
 
         List<Entity.EntityManaged.Eatable> getEatables();
 
         List<Entity.EntityManaged.Eater> getEater();
 
-        List<Entity> getWalls();
-
         List<Entity.EntityManaged.Movable> getMovables();
 
         List<Entity.EntityManaged.Movable.Directable> getDirectables();
 
-        List<Entity> entitiesOnCells(List<Cell> cells);
+        List<Entity.EntityManaged.Trimmable> getTrimmables();
 
-        List<Entity> entitiesOnCell(Cell cell);
+        List<Entity> getEntityOfType(EntityType entityType);
 
         List<Cell> getOccupiedCells();
 
-        List<Cell> getFreeCells();
+        List<Entity> entitiesOnCell(Cell cell);
 
-        Cell getNewSnakePosition();
+        List<Entity> entitiesOnCells(List<Cell> cells);
+
+        List<Cell> getFreeCells();
 
         List<Cell> getFreeAreas(int width, int height);
 
@@ -121,8 +131,7 @@ public interface Level {
 
         boolean isFreeSide(Cell cell, Direction direction, int length);
 
-        List<Cell> getArea(Cell cell, int width, int height);
-
+        Cell getNewSnakePosition();
     }
 
 }

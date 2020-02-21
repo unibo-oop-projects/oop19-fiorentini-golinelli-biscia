@@ -28,13 +28,14 @@ public class TestCore {
     public void testLevel() {
         final Level.LevelManaged cl = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         final Level l = (Level) cl;
+        var analyzer = new LevelAnalyzerImpl(cl);
         assertEquals(Level.MIN_COLS, cl.getCols(), "number of cols");
         assertEquals(Level.MIN_ROWS, cl.getRows(), "number of rows");
         // work compare from type converted from private interface to public interface?
         assertEquals(l, cl, "Compare class and superclass");
         assertEquals(cl.getCols() * cl.getRows(), cl.getCells().size(), "cell count");
-        assertEquals(cl.getCols() * cl.getRows(), cl.getFreeCells().size(), "full free cell count");
-        assertEquals(0, cl.getOccupiedCells().size(), "empty occupied cell count");
+        assertEquals(cl.getCols() * cl.getRows(), analyzer.getFreeCells().size(), "full free cell count");
+        assertEquals(0, analyzer.getOccupiedCells().size(), "empty occupied cell count");
         // test for cell relations
         assertEquals(l.getCell(1, 0), l.getSideCell(0, 0, Direction.RIGHT), "Right side");
         assertEquals(l.getCell(0, 1), l.getSideCell(0, 0, Direction.DOWN), "Down side");
@@ -90,19 +91,20 @@ public class TestCore {
         final int cols = 30;
         final int rows = 20;
         var level = new LevelImpl(cols, rows);
+        var analyzer = new LevelAnalyzerImpl(level);
         EntityFactory entityFactory = new EntityFactoryImpl(level);
 
         int occupies = (level.getCols() + level.getRows() - 2) * 2;
         int entityCount = 1;
         level.addEntity(entityFactory.makeEdge());
         assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after edge");
-        assertEquals(level.getCells().size() - occupies, level.getFreeCells().size(),
+        assertEquals(level.getCells().size() - occupies, analyzer.getFreeCells().size(),
                 "numbers of free cells correct after edge");
         level.addEntity(entityFactory.makeLinearWall(level.getCell(1, 1), 1, Direction.DOWN));
         occupies++;
         entityCount++;
         assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after single wall");
-        assertEquals(level.getCells().size() - occupies, level.getFreeCells().size(),
+        assertEquals(level.getCells().size() - occupies, analyzer.getFreeCells().size(),
                 "numbers of free cells correct after single wall");
         int maxFood = level.getCells().size() - occupies;
         for (int i = 0; i < maxFood; i++) {
@@ -111,9 +113,9 @@ public class TestCore {
             occupies++;
             entityCount++;
             assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after food");
-            assertEquals(level.getCells().size() - occupies, level.getFreeCells().size(),
+            assertEquals(level.getCells().size() - occupies, analyzer.getFreeCells().size(),
                     "numbers of free cells correct");
-            assertEquals(occupies, level.getOccupiedCells().size(), "numbers of occupied cells correct");
+            assertEquals(occupies, analyzer.getOccupiedCells().size(), "numbers of occupied cells correct");
         }
         // now no space, to do error
         try {
@@ -127,12 +129,12 @@ public class TestCore {
         while (level.getEntities().size() > 0) {
             System.out.println("remove entity " + level.getEntities().size());
             entityCount--;
-            int freeCells = level.getFreeCells().size();
+            int freeCells = analyzer.getFreeCells().size();
             level.removeEntity(level.getEntities().get(0));
             assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after remove");
-            assertTrue("cells feee not increased", freeCells < level.getFreeCells().size());
-            assertTrue("occupied cell not decreased", occupies > level.getOccupiedCells().size());
-            occupies = level.getOccupiedCells().size();
+            assertTrue("cells feee not increased", freeCells < analyzer.getFreeCells().size());
+            assertTrue("occupied cell not decreased", occupies > analyzer.getOccupiedCells().size());
+            occupies = analyzer.getOccupiedCells().size();
         }
         // full alf level
         for (int i = 0; i < level.getRows() / 2; i++) {
@@ -144,8 +146,8 @@ public class TestCore {
             System.out.println("Casual food " + i + " " + System.currentTimeMillis());
             var e = entityFactory.makeCasualFood(1);
             assertTrue("food out of level", level.getCells().contains(e.getCells().get(0)));
-            assertTrue("food not in free cell", level.getFreeCells().contains(e.getCells().get(0)));
-            assertTrue("food in occupied cell", !level.getOccupiedCells().contains(e.getCells().get(0)));
+            assertTrue("food not in free cell", analyzer.getFreeCells().contains(e.getCells().get(0)));
+            assertTrue("food in occupied cell", !analyzer.getOccupiedCells().contains(e.getCells().get(0)));
         }
     }
 

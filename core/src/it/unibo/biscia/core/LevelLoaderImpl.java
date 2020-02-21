@@ -67,22 +67,25 @@ class LevelLoaderImpl implements LevelLoader {
             return;
         }
         level.addEntity(entityFactory.makeEdge());
+        var analyzer = new LevelAnalyzerImpl(level);
         Random random = new Random();
-
-        while (level.getWalls().size() < level.getCardinal() - 1) {
+        int wallsCount = analyzer.getEntityOfType(EntityType.WALL).size();
+        while (wallsCount < level.getCardinal() - 1) {
             int cols;
             int rows;
-            cols = level.getWalls().size() + 1;
+            cols = wallsCount + 1;
             rows = 1;
             // if ((level.getWalls().size() % 2) == 1) {
             // rows = cols;
             // cols = 1;
             // }
-            var areas = level.getFreeAreas(cols, rows);
+
+            List<Cell> areas = analyzer.getFreeAreas(cols, rows);
             if (areas.isEmpty()) {
                 return;
             }
             level.addEntity(entityFactory.makeWall(level.getArea(areas.get(random.nextInt(areas.size())), cols, rows)));
+            wallsCount++;
         }
 
     }
@@ -167,7 +170,6 @@ class LevelLoaderImpl implements LevelLoader {
             ret.add(level.getCell(col, row));
         }
         return ret;
-
     }
 
 }

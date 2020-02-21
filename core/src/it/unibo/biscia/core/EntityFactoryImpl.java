@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 final class EntityFactoryImpl implements EntityFactory {
 
@@ -228,18 +229,35 @@ final class EntityFactoryImpl implements EntityFactory {
         }
     }
 
+    private Cell getCasualFreeCell() {
+        List<Cell> occ = this.level.getEntities().stream().flatMap(e -> e.getCells().stream()).distinct()
+                .collect(Collectors.toList());
+        if (this.level.getCols() * this.level.getRows() == occ.size()) {
+            throw new IllegalStateException("no empty space");
+        }
+
+        Random random = new Random();
+        Cell cell;
+        do {
+            cell = this.level.getCell(random.nextInt(this.level.getCols()), random.nextInt(this.level.getRows()));
+        } while (occ.contains(cell));
+        return cell;
+    }
+
     private final Level.LevelManaged level;
+    private final Level.LevelAnalyzer analyzer;
 
     EntityFactoryImpl(final Level.LevelManaged level) {
         this.level = level;
+        this.analyzer = new LevelAnalyzerImpl(level);
+
     }
 
     @Override
     public it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable makeBabySnake(final boolean runEver) {
-        return makeAdultSnake(Arrays.asList(this.level.getNewSnakePosition()), 0,
-                (runEver ? Optional
-                        .of(Direction.values()[Direction.RIGHT.ordinal() + this.level.getDirectables().size()])
-                        : Optional.empty()),
+        return makeAdultSnake(Arrays.asList(this.analyzer.getNewSnakePosition()), 0,
+                (runEver ? Optional.of(Direction.values()[Direction.RIGHT.ordinal() + (int) this.level.getEntities()
+                        .stream().filter(e -> e.getType().equals(EntityType.SNAKE)).count()]) : Optional.empty()),
                 runEver);
     }
 
@@ -252,12 +270,9 @@ final class EntityFactoryImpl implements EntityFactory {
 
     @Override
     public it.unibo.biscia.core.Entity.EntityManaged.Eatable makeCasualFood(final int energy) {
-        List<Cell> cells = this.level.getFreeCells();
-        if (cells.isEmpty()) {
-            throw new IllegalStateException("no empty space");
-        }
-        Random random = new Random();
-        return new Eatable(new Entity(Arrays.asList(cells.get(random.nextInt(cells.size()))), EntityType.FOOD), energy);
+
+        List<Cell> cells = Arrays.asList(this.getCasualFreeCell());
+        return new Eatable(new Entity(cells, EntityType.FOOD), energy);
     }
 
     @Override
@@ -272,8 +287,8 @@ final class EntityFactoryImpl implements EntityFactory {
     @Override
     public it.unibo.biscia.core.Entity.EntityManaged makeLinearWall(final Cell start, final int length,
             final Direction direction) {
-        return makeWall(level.getArea(start, direction.getStepCol() == 0 ? 1 : length,
-                direction.getStepRow() == 0 ? 1 : length));
+        return makeWall(Stream.iterate(start, cell -> this.level.getSideCell(cell, direction)).limit(length)
+                .collect(Collectors.toList()));
     }
 
     @Override
