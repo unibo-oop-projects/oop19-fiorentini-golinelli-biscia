@@ -111,7 +111,7 @@ public interface Entity {
          *
          */
         interface Eatable extends EntityManaged {
-            int MAX_ENERGY = 3;
+            int MAX_ENERGY = 9;
 
             /**
              * The energy gained eating the food.
