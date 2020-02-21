@@ -28,7 +28,7 @@ public class TestCore {
     public void testLevel() {
         final Level.LevelManaged cl = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         final Level l = (Level) cl;
-        var analyzer = new LevelAnalyzerImpl(cl);
+        var analyzer = cl.getAnalyzer();
         assertEquals(Level.MIN_COLS, cl.getCols(), "number of cols");
         assertEquals(Level.MIN_ROWS, cl.getRows(), "number of rows");
         // work compare from type converted from private interface to public interface?
@@ -91,7 +91,7 @@ public class TestCore {
         final int cols = 30;
         final int rows = 20;
         var level = new LevelImpl(cols, rows);
-        var analyzer = new LevelAnalyzerImpl(level);
+        var analyzer = level.getAnalyzer();
         EntityFactory entityFactory = new EntityFactoryImpl(level);
 
         int occupies = (level.getCols() + level.getRows() - 2) * 2;

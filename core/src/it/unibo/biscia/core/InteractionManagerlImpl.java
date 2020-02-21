@@ -20,7 +20,7 @@ final class InteractionManagerlImpl implements InteractionManager {
 
     InteractionManagerlImpl(final Level.LevelManaged coreLevel) {
         this.coreLevel = coreLevel;
-        this.analyzer = new LevelAnalyzerImpl(coreLevel);
+        this.analyzer = coreLevel.getAnalyzer();
     }
 
     private List<Entity> getIntersect(final Entity entity) {

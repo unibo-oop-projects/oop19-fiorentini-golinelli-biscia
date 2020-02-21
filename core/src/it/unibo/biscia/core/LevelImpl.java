@@ -5,6 +5,7 @@ import it.unibo.biscia.core.Level.LevelManaged;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -19,6 +20,8 @@ class LevelImpl implements LevelManaged {
     private final int rows;
     private int cardinal;
     private final Set<Entity> entities = new HashSet<>();
+    private Level.LevelAnalyzer analyzer;
+    private InteractionManager interactor;
 
     /**
      * basic constructor for empty board at min size.
@@ -166,6 +169,23 @@ class LevelImpl implements LevelManaged {
                 .flatMap(c -> Stream.iterate(c, r -> this.getSideCell(r, height > 0 ? Direction.DOWN : Direction.UP))
                         .limit(h))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public LevelAnalyzer getAnalyzer() {
+        if (Objects.isNull(this.analyzer)) {
+            return new LevelAnalyzerImpl(this);
+        }
+        return this.analyzer;
+    }
+
+    @Override
+    public InteractionManager getInteractionManager() {
+        if (Objects.isNull(this.interactor)) {
+            return new InteractionManagerlImpl(this);
+        }
+        return this.interactor;
+
     }
 
 }

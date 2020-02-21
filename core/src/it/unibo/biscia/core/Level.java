@@ -87,12 +87,45 @@ public interface Level {
          */
         List<Cell> getCells();
 
+        /**
+         * for require a delimited subset of cells of level.
+         * 
+         * @param cell   cell of start or area
+         * @param width  width of area
+         * @param height height of area
+         * @return a list with all cells of area definited
+         */
         List<Cell> getArea(Cell cell, int width, int height);
 
+        /**
+         * add entity to a level.
+         * 
+         * @param entity entity to add
+         */
         void addEntity(Entity entity);
 
+        /**
+         * remove entity to level.
+         * 
+         * @param entity entity to remove
+         */
         void removeEntity(Entity entity);
 
+        /**
+         * the specialized interface that expose method for analyze this level.
+         * 
+         * @return a level analyzer
+         */
+        LevelAnalyzer getAnalyzer();
+
+        /**
+         * the specialized interface that expose method for moveing entity ad manage his
+         * interactions.
+         * 
+         * @return a manager of interactions
+         */
+
+        InteractionManager getInteractionManager();
     }
 
     /**

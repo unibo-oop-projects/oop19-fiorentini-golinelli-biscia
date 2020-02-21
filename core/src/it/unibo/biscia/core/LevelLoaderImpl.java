@@ -67,7 +67,7 @@ class LevelLoaderImpl implements LevelLoader {
             return;
         }
         level.addEntity(entityFactory.makeEdge());
-        var analyzer = new LevelAnalyzerImpl(level);
+        var analyzer = level.getAnalyzer();
         Random random = new Random();
         int wallsCount = analyzer.getEntityOfType(EntityType.WALL).size();
         while (wallsCount < level.getCardinal() - 1) {

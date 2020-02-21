@@ -258,7 +258,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 .peek(e -> commands.put(e.getKey().getDirectable(), e.getValue().get()))
                 .forEach(e -> e.setValue(Optional.empty()));
         // perform movement and detect interactions
-        InteractionManager interactionManager = new InteractionManagerlImpl(this.level);
+        InteractionManager interactionManager = this.level.getInteractionManager();
 
         if (!interactionManager.performMovement(commands)) {
             return;
