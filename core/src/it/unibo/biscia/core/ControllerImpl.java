@@ -28,13 +28,13 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private final boolean increaseSpeed;
     private volatile boolean pause = true;
     private boolean started;
+    private boolean gameOver = false;
     private final Map<Player.PlayerManaged, Optional<Direction>> players = new HashMap<>();
     private Timer timer;
     private LevelLoader levelLoader;
     private Level.LevelManaged level;
     private EntityFactory entityFactory;
     private int intFodEnergy;
-    private boolean gameOver = false;
 
     /**
      * make a new controller.
@@ -194,8 +194,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.pause = true;
         this.started = true;
         this.prepareNewLevel(this.levelLoader.getFirstLevel());
-        stateSubject.notify(o -> o.pause());
         stateSubject.notify(o -> o.newLevel(this.level));
+        this.players.keySet().forEach(p -> stateSubject.notify(o -> o.updatePlayer(p)));
 
     }
 
@@ -263,6 +263,11 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (!interactionManager.performMovement(commands)) {
             return;
         }
+        var playerEat = interactionManager.getEat().entrySet().stream()
+                .filter(e -> this.players.entrySet().stream().filter(p -> e.getKey().equals(p.getKey().getEntity()))
+                        .peek(p -> p.getKey().addPoints(e.getValue() * Player.POINTS_FOR_FOOD_ENERGY)).findAny()
+                        .isPresent())
+                .collect(Collectors.toList());
 
         final Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
         final List<Boolean> gameOver = new LinkedList<>();
@@ -280,11 +285,16 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 gameOver.add(true);
             } else {
                 // remove all food and all snake
+                this.intFodEnergy = 0;
+                this.pause = true;
+                this.stopTimer();
+                newLevel.add(this.levelLoader.getLevel(this.level.getCardinal()));
                 this.removeAllFood().forEach(e -> removed.add(e));
                 this.removeAllSnakes().forEach((p, e) -> {
                     removed.add(e);
-                    playersUpdates.add(p);
+                    p.removeDirectable();
                 });
+                this.addSnakeAndFood().forEach(e -> added.add(e));
             }
         }
         if (gameOver.isEmpty()) {
@@ -306,6 +316,10 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 this.addSnakeAndFood().forEach(e -> added.add(e));
             }
         }
+        if (!(gameOver.isEmpty() && newLevel.isEmpty() && playersDead.isEmpty())) {
+            this.stopTimer();
+            this.pause = true;
+        }
         if (!removed.isEmpty()) {
             this.stateSubject
                     .notify(o -> o.remove(Collections.unmodifiableList(removed.stream().collect(Collectors.toList()))));
@@ -314,27 +328,28 @@ public final class ControllerImpl implements Controller, ActionObserver {
             this.stateSubject
                     .notify(o -> o.update(Collections.unmodifiableList(updated.stream().collect(Collectors.toList()))));
         }
-        if (!added.isEmpty()) {
+        if (!added.isEmpty() && gameOver.isEmpty() && newLevel.isEmpty()) {
             this.stateSubject
                     .notify(o -> o.add(Collections.unmodifiableList(added.stream().collect(Collectors.toList()))));
         }
-        if (!playersUpdates.isEmpty()) {
-            playersUpdates.forEach(p -> {
-                this.stateSubject.notify(o -> o.updatePlayer((Player) p));
-            });
-        }
-        if (!(gameOver.isEmpty() && newLevel.isEmpty())) {
-            this.stopTimer();
-            this.pause = true;
-            this.stateSubject.notify(o -> o.pause());
+        if (gameOver.isEmpty() && newLevel.isEmpty()) {
+            if (!playersUpdates.isEmpty()) {
+                playersUpdates.forEach(p -> {
+                    this.stateSubject.notify(o -> o.updatePlayer((Player) p));
+                });
+            }
         }
         if (!gameOver.isEmpty()) {
             this.gameOver = true;
             this.stateSubject.notify(o -> o.gameOver());
+            return;
         }
         if (!newLevel.isEmpty()) {
+
             this.stateSubject.notify(o -> o.newLevel((Level) this.level));
+            this.players.keySet().forEach(p -> this.stateSubject.notify(o -> o.updatePlayer((Player) p)));
         }
+
     }
 
     private void verifyIsStarted() {
