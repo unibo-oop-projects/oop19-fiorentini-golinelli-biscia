@@ -204,13 +204,16 @@ final class EntityFactoryImpl implements EntityFactory {
         }
 
         @Override
-        public void trim(final Cell cell) {
+        public int trim(final Cell cell) {
+            int ret = 0;
             if (this.getCells().contains(cell)) {
                 int i = this.getCells().indexOf(cell);
                 while (this.getCells().size() > i) {
                     super.removeCell(i);
+                    ret++;
                 }
             }
+            return ret;
         }
 
     }

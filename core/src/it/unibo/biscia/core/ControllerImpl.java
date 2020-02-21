@@ -203,17 +203,14 @@ public final class ControllerImpl implements Controller, ActionObserver {
         return this.players.keySet().stream().filter(p -> p.getDirectable().equals(snake)).findAny();
     }
 
-    Set<PlayerManaged> eatFood(final Map<Entity.EntityManaged.Eater, List<Entity.EntityManaged.Eatable>> eat) {
+    Set<PlayerManaged> eatFood(final Map<Entity, Integer> eat) {
         Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
-        eat.forEach((snake, foods) -> {
-            foods.forEach(food -> {
-                var op = this.getPlayerBySnake(snake);
-                if (op.isPresent()) {
-                    op.get().addPoints(food.getEnergy() * Player.POINTS_FOR_FOOD_ENERGY);
-                    snake.eat(food.getEnergy());
-                    playersUpdates.add(op.get());
-                }
-            });
+        eat.forEach((snake, energy) -> {
+            var op = this.getPlayerBySnake(snake);
+            if (op.isPresent()) {
+                op.get().addPoints(energy * Player.POINTS_FOR_FOOD_ENERGY);
+                playersUpdates.add(op.get());
+            }
         });
         return playersUpdates;
     }
@@ -291,7 +288,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
             }
         }
         if (gameOver.isEmpty()) {
-            if (interactionManager.getEat().values().stream().flatMap(l -> l.stream())
+            if (interactionManager.getRemoved().stream().filter(e -> e instanceof Entity.EntityManaged.Eatable)
+                    .map(e -> (Entity.EntityManaged.Eatable) e)
                     .filter(food -> food.getEnergy() == Entity.EntityManaged.Eatable.MAX_ENERGY).findAny()
                     .isPresent()) {
                 newLevel.add(this.levelLoader.getNextLevel(this.level));

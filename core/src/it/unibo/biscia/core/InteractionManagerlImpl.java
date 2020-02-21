@@ -1,6 +1,5 @@
 package it.unibo.biscia.core;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -13,7 +12,8 @@ import java.util.stream.Collectors;
 final class InteractionManagerlImpl implements InteractionManager {
     private final Level.LevelManaged coreLevel;
     private final Level.LevelAnalyzer analyzer;
-    private final Map<Entity.EntityManaged.Eater, List<Entity.EntityManaged.Eatable>> eat = new HashMap<>();
+    private final Map<Entity, Integer> eat = new HashMap<>();
+    private final Map<Entity, Integer> trimmed = new HashMap<>();
     private final Set<Entity> dead = new HashSet<>();
     private final Set<Entity> removed = new HashSet<>();
     private final Set<Entity> updated = new HashSet<>();
@@ -36,8 +36,13 @@ final class InteractionManagerlImpl implements InteractionManager {
     }
 
     @Override
-    public Map<Entity.EntityManaged.Eater, List<Entity.EntityManaged.Eatable>> getEat() {
+    public Map<Entity, Integer> getEat() {
         return this.eat;
+    }
+
+    @Override
+    public Map<Entity, Integer> getTrimmed() {
+        return this.trimmed;
     }
 
     @Override
@@ -75,6 +80,7 @@ final class InteractionManagerlImpl implements InteractionManager {
                 for (Cell cell : eatable.getCells()) {
                     if (eater.getCells().contains(cell)) {
                         eateds.add(eatable);
+                        eater.eat(eatable.getEnergy());
                     }
                 }
             }
@@ -82,9 +88,9 @@ final class InteractionManagerlImpl implements InteractionManager {
                 this.removed.add((Entity) eated);
                 this.coreLevel.removeEntity((Entity) eated);
                 if (this.eat.containsKey(eater)) {
-                    this.eat.get(eater).add(eated);
+                    this.eat.put(eater, this.eat.get(eater) + eated.getEnergy());
                 } else {
-                    this.eat.put(eater, Arrays.asList(eated));
+                    this.eat.put(eater, eated.getEnergy());
                 }
             }
         });

@@ -126,7 +126,7 @@ public interface Entity {
          *
          */
         interface Trimmable extends EntityManaged {
-            void trim(Cell cell);
+            int trim(Cell cell);
         }
 
     }

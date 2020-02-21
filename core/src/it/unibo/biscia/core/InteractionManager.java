@@ -1,6 +1,5 @@
 package it.unibo.biscia.core;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -11,9 +10,16 @@ interface InteractionManager {
     /**
      * list of eat on last movement.
      * 
-     * @return Map of entity to eat and food eated
+     * @return Map of entity to eat and energy assumed
      */
-    Map<Entity.EntityManaged.Eater, List<Entity.EntityManaged.Eatable>> getEat();
+    Map<Entity, Integer> getEat();
+
+    /**
+     * list of entity trimmed on last movement..
+     * 
+     * @return Map of entity to eat and length removed
+     */
+    Map<Entity, Integer> getTrimmed();
 
     /**
      * list of removed entity on last movement (eat or crush).
