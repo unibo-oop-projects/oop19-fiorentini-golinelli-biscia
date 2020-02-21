@@ -199,10 +199,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.sendNewLevelMessage();
     }
 
-    private Optional<PlayerManaged> getPlayerBySnake(final Entity snake) {
-        return this.players.keySet().stream().filter(p -> p.getDirectable().equals(snake)).findAny();
-    }
-
     Set<PlayerManaged> killSnakes(final Set<Entity> entityRemoved) {
         Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
         entityRemoved.forEach(remove -> {
@@ -214,26 +210,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
             });
         });
         return playersUpdates;
-    }
-
-    private Set<Entity> removeAllFood() {
-        Set<Entity> removeAllFood = new HashSet<>(this.level.getEntities().stream()
-                .filter(e -> e.getType().equals(EntityType.FOOD)).collect(Collectors.toSet()));
-        this.intFodEnergy = 0;
-        removeAllFood.forEach(food -> this.level.removeEntity((Entity) food));
-        return removeAllFood;
-    }
-
-    private Map<PlayerManaged, Entity> removeAllSnakes() {
-        Map<PlayerManaged, Entity> removeAllSnakes = new HashMap<>();
-        this.players.keySet().forEach(p -> {
-            if (!Objects.isNull(p.getEntity())) {
-                this.level.removeEntity(p.getEntity());
-                removeAllSnakes.put(p, p.getEntity());
-                p.removeDirectable();
-            }
-        });
-        return removeAllSnakes;
     }
 
     private void sendEntityMessages(final Set<Entity> removed, final Set<Entity> updated, final Set<Entity> added) {
@@ -282,6 +258,15 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 .collect(Collectors.toSet());
     }
 
+    private void increaseSpeed() {
+        if (this.increaseSpeed) {
+            if (this.speed != Controller.Speed.MAX) {
+                this.speed = Controller.Speed.values()[this.speed.ordinal() + 1];
+                System.out.println("increase speed. now " + this.speed);
+            }
+        }
+    }
+
     private void clickTimer() {
         verifyIsStarted();
         Map<Entity.EntityManaged.Movable.Directable, Direction> commands = new HashMap<>();
@@ -319,6 +304,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 } else {
                     // nuovo livello
                     this.stopTimer();
+                    this.increaseSpeed();
                     sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(),
                             Collections.emptySet());
                     this.prepareNewLevel(this.levelLoader.getNextLevel(this.level));
