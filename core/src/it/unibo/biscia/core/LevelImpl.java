@@ -20,7 +20,7 @@ class LevelImpl implements LevelManaged {
     private final int rows;
     private int cardinal;
     private final Set<Entity> entities = new HashSet<>();
-    private Level.LevelAnalyzer analyzer;
+    private LevelAnalyzer analyzer;
     private InteractionManager interactor;
 
     /**

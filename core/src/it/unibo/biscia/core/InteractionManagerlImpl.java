@@ -7,14 +7,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 final class InteractionManagerlImpl implements InteractionManager {
     private final Level.LevelManaged coreLevel;
-    private final Level.LevelAnalyzer analyzer;
+    private final LevelAnalyzer analyzer;
     private final Map<Entity, Integer> eat = new HashMap<>();
     private final Map<Entity, Integer> trimmed = new HashMap<>();
-    private final Set<Entity> dead = new HashSet<>();
     private final Set<Entity> removed = new HashSet<>();
     private final Set<Entity> updated = new HashSet<>();
 
@@ -23,16 +23,46 @@ final class InteractionManagerlImpl implements InteractionManager {
         this.analyzer = coreLevel.getAnalyzer();
     }
 
-    private List<Entity> getIntersect(final Entity entity) {
-        List<Entity> ret = new LinkedList<>(entity.getCells().stream()
-                .flatMap(c -> this.analyzer.entitiesOnCell(c).stream().filter(e -> !e.equals(entity)))
-                .collect(Collectors.toList()));
-        if (entity.getType() == EntityType.SNAKE) {
-            if (entity.getCells().stream().distinct().count() < entity.getCells().size()) {
-                ret.add(entity);
-            }
+    private Set<Entity> getIntersect(final Entity entity, final Set<Entity> inter) {
+        return inter.stream().filter(e -> !e.equals(entity))
+                .filter(e -> e.getCells().stream().filter(c -> entity.getCells().contains(c)).findAny().isPresent())
+                .collect(Collectors.toSet());
+    }
+
+    private Set<Entity> getIntersect(final Entity entity) {
+        return getIntersect(entity, this.getEntityIntrecated());
+    }
+
+    private Set<Entity> getEntityIntrecated() {
+        List<Cell> cellsOfintersect = this.coreLevel.getEntities().stream().flatMap(e -> e.getCells().stream())
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).entrySet().stream()
+                .filter(e -> e.getValue() > 0).map(e -> e.getKey()).collect(Collectors.toList());
+        return this.coreLevel.getAnalyzer().entitiesOnCells(cellsOfintersect).stream().collect(Collectors.toSet());
+    }
+
+    private int detectEat() {
+        int removed = this.removed.size();
+        Set<Entity> inter = this.getEntityIntrecated();
+        for (int i = 0; i < 4; i++) {
+            final int j = i;
+            inter.stream().filter(e -> (j > 1) || e instanceof Entity.EntityManaged.Eater)
+                    .filter(e -> (j > 0) || e instanceof Entity.EntityManaged.Movable.Directable).forEach(eater -> {
+                        this.getIntersect(eater).stream()
+                                .filter(eatable -> eatable instanceof Entity.EntityManaged.Eatable).forEach(eatable -> {
+                                    this.removed.add(eatable);
+                                    this.coreLevel.removeEntity(eatable);
+                                    if (eater instanceof Entity.EntityManaged.Eater) {
+                                        int energy = ((Entity.EntityManaged.Eatable) eatable).getEnergy();
+                                        ((Entity.EntityManaged.Eater) eater).eat(energy);
+                                        this.updated.add(eater);
+                                        this.eat.put(eater, energy + this.eat.getOrDefault(eater, 0));
+                                    }
+                                    this.updated.remove(eatable);
+                                });
+                    });
         }
-        return ret;
+        return this.removed.size() - removed;
+
     }
 
     @Override
@@ -55,53 +85,43 @@ final class InteractionManagerlImpl implements InteractionManager {
         return this.updated;
     }
 
-    @Override
-    public boolean performMovement(final Map<Entity.EntityManaged.Movable.Directable, Direction> commands) {
-        this.dead.clear();
-        this.eat.clear();
-        this.removed.clear();
-        this.updated.clear();
+    private Set<Entity.EntityManaged.Movable> moveAllMoveable(
+            final Map<Entity.EntityManaged.Movable.Directable, Direction> commands) {
         // set direction to directable elements
         commands.forEach((entity, direction) -> {
             if (entity instanceof Entity.EntityManaged.Movable.Directable) {
                 ((Entity.EntityManaged.Movable.Directable) entity).setDirection(Optional.of(direction));
             }
         });
-        List<Entity.EntityManaged.Movable> moved = new LinkedList<>();
-        this.analyzer.getMovables().stream().filter(m -> m.getDirection().isPresent()).filter(m -> m.move())
-                .forEach(m -> moved.add(m));
-        if (moved.isEmpty()) {
+        return this.analyzer.getMovables().stream().filter(m -> m.getDirection().isPresent()).filter(m -> m.move())
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public boolean performMovement(final Map<Entity.EntityManaged.Movable.Directable, Direction> commands) {
+        this.eat.clear();
+        this.removed.clear();
+        this.updated.clear();
+        // muovo i moveable
+        moveAllMoveable(commands).forEach(e -> this.updated.add(e));
+        if (this.updated.isEmpty()) {
             return false;
         }
-        // any eater interset eatable eat his
-        this.analyzer.getEater().forEach(eater -> {
-            Set<Entity.EntityManaged.Eatable> eateds = new HashSet<>();
-            for (var eatable : this.analyzer.getEatables()) {
-                for (Cell cell : eatable.getCells()) {
-                    if (eater.getCells().contains(cell)) {
-                        eateds.add(eatable);
-                        eater.eat(eatable.getEnergy());
-                    }
-                }
-            }
-            for (var eated : eateds) {
-                this.removed.add((Entity) eated);
-                this.coreLevel.removeEntity((Entity) eated);
-                if (this.eat.containsKey(eater)) {
-                    this.eat.put(eater, this.eat.get(eater) + eated.getEnergy());
-                } else {
-                    this.eat.put(eater, eated.getEnergy());
-                }
-            }
-        });
-
-        // if no intersection no eat or dead
-        List<Cell> cellsOfEntities = coreLevel.getEntities().stream().flatMap(e -> e.getCells().stream())
-                .collect(Collectors.toList());
-        if (cellsOfEntities.size() == cellsOfEntities.stream().distinct().count()) {
-            moved.forEach(e -> this.updated.add(e));
+        Set<Entity> inter = this.getEntityIntrecated();
+        // se non ci sono intersezioni esco con true
+        if (inter.isEmpty()) {
             return true;
         }
+        // gestisco le mangiate
+        if (this.detectEat() > 0) {
+            inter = this.getEntityIntrecated();
+        }
+        // GESTIONE DEI PERSONAGGI COMANDATI
+        // a questo punto cerco i directable che intersecano con la testa (se sono
+        // SNAKE) o con tutto il corpo (SE NON SONO SNAKE) qualcosa (anche se stessi) e
+        // li elimino (tutti insieme, non in ordine, così due che si scontrano di testa
+        // muoiono entrambi)
+
         List<Entity> directables = new LinkedList<>(this.analyzer.getDirectables());
         // determine snake dead, all snakes intersect other snake or wall
         for (var snake : directables) {
@@ -112,21 +132,10 @@ final class InteractionManagerlImpl implements InteractionManager {
                     || snake.getCells().stream().skip(1).filter(c -> c.equals(snake.getCells().get(0))).findAny()
                             .isPresent()) {
                 this.removed.add(snake);
-                this.dead.add(snake);
+                this.updated.remove(snake);
                 this.coreLevel.removeEntity(snake);
             }
         }
-        for (var e : this.dead) {
-            directables.remove(e);
-        }
-
-        moved.forEach(m -> {
-            if (this.removed.stream().filter(e -> m.equals(e)).findAny().isEmpty()) {
-                if (!this.updated.contains(m)) {
-                    this.updated.add(m);
-                }
-            }
-        });
         return true;
     }
 

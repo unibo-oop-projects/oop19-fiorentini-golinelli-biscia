@@ -285,9 +285,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
         }
         final Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
         boolean mangiato = (this.getPlayerEat(interactionManager.getEat()).stream().peek(p -> playersUpdates.add(p))
-                .count() > 0);
+                .collect(Collectors.toList()).size() > 0);
         boolean morto = (this.getPlayerDead(interactionManager.getRemoved()).stream().peek(p -> playersUpdates.add(p))
-                .count() > 0);
+                .collect(Collectors.toList()).size() > 0);
         this.getPlayerTrimmed(interactionManager.getTrimmed()).forEach(p -> playersUpdates.add(p));
         final Set<Entity> added = new HashSet<>();
         if (!(mangiato || morto)) {

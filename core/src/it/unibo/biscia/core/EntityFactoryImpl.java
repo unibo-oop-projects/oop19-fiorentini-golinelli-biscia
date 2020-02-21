@@ -248,7 +248,7 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     private final Level.LevelManaged level;
-    private final Level.LevelAnalyzer analyzer;
+    private final LevelAnalyzer analyzer;
 
     EntityFactoryImpl(final Level.LevelManaged level) {
         this.level = level;
