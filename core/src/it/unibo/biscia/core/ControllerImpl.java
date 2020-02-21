@@ -89,7 +89,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
             if (op.isEmpty()) {
                 throw new InvalidParameterException();
             }
-            this.players.put(op.get(), Optional.of(direction));
+            synchronized (this.players) {
+                this.players.put(op.get(), Optional.of(direction));
+            }
         }
     }
 
@@ -203,18 +205,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         return this.players.keySet().stream().filter(p -> p.getDirectable().equals(snake)).findAny();
     }
 
-    Set<PlayerManaged> eatFood(final Map<Entity, Integer> eat) {
-        Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
-        eat.forEach((snake, energy) -> {
-            var op = this.getPlayerBySnake(snake);
-            if (op.isPresent()) {
-                op.get().addPoints(energy * Player.POINTS_FOR_FOOD_ENERGY);
-                playersUpdates.add(op.get());
-            }
-        });
-        return playersUpdates;
-    }
-
     Set<PlayerManaged> killSnakes(final Set<Entity> entityRemoved) {
         Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
         entityRemoved.forEach(remove -> {
@@ -248,35 +238,69 @@ public final class ControllerImpl implements Controller, ActionObserver {
         return removeAllSnakes;
     }
 
+    private void sendEntityMessages(final Set<Entity> removed, final Set<Entity> updated, final Set<Entity> added) {
+        if (!removed.isEmpty()) {
+            this.stateSubject
+                    .notify(o -> o.remove(Collections.unmodifiableList(removed.stream().collect(Collectors.toList()))));
+        }
+        if (!updated.isEmpty()) {
+            this.stateSubject
+                    .notify(o -> o.update(Collections.unmodifiableList(updated.stream().collect(Collectors.toList()))));
+        }
+        if (!added.isEmpty()) {
+            this.stateSubject
+                    .notify(o -> o.add(Collections.unmodifiableList(added.stream().collect(Collectors.toList()))));
+        }
+    }
+
+    private Set<PlayerManaged> getPlayerEat(final Map<Entity, Integer> eat) {
+        return this.players.keySet().stream().filter(p -> eat.keySet().contains(p.getEntity()))
+                .peek(p -> p.addPoints(eat.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY))
+                .collect(Collectors.toSet());
+    }
+
+    private Set<PlayerManaged> getPlayerDead(final Set<Entity> dead) {
+        return this.players.keySet().stream().filter(p -> dead.contains(p.getEntity())).peek(p -> p.dead())
+                .collect(Collectors.toSet());
+    }
+
+    private Set<PlayerManaged> getPlayerTrimmed(final Map<Entity, Integer> trimmed) {
+        return this.players.keySet().stream().filter(p -> trimmed.keySet().contains(p.getEntity()))
+                .peek(p -> p.addPoints(trimmed.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY))
+                .collect(Collectors.toSet());
+    }
+
     private void clickTimer() {
         verifyIsStarted();
-
-        // make a list of command from players
         Map<Entity.EntityManaged.Movable.Directable, Direction> commands = new HashMap<>();
-        this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
-                .filter(e -> !Objects.isNull(e.getKey().getDirectable()))
-                .peek(e -> commands.put(e.getKey().getDirectable(), e.getValue().get()))
-                .forEach(e -> e.setValue(Optional.empty()));
+        // make a list of command from players and reset previous command
+
+        synchronized (this.players) {
+            this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
+                    .filter(e -> !Objects.isNull(e.getKey().getDirectable()))
+                    .peek(e -> commands.put(e.getKey().getDirectable(), e.getValue().get()))
+                    .forEach(e -> e.setValue(Optional.empty()));
+        }
         // perform movement and detect interactions
         InteractionManager interactionManager = this.level.getInteractionManager();
-
         if (!interactionManager.performMovement(commands)) {
             return;
         }
-        var playerEat = interactionManager.getEat().entrySet().stream()
-                .filter(e -> this.players.entrySet().stream().filter(p -> e.getKey().equals(p.getKey().getEntity()))
-                        .peek(p -> p.getKey().addPoints(e.getValue() * Player.POINTS_FOR_FOOD_ENERGY)).findAny()
-                        .isPresent())
-                .collect(Collectors.toList());
-
         final Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
+        boolean mangiato = (this.getPlayerEat(interactionManager.getEat()).stream().peek(p -> playersUpdates.add(p))
+                .count() > 0);
+        boolean morto = (this.getPlayerDead(interactionManager.getRemoved()).stream().peek(p -> playersUpdates.add(p))
+                .count() > 0);
+        this.getPlayerTrimmed(interactionManager.getTrimmed()).forEach(p -> playersUpdates.add(p));
+        if (!(mangiato || morto)) {
+            sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(),
+                    interactionManager.getUpdated());
+        }
         final List<Boolean> gameOver = new LinkedList<>();
         final List<Level.LevelManaged> newLevel = new LinkedList<>();
         final Set<Entity> added = new HashSet<>();
         final Set<Entity> removed = new HashSet<>(interactionManager.getRemoved());
         final Set<Entity> updated = new HashSet<>(interactionManager.getUpdated());
-
-        this.eatFood(interactionManager.getEat()).forEach(p -> playersUpdates.add(p));
 
         Set<PlayerManaged> playersDead = this.killSnakes(interactionManager.getRemoved());
         if (playersDead.size() > 0) {
