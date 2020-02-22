@@ -214,13 +214,13 @@ public class TestCore {
             if (level.getSideCell(cells.get(0), direction).equals(cells.get(1))) {
                 assertFalse("SLITHER not accept direction of neck",
                         MovementType.SLITHER.acceptDirection(entity, Optional.of(direction)));
-                assertFalse("SLITHER_AND_STOP not accept direction of neck",
-                        MovementType.SLITHER_AND_STOP.acceptDirection(entity, Optional.of(direction)));
+                assertFalse("SLITHER_ONE_STEP not accept direction of neck",
+                        MovementType.SLITHER_ONE_STEP.acceptDirection(entity, Optional.of(direction)));
             } else {
                 assertTrue("SLITHER accept any direction except neck",
                         MovementType.SLITHER.acceptDirection(entity, Optional.of(direction)));
-                assertTrue("SLITHER_AND_STOP accept any direction except neck",
-                        MovementType.SLITHER_AND_STOP.acceptDirection(entity, Optional.of(direction)));
+                assertTrue("SLITHER_ONE_STEP accept any direction except neck",
+                        MovementType.SLITHER_ONE_STEP.acceptDirection(entity, Optional.of(direction)));
 
             }
             assertEquals(cells, MovementType.NONE.move(entity, direction).getCells(), "NONE not move");
@@ -229,8 +229,8 @@ public class TestCore {
             assertEquals(cellsAfter, MovementType.TRANSLATE.move(entity, direction).getCells(), "TRANSLATE move");
 
             assertNotEquals(cells, MovementType.SLITHER.move(entity, direction).getCells(), "SLITHER move");
-            assertEquals(cellsAfter, MovementType.SLITHER_AND_STOP.move(entity, direction).getCells(),
-                    "SLITHER_AND_STOP move");
+            assertEquals(cellsAfter, MovementType.SLITHER_ONE_STEP.move(entity, direction).getCells(),
+                    "SLITHER_ONE_STEP move");
 
         }
 

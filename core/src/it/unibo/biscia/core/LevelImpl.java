@@ -177,6 +177,11 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
+    public List<Cell> getArea(final Cell cell1, final Cell cell2) {
+        return this.getArea(cell1, cell2.getCol() - cell1.getCol() + 1, cell2.getRow() - cell1.getRow() + 1);
+    }
+
+    @Override
     public LevelAnalyzer getAnalyzer() {
         if (Objects.isNull(this.analyzer)) {
             return new LevelAnalyzerImpl(this);

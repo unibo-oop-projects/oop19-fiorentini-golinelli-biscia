@@ -62,9 +62,10 @@ public class TestBiscia {
             checkErrors(() -> new ControllerImpl(Collections.emptyList(), 0, false), new InvalidParameterException(),
                     "player names empty");
             // not uniqueness name
+
             checkErrors(() -> new ControllerImpl(Arrays.asList("Biscia", "Biscia"), 0, false),
                     new InvalidParameterException(), "player names uniquenes");
-            final List<String> names = Arrays.asList("Biscia", "Serpente", "Vipera");
+            final var names = Arrays.asList("Biscia", "Serpente", "Vipera");
             final Controller controller = // new ControllerDebug(
                     new ControllerImpl(names, 0, false
                     // )

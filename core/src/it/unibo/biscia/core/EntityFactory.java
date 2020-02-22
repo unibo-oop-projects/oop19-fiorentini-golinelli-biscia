@@ -1,6 +1,7 @@
 package it.unibo.biscia.core;
 
 import it.unibo.biscia.core.Entity.EntityManaged;
+import it.unibo.biscia.core.Entity.EntityManaged.Movable;
 
 import java.util.List;
 import java.util.Optional;
@@ -65,5 +66,16 @@ interface EntityFactory {
      * @return wall
      */
     EntityManaged makeWall(List<Cell> cells);
+
+    /**
+     * make a mobile wall on cells passed.
+     * 
+     * @param cells            list of cell to compose wall
+     * @param direction        direction to move
+     * @param movementType     movement type
+     * @param movementInterval step interval from a movmemnt and next
+     * @return
+     */
+    Movable makeMovableWall(List<Cell> cells, Direction direction, MovementType movementType, int movementInterval);
 
 }

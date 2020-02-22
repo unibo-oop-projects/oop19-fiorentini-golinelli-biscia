@@ -256,7 +256,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     private Set<PlayerManaged> getPlayerTrimmed(final Map<Entity, Integer> trimmed) {
         return this.players.keySet().stream().filter(p -> trimmed.keySet().contains(p.getEntity()))
-                .peek(p -> p.addPoints(trimmed.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY))
+                .peek(p -> p.addPoints(trimmed.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY * -1))
                 .collect(Collectors.toSet());
     }
 
@@ -294,11 +294,13 @@ public final class ControllerImpl implements Controller, ActionObserver {
         }
         mod = this.getPlayerDead(interactionManager.getRemoved());
         boolean morto = !mod.isEmpty();
-        if (mangiato) {
+        if (morto) {
             playersUpdates.addAll(mod);
         }
         playersUpdates.addAll(this.getPlayerTrimmed(interactionManager.getTrimmed()));
-
+        if (!mangiato && this.level.getAnalyzer().getEntityOfType(EntityType.FOOD).isEmpty()) {
+            mangiato = true;
+        }
         // non è successo niente (non morto non mangiato)
         // prosegui (non morto, mangiato ma non finito il cibo)
         // reset livello (morto ma non finite le vite)

@@ -102,9 +102,9 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
     public final Cell getNewSnakePosition() {
         Cell cell;
         if (!this.getDirectables().isEmpty()) {
-            cell = this.level.getCell(this.level.getCols() / 3 / 2, this.level.getRows() / 2);
-        } else {
             cell = this.level.getCell(this.level.getCols() / 3, this.level.getRows() / 2);
+        } else {
+            cell = this.level.getCell(this.level.getCols() / 3 / 2, this.level.getRows() / 2);
         }
         if (!this.getOccupiedCells().contains(cell)) {
             if (this.isFreeNearest(cell)) {

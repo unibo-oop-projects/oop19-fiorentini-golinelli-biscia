@@ -100,6 +100,15 @@ public interface Level {
         List<Cell> getArea(Cell cell, int width, int height);
 
         /**
+         * for require a delimited subset of cells of level.
+         * 
+         * @param cell1 cell of first corner of area
+         * @param cell2 cell of second corner of area
+         * @return a list with all cells of area definited
+         */
+        List<Cell> getArea(Cell cell1, Cell cell2);
+
+        /**
          * add entity to a level.
          * 
          * @param entity entity to add
