@@ -28,7 +28,7 @@ public class MainMenu extends AbstractScreen {
         button4 = new TextButton("Leaderboard", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         button5 = new TextButton("Credits", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         // button1.getLabel().setFontScale(0.5f);
-        // button2.setDisabled(true);
+        button2.setDisabled(true);
         this.table = new Table();
         this.table.debugAll();
         this.table.setFillParent(true);
