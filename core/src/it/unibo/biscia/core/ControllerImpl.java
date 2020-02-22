@@ -332,8 +332,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     // gameover
                     this.gameOver = true;
                     this.stopTimer();
-                    sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(),
-                            Collections.emptySet());
+                    sendEntityMessages(Collections.emptySet(), interactionManager.getUpdated(), Collections.emptySet());
                     sendPlayerMessages(playersUpdates);
                     this.stateSubject.notify(o -> o.gameOver());
                 } else {
