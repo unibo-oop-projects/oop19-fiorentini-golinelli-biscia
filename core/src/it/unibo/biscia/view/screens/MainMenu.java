@@ -14,26 +14,33 @@ public class MainMenu extends AbstractScreen {
 
     private TextButton button1;
     private TextButton button2;
+    private TextButton button3;
+    private TextButton button4;
+    private TextButton button5;
+    private static final int PADDING = 6;
     private Table table;
 
     @Override
     public final void show() {
-        button1 = new TextButton("mainMenu!", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
-
-        button2 = new TextButton("mainMenu!", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
-
-        // TODO: aggiungere il button operable per comandare i pulsanti da tastiera
-
+        button1 = new TextButton("New Game", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        button2 = new TextButton("Continue", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        button3 = new TextButton("Settings", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        button4 = new TextButton("Leaderboard", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        button5 = new TextButton("Credits", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        // button1.getLabel().setFontScale(0.5f);
+        // button2.setDisabled(true);
         this.table = new Table();
         this.table.debugAll();
         this.table.setFillParent(true);
-        this.table.add().expand();
+        this.table.add(button1).fill().pad(PADDING);
         this.table.row();
-        this.table.add(button1).expand();
+        this.table.add(button2).fill().pad(PADDING);
         this.table.row();
-        this.table.add(button2).expand();
+        this.table.add(button3).fill().pad(PADDING);
         this.table.row();
-        this.table.add().expand();
+        this.table.add(button4).fill().pad(PADDING);
+        this.table.row();
+        this.table.add(button5).fill().pad(PADDING);
         this.getStage().addActor(this.table);
     }
 
