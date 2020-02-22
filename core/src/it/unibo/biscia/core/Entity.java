@@ -33,6 +33,10 @@ public interface Entity {
 
         LevelManaged getLevel();
 
+        boolean removeCell(int index);
+
+        int removeFromCell(int index);
+
         /**
          * add to Entity methods for perform movements.
          *
@@ -119,14 +123,6 @@ public interface Entity {
              * @return an integer value
              */
             int getEnergy();
-        }
-
-        /**
-         * add to entity possibility of trim from cell to end of cells.
-         *
-         */
-        interface Trimmable extends EntityManaged {
-            int trim(Cell cell);
         }
 
     }

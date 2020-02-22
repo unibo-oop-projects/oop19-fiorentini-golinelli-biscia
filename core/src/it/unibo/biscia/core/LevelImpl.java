@@ -19,7 +19,7 @@ class LevelImpl implements LevelManaged {
     private final int cols;
     private final int rows;
     private int cardinal;
-    private final Set<Entity> entities = new HashSet<>();
+    private final Set<Entity.EntityManaged> entities = new HashSet<>();
     private LevelAnalyzer analyzer;
     private InteractionManager interactor;
 
@@ -55,7 +55,7 @@ class LevelImpl implements LevelManaged {
      * @param rows     number of rows
      * @param entities to start
      */
-    protected LevelImpl(final int cols, final int rows, final List<Entity> entities) {
+    protected LevelImpl(final int cols, final int rows, final List<Entity.EntityManaged> entities) {
         this(cols, rows);
         for (final var entity : entities) {
             this.addEntity(entity);
@@ -102,6 +102,11 @@ class LevelImpl implements LevelManaged {
 
     @Override
     public List<Entity> getEntities() {
+        return Collections.unmodifiableList(this.entities.stream().map(e -> (Entity) e).collect(Collectors.toList()));
+    }
+
+    @Override
+    public List<Entity.EntityManaged> getEntitiesManaged() {
         return Collections.unmodifiableList(this.entities.stream().collect(Collectors.toList()));
     }
 
@@ -115,7 +120,7 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
-    public final void addEntity(final Entity entity) {
+    public final void addEntity(final Entity.EntityManaged entity) {
         final Set<Cell> occ = this.getEntities().stream().flatMap(e -> e.getCells().stream())
                 .collect(Collectors.toSet());
         entity.getCells().forEach(c -> {
@@ -144,7 +149,7 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
-    public final void removeEntity(final Entity entity) {
+    public final void removeEntity(final Entity.EntityManaged entity) {
         this.entities.remove(entity);
     }
 

@@ -63,8 +63,23 @@ final class EntityFactoryImpl implements EntityFactory {
             return false;
         }
 
-        protected void removeCell(final int index) {
-            this.cells.remove(index);
+        @Override
+        public boolean removeCell(final int index) {
+            if (index >= 0 && index < this.getCells().size()) {
+                this.cells.remove(index);
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public int removeFromCell(final int index) {
+            int ret = 0;
+            while (this.getCells().size() > index) {
+                this.removeCell(this.getCells().size() + 1);
+                ret++;
+            }
+            return ret;
         }
 
     }
@@ -151,8 +166,7 @@ final class EntityFactoryImpl implements EntityFactory {
 
     private final class Snake extends EntityFactoryImpl.Directable
             implements it.unibo.biscia.core.Entity.EntityManaged.Eater,
-            it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable,
-            it.unibo.biscia.core.Entity.EntityManaged.Trimmable {
+            it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable {
         private static final int INITIAL_SIZE = 2;
         private int increaseLength;
 
@@ -201,19 +215,6 @@ final class EntityFactoryImpl implements EntityFactory {
                 }
             }
             return false;
-        }
-
-        @Override
-        public int trim(final Cell cell) {
-            int ret = 0;
-            if (this.getCells().contains(cell)) {
-                int i = this.getCells().indexOf(cell);
-                while (this.getCells().size() > i) {
-                    super.removeCell(i);
-                    ret++;
-                }
-            }
-            return ret;
         }
 
     }

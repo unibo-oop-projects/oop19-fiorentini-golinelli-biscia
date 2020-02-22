@@ -102,7 +102,7 @@ class LevelLoaderImpl implements LevelLoader {
                 if (!document.getDocumentElement().getNodeName().equals("Level")) {
                     return false;
                 }
-                List<Entity> walls;
+                List<Entity.EntityManaged> walls;
                 walls = this.getWallNodes(entityFactory, level, document);
                 if (walls.isEmpty()) {
                     return false;
@@ -126,10 +126,10 @@ class LevelLoaderImpl implements LevelLoader {
         return true;
     }
 
-    private List<Entity> getWallNodes(final EntityFactory entityFactory, final Level.LevelManaged level,
+    private List<Entity.EntityManaged> getWallNodes(final EntityFactory entityFactory, final Level.LevelManaged level,
             final Document document) {
         List<Node> walls = this.getChild(document.getDocumentElement(), "Wall");
-        List<Entity> ret = new ArrayList<>(walls.size());
+        List<Entity.EntityManaged> ret = new ArrayList<>(walls.size());
         for (var wall : walls) {
             var cells = this.getCellsNodes(level, wall);
             if (cells.isEmpty()) {

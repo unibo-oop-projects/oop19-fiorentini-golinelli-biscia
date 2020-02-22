@@ -130,7 +130,7 @@ public class TestCore {
             System.out.println("remove entity " + level.getEntities().size());
             entityCount--;
             int freeCells = analyzer.getFreeCells().size();
-            level.removeEntity(level.getEntities().get(0));
+            level.removeEntity(level.getEntitiesManaged().get(0));
             assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after remove");
             assertTrue("cells feee not increased", freeCells < analyzer.getFreeCells().size());
             assertTrue("occupied cell not decreased", occupies > analyzer.getOccupiedCells().size());

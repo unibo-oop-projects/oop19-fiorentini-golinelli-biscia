@@ -1,9 +1,9 @@
 package it.unibo.biscia.core;
 
 import it.unibo.biscia.core.Entity.EntityManaged.Movable;
-import it.unibo.biscia.core.Entity.EntityManaged.Trimmable;
 
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -17,15 +17,39 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
     }
 
     @Override
-    public List<Entity> entitiesOnCells(final List<Cell> cells) {
+    public List<Entity.EntityManaged> getIntersecatedEntity() {
+        return this.entitiesOnCells(this.getIntersectionsCells()).stream().collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Cell> getIntersectionsCells() {
+        // tutte le celle con più di una entità dentro più tutte le celle presenti più
+        // volte in una entità
+        final List<Cell> cells = new LinkedList<>(this.getOccupiedCells().stream()
+                .filter(cell -> this.entitiesOnCell(cell).size() > 1).collect(Collectors.toList()));
+        for (var e : this.level.getEntities()) {
+            if (e.getCells().size() != e.getCells().stream().distinct().count()) {
+                for (Cell c : e.getCells()) {
+                    if (e.getCells().indexOf(c) != e.getCells().lastIndexOf(c)) {
+                        cells.add(c);
+                    }
+                }
+            }
+        }
+        return cells;
+    }
+
+    @Override
+    public List<Entity.EntityManaged> entitiesOnCells(final List<Cell> cells) {
         return Collections.unmodifiableList(
                 cells.stream().flatMap(c -> this.entitiesOnCell(c).stream()).distinct().collect(Collectors.toList()));
     }
 
     @Override
-    public final List<Entity> entitiesOnCell(final Cell cell) {
-        return Collections.unmodifiableList(this.level.getEntities().stream().filter(e -> e.getCells().contains(cell))
-                .collect(Collectors.toList()));
+    public final List<Entity.EntityManaged> entitiesOnCell(final Cell cell) {
+        return Collections.unmodifiableList(this.level.getEntities().stream()
+                .filter(e -> e instanceof Entity.EntityManaged).map(e -> (Entity.EntityManaged) e)
+                .filter(e -> e.getCells().contains(cell)).collect(Collectors.toList()));
     }
 
     @Override
@@ -169,12 +193,6 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
     public boolean isFreeCell(final Cell cell) {
         return this.level.getEntities().stream().flatMap(e -> e.getCells().stream()).filter(c -> c.equals(cell))
                 .findAny().isEmpty();
-    }
-
-    @Override
-    public List<Trimmable> getTrimmables() {
-        return this.level.getEntities().stream().filter(e -> e instanceof Entity.EntityManaged.Trimmable)
-                .map(e -> (Entity.EntityManaged.Trimmable) e).collect(Collectors.toList());
     }
 
 }

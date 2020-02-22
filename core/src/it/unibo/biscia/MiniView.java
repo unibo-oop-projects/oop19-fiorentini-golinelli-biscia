@@ -243,7 +243,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
         // System.out.println("remove");
         MiniView.this.gamePanel.removeElements(entities);
         if (entities.stream().filter(e -> e.getType().equals(EntityType.SNAKE)).findAny().isPresent()) {
-            MiniView.this.ges.notify(o -> o.pauseAndResume());
+//            MiniView.this.ges.notify(o -> o.pauseAndResume());
         }
 
     }

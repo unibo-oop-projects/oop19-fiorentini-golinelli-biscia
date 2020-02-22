@@ -80,6 +80,8 @@ public interface Level {
 
         void setCardinal(int cardinal);
 
+        List<Entity.EntityManaged> getEntitiesManaged();
+
         /**
          * return the full sequences of cells.
          * 
@@ -102,14 +104,14 @@ public interface Level {
          * 
          * @param entity entity to add
          */
-        void addEntity(Entity entity);
+        void addEntity(Entity.EntityManaged entity);
 
         /**
          * remove entity to level.
          * 
          * @param entity entity to remove
          */
-        void removeEntity(Entity entity);
+        void removeEntity(Entity.EntityManaged entity);
 
         /**
          * the specialized interface that expose method for analyze this level.
