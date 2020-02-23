@@ -15,7 +15,7 @@ public final class RandomColor {
     /**
      * @return A random light color.
      */
-    protected static Color light() {
+    public static Color light() {
         return new Color(RAND.nextFloat() / 2f + 0.5f, RAND.nextFloat() / 2f + 0.5f, RAND.nextFloat() / 2f + 0.5f, 1f);
     }
 
