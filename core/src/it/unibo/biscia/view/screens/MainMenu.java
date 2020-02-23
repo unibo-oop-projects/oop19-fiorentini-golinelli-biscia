@@ -33,9 +33,7 @@ public class MainMenu extends AbstractScreen {
     private ClickListener clickListener = new ClickListener() {
         @Override
         public void clicked(final InputEvent event, final float x, final float y) {
-            if (stage.getFocusedActor().equals(buttons.get(0))) {
-                System.out.println("ciao!");
-            }
+            System.out.println("You have clicked: \"" + ((TextButton) stage.getFocusedActor()).getText() + "\" button");
         }
     };
     // This is an InputAdapter that handle only mouse events but it really does
