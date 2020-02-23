@@ -276,10 +276,25 @@ final class EntityFactoryImpl implements EntityFactory {
 
     @Override
     public it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable makeBabySnake(final boolean runEver) {
+        Direction direction;
+        switch ((this.level.getAnalyzer().getDirectables().size())) {
+        case 0:
+            direction = Direction.RIGHT;
+            break;
+        case 1:
+            direction = Direction.LEFT;
+            break;
+        case 2:
+            direction = Direction.UP;
+            break;
+        case 3:
+            direction = Direction.DOWN;
+            break;
+        default:
+            direction = Direction.values()[new Random().nextInt(Direction.values().length)];
+        }
         return makeAdultSnake(Arrays.asList(this.analyzer.getNewSnakePosition()), 0,
-                (runEver ? Optional.of(Direction.values()[Direction.RIGHT.ordinal() + (int) this.level.getEntities()
-                        .stream().filter(e -> e.getType().equals(EntityType.SNAKE)).count()]) : Optional.empty()),
-                runEver);
+                (runEver ? Optional.of(direction) : Optional.empty()), runEver);
     }
 
     @Override
