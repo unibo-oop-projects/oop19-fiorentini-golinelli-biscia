@@ -16,7 +16,6 @@ import java.security.InvalidParameterException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 
 import org.junit.Test;
 
@@ -67,7 +66,7 @@ public class TestBiscia {
                     new InvalidParameterException(), "player names uniquenes");
             final var names = Arrays.asList("Biscia", "Serpente", "Vipera");
             final Controller controller = // new ControllerDebug(
-                    new ControllerImpl(names, 0, false
+                    new ControllerImpl(names, 1, false
                     // )
                     );
             // test for players
@@ -93,7 +92,7 @@ public class TestBiscia {
 
                 @Override
                 public void update(final List<Entity> entities) {
-                    System.out.println("test update " + entities + " Level=" + this.level);
+                    System.out.println("test update " + entities);
                     assertTrue("update entity in pause", !this.pause);
                 }
 
@@ -107,13 +106,13 @@ public class TestBiscia {
 
                 @Override
                 public void remove(final List<Entity> entities) {
-                    System.out.println("test remove " + entities + " Level=" + this.level);
+                    System.out.println("test remove " + entities);
                     assertTrue("remove entity in pause", !this.pause);
                 }
 
                 @Override
                 public void pause() {
-                    System.out.println("test pause");
+                    System.out.println("pause");
                     if (this.iniziato) {
                         assertTrue("pause in pause", !this.pause);
                     }
@@ -122,23 +121,21 @@ public class TestBiscia {
 
                 @Override
                 public void newLevel(final Level level) {
-                    System.out.println("test newLevel " + level);
+                    System.out.println("newLevel " + level);
+                    this.pause = true;
                     this.iniziato = true;
-                    assertTrue("new level not in pause", this.pause);
                     this.level = level;
                 }
 
                 @Override
                 public void gameOver() {
-                    System.out.println("test gameOver" + " Level=" + this.level);
-                    assertTrue("Game over not in pause", this.pause);
-                    // this.gameover = true;
+                    System.out.println("gameOve");
+                    this.pause = true;
                 }
 
                 @Override
                 public void add(final List<Entity> entities) {
                     System.out.println("test add " + entities + " Level=" + this.level);
-                    assertTrue("add entity in pause", !this.pause);
                 }
 
                 @Override
@@ -147,53 +144,15 @@ public class TestBiscia {
                 }
             };
             controller.attachStateObserver(stateObs);
-            Thread wait = new Thread() {
-                private static final int SLEEP_TIME = 2000;
-                private static final int LOOP_NUMBER = 3;
-
-                @Override
-                public void run() {
-                    System.out.println("wait start");
-                    Random random = new Random();
-                    try {
-                        for (int i = 0; i < LOOP_NUMBER; i++) {
-                            sleep(SLEEP_TIME);
-                            controller.move(players.get(random.nextInt(players.size())),
-                                    Direction.values()[random.nextInt(Direction.values().length)]);
-                        }
-                    } catch (InterruptedException e) { // TODO Auto-generated catch block
-                        e.printStackTrace();
-                    } finally {
-                        System.out.println("wait end");
-                        controller.end();
-                    }
-                }
-            };
-
             controller.start();
-            Thread.sleep(1000);
-            assertTrue("start not in pause", stateObs.getPause());
             controller.pauseAndResume();
-            Thread.sleep(1000);
             assertTrue("Resume fail", !stateObs.getPause());
             controller.pauseAndResume();
-            Thread.sleep(1000);
             assertTrue("Pause fail", stateObs.getPause());
             controller.pauseAndResume();
-            Thread.sleep(1000);
-            assertTrue("Resume 2 fail", !stateObs.getPause());
-            controller.pauseAndResume();
-            Thread.sleep(1000);
-            assertTrue("Pause 2 fail", stateObs.getPause());
-            controller.pauseAndResume();
-            Thread.sleep(1000);
-            assertTrue("Resume 3 fail", !stateObs.getPause());
             controller.move(players.get(0), Direction.UP);
-            Thread.sleep(1000);
             controller.move(players.get(1), Direction.DOWN);
-            Thread.sleep(1000);
-            wait.start();
-            wait.join();
+            Thread.sleep(10000);
         } catch (Exception e) {
             e.printStackTrace();
             fail(e.toString());
