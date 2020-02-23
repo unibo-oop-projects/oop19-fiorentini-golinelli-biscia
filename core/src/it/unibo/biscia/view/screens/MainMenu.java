@@ -21,6 +21,8 @@ import de.golfgl.gdx.controllers.ControllerMenuStage;;
  */
 public class MainMenu extends AbstractScreen {
 
+    // a stage made for menu with keyboard handle: if you type the Key ENTER the
+    // stage will fire a click event on the button highlithed.
     private ControllerMenuStage stage;
     private TextButton button1;
     private TextButton button2;
@@ -29,13 +31,7 @@ public class MainMenu extends AbstractScreen {
     private TextButton button5;
     private static final int PADDING = 6;
     private Table table;
-
-    // TODO: cosi va tutto però se clicchi su continue mentre new è selezionato
-    // prende lo stesso, questò è perchè il listener è della tabella
-    // dovresti estendere questa classe a COntrollerMenuStage e così puoi overiddire
-    // il metodo TouchDown e over così non prende più il mouse e poi
-    // così puoi overridere anche il dispose per elimanre il listener e chiudere
-    // anche lo stage
+    // A click listener for handle click events fired from the stage.
     private ClickListener clickListener = new ClickListener() {
         @Override
         public void clicked(final InputEvent event, final float x, final float y) {
@@ -44,8 +40,8 @@ public class MainMenu extends AbstractScreen {
             }
         }
     };
-
-    // disabling mouse events
+    // This is an InputAdapter that handle only mouse events but it really does
+    // nothing with them.
     private InputAdapter inputAdapter = new InputAdapter() {
         @Override
         public boolean touchDown(final int screenX, final int screenY, final int pointer, final int button) {
@@ -57,14 +53,17 @@ public class MainMenu extends AbstractScreen {
             return true;
         }
 
+        @Override
         public boolean touchDragged(final int screenX, final int screenY, final int pointer) {
             return true;
         }
 
+        @Override
         public boolean mouseMoved(final int screenX, final int screenY) {
             return true;
         }
 
+        @Override
         public boolean scrolled(final int amount) {
             return true;
         }
@@ -75,7 +74,10 @@ public class MainMenu extends AbstractScreen {
 
         // disabling mouse events
         InputMultiplexer multiplexer = new InputMultiplexer();
+        // inputAdapter will handle only mouse events and it will forward the others to
+        // the next input processor
         multiplexer.addProcessor(inputAdapter);
+        // stage also implements input processor
         multiplexer.addProcessor(stage);
         Gdx.input.setInputProcessor(multiplexer);
 
@@ -89,10 +91,8 @@ public class MainMenu extends AbstractScreen {
 
     @Override
     public final void show() {
-        // button1.getLabel().setFontScale(0.5f);
         button2.setDisabled(true);
 
-        this.table.debugAll();
         this.table.setFillParent(true);
         this.table.add(button1).fill().pad(PADDING);
         this.table.row();
@@ -103,9 +103,10 @@ public class MainMenu extends AbstractScreen {
         this.table.add(button4).fill().pad(PADDING);
         this.table.row();
         this.table.add(button5).fill().pad(PADDING);
-        this.table.addListener(this.clickListener);
+        // add the click listener to handle click events made by the stage
+        this.stage.addListener(this.clickListener);
 
-        this.stage.addFocusableActors(new Array<Actor>(new Actor[] { button1, button3, button4, button5 }));
+        this.stage.addFocusableActors(new Array<>(new Actor[] { button1, button3, button4, button5 }));
         this.stage.addActor(this.table);
         this.table.validate();
         this.stage.setFocusedActor(button1);
@@ -119,6 +120,7 @@ public class MainMenu extends AbstractScreen {
 
     @Override
     public final void dispose() {
+        this.stage.clear();
         this.stage.dispose();
         super.dispose();
     }
