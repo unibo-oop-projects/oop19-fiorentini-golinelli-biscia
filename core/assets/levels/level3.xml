@@ -1,46 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Level cols="80" rows="50"  edge="1">
-<Wall>
+<Area>
 <Cell col="20" row="25" />
-<Cell col="21" row="25" />
-<Cell col="22" row="25" />
-<Cell col="23" row="25" />
-<Cell col="24" row="25" />
-<Cell col="25" row="25" />
-<Cell col="26" row="25" />
-<Cell col="27" row="25" />
-<Cell col="28" row="25" />
-<Cell col="29" row="25" />
-<Cell col="30" row="25" />
-<Cell col="31" row="25" />
-<Cell col="32" row="25" />
-<Cell col="33" row="25" />
-<Cell col="34" row="25" />
-<Cell col="35" row="25" />
-<Cell col="36" row="25" />
-<Cell col="37" row="25" />
-<Cell col="38" row="25" />
-<Cell col="39" row="25" />
-<Cell col="40" row="25" />
-<Cell col="41" row="25" />
-<Cell col="42" row="25" />
-<Cell col="43" row="25" />
-<Cell col="44" row="25" />
-<Cell col="45" row="25" />
-<Cell col="46" row="25" />
-<Cell col="47" row="25" />
-<Cell col="48" row="25" />
-<Cell col="49" row="25" />
-<Cell col="50" row="25" />
-<Cell col="51" row="25" />
-<Cell col="52" row="25" />
-<Cell col="53" row="25" />
-<Cell col="54" row="25" />
-<Cell col="55" row="25" />
-<Cell col="56" row="25" />
-<Cell col="57" row="25" />
-<Cell col="58" row="25" />
 <Cell col="59" row="25" />
-
-</Wall>
+</Area>
 </Level>

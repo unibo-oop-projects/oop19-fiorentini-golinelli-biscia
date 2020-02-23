@@ -25,15 +25,19 @@
 <Cell col="55" row="1" /><Cell col="55" row="3" />
 </Area>
 
-<Wall movement="TRANSLATE_BOUNCE" direction="LEFT" interval="1">
+<Wall movement="TRANSLATE_STOP" direction="LEFT" interval="1">
 <Cell col="10" row="10" /><Cell col="11" row="10" />
 </Wall>
 
-<Area movement="TRANSLATE_CASUAL" direction="RIGHT" interval="1">
-<Cell col="30" row="40" /><Cell col="34" row="40" />
-</Area>
+<Wall movement="TRANSLATE_CASUAL" direction="RIGHT" interval="1">
+<Cell col="30" row="40" />
+</Wall>
 
-<Area movement="TRANSLATE" direction="TOP" interval="1">
+<Wall movement="TRANSLATE_WAIT" direction="UP" interval="4">
+<Cell col="40" row="4" /><Cell col="40" row="5" />
+</Wall>
+
+<Area movement="TRANSLATE" direction="UP" interval="1">
 <Cell col="25" row="40" /><Cell col="27" row="43" />
 </Area>
 </Level>

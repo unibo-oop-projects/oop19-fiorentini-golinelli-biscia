@@ -51,6 +51,7 @@ class LevelLoaderImpl implements LevelLoader {
             pop = populateFromFile(file);
             if (pop.isPresent()) {
                 ret = pop.get();
+                ret.setCardinal(cardinal);
                 return ret;
             }
         }
