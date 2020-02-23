@@ -13,7 +13,7 @@ public final class FontManager {
     /**
      * The logo font for "Biscia".
      */
-    public static final Asset<Font> LOGO = new AssetImpl<>("fonts/logo.ttf", "logo", new Font(28));
+    public static final Asset<Font> LOGO = new AssetImpl<>("fonts/logo.ttf", "logo", new Font(112));
 
     /**
      * A font asset info.
