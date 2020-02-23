@@ -2,6 +2,7 @@ package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.view.managers.FontManager;
 import it.unibo.biscia.view.managers.SkinManager;
+import it.unibo.biscia.view.utils.RandomColor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +10,6 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -78,7 +78,7 @@ public class MainMenu extends AbstractScreen {
         this.logo = new Label("Biscia", new LabelStyle() {
             {
                 this.font = getManager().get(FontManager.LOGO.getName(), BitmapFont.class);
-                this.fontColor = Color.LIGHT_GRAY;
+                this.fontColor = RandomColor.light();
             }
         });
         this.logo.setAlignment(Align.center);
