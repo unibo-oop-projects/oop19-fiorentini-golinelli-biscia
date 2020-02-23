@@ -21,6 +21,7 @@ allprojects {
     ext {
         appName = "biscia"
         gdxVersion = '1.9.10'
+        cuversion = '0.4.0'
         roboVMVersion = '2.3.8'
         box2DLightsVersion = '1.4'
         ashleyVersion = '1.7.0'
@@ -55,12 +56,15 @@ project(":desktop") {
 project(":core") {
     apply plugin: "java-library"
 
-
     dependencies {
         api "com.badlogicgames.gdx:gdx:$gdxVersion"
         api "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
         api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
         api "com.badlogicgames.ashley:ashley:$ashleyVersion"
-        
+        compile "de.golfgl.gdxcontrollerutils:gdx-controllerutils-scene2d:$cuversion"
+        testImplementation 'org.junit.jupiter:junit-jupiter-api:5.3.1'
+    	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.3.1'
+    	testCompileOnly 'junit:junit:4.12'
+		testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.3.1'
     }
 }
