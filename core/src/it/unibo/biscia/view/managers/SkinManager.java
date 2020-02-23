@@ -13,10 +13,6 @@ public final class SkinManager {
 
     /**
      * Default skin.
-     * 
-     * NOTE: Mind that this will create a SkinManager.Skin asset with the name
-     * provided + ".json". This should not be a problem if you always reference to
-     * this asset via getName method
      */
     public static final Asset<Skin> MAIN = new AssetImpl<>("skins/main.json", "main",
             new Skin(new ArrayList<>(Arrays.asList(FontManager.ARCADE)), "skins/main.atlas"));
