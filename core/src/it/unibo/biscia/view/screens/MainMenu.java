@@ -1,5 +1,6 @@
 package it.unibo.biscia.view.screens;
 
+import it.unibo.biscia.view.managers.FontManager;
 import it.unibo.biscia.view.managers.SkinManager;
 
 import java.util.ArrayList;
@@ -8,12 +9,17 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
 
 import de.golfgl.gdx.controllers.ControllerMenuStage;;
 
@@ -26,6 +32,7 @@ public class MainMenu extends AbstractScreen {
     // a stage made for menu with keyboard handle: if you type the Key ENTER the
     // stage will fire a click event on the button highlithed.
     private ControllerMenuStage stage;
+    private Label logo;
     private final List<Actor> buttons;
     private static final int PADDING = 6;
     private Table table;
@@ -68,6 +75,14 @@ public class MainMenu extends AbstractScreen {
     public MainMenu() {
         this.stage = new ControllerMenuStage(this.getStage().getViewport());
         this.buttons = new ArrayList<>();
+        this.logo = new Label("Biscia", new LabelStyle() {
+            {
+                this.font = getManager().get(FontManager.LOGO.getName(), BitmapFont.class);
+                this.fontColor = Color.LIGHT_GRAY;
+            }
+        });
+        this.logo.setAlignment(Align.center);
+
         // disabling mouse events
         InputMultiplexer multiplexer = new InputMultiplexer();
         // inputAdapter will handle only mouse events and it will forward the others to
@@ -91,6 +106,8 @@ public class MainMenu extends AbstractScreen {
         ((TextButton) buttons.get(1)).setDisabled(true);
 
         this.table.setFillParent(true);
+        this.table.add(this.logo).fill().pad(PADDING);
+        this.table.row();
         for (int i = 0; i < buttons.size(); i++) {
             this.table.add(buttons.get(i)).fill().pad(PADDING);
             if (i != 1) {
