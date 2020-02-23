@@ -264,7 +264,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (this.increaseSpeed) {
             if (this.speed != Controller.Speed.MAX) {
                 this.speed = Controller.Speed.values()[this.speed.ordinal() + 1];
-                System.out.println("increase speed. now " + this.speed);
             }
         }
     }

@@ -145,7 +145,11 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
         @Override
         public void paint(final Graphics g) {
             g.clearRect(0, 0, this.getWidth(), this.getHeight());
+            if (this.cols == 0 || this.rows == 0) {
+                return;
+            }
             final int cellSize = Math.max(1, Math.min(this.getWidth() / this.cols, this.getHeight() / this.rows));
+
             /*
              * System.out.println("paint cellSize:" + cellSize + " (" + this.getWidth() +
              * "x" + this.getHeight() +")");
@@ -222,7 +226,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
     @Override
     public void newLevel(final Level level) {
-        System.out.println("new level " + level);
+        // System.out.println("new level " + level);
         if (MiniView.this.gamePanel.cols > 0) {
             JOptionPane.showMessageDialog(null, "End of level");
         }
@@ -264,8 +268,6 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
                 label = lblinfo2;
             }
             label.setText(player.toString());
-        } else {
-            System.out.println("no player finded " + player);
         }
 
     }

@@ -72,7 +72,6 @@ class LevelLoaderImpl implements LevelLoader {
         if (level.getCardinal() == 1) {
             return;
         }
-        System.out.println("c)populateCasual " + java.lang.System.currentTimeMillis());
         level.addEntity(entityFactory.makeEdge());
         var analyzer = level.getAnalyzer();
         Random random = new Random();
@@ -122,8 +121,6 @@ class LevelLoaderImpl implements LevelLoader {
                     MovementType.values()[random.nextInt(MovementType.values().length)], random.nextInt(3) + 1));
             wallsCount++;
         }
-        System.out.println("c)populateCasual fine " + java.lang.System.currentTimeMillis());
-
     }
 
     private Optional<Level.LevelManaged> populateFromFile(final File file) {
