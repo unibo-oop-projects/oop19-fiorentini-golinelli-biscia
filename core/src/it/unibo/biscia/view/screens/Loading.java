@@ -30,6 +30,8 @@ public final class Loading extends AbstractScreen {
         // loading the main skin with its assets
         this.getManager().loadSkin(SkinManager.MAIN);
 
+        this.getManager().loadFont(FontManager.LOGO);
+
         loadingText = new Label("Loading..",
                 new Label.LabelStyle(this.getManager().get(FontManager.ARCADE.getName()), Color.WHITE));
         loadingText.setFontScale(0.5f);
