@@ -50,7 +50,7 @@ public abstract class AbstractScreen extends ScreenAdapter {
     }
 
     @Override
-    public final void dispose() {
+    public void dispose() {
         // clear the stage and release all his resources.
         this.stage.clear();
     };
