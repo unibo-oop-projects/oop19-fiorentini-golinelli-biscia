@@ -72,11 +72,13 @@ public class MainMenu extends AbstractScreen {
 
     public MainMenu() {
         this.stage = new ControllerMenuStage(this.getStage().getViewport());
+
         // disabling mouse events
         InputMultiplexer multiplexer = new InputMultiplexer();
         multiplexer.addProcessor(inputAdapter);
         multiplexer.addProcessor(stage);
         Gdx.input.setInputProcessor(multiplexer);
+
         button1 = new TextButton("New Game", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         button2 = new TextButton("Continue", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         button3 = new TextButton("Settings", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
@@ -113,6 +115,12 @@ public class MainMenu extends AbstractScreen {
     public final void render(final float delta) {
         this.stage.act();
         this.stage.draw();
+    }
+
+    @Override
+    public final void dispose() {
+        this.stage.dispose();
+        super.dispose();
     }
 
 }
