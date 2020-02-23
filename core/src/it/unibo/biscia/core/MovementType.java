@@ -54,7 +54,7 @@ enum MovementType {
         NONE, STOP, BOUNCE, WAIT, CASUAL;
     }
 
-    private final Entity.EntityManaged.Movable.MovementStrategy strategy;
+    private final MovementStrategy strategy;
     private final boolean stopAfterMove;
     private final boolean move;
     private final boolean slither;
@@ -90,8 +90,7 @@ enum MovementType {
      * @param direction
      * @return
      */
-    Entity.EntityManaged.Movable.MovementEffect move(final Entity.EntityManaged.Movable entity,
-            final Direction direction) {
+    MovementEffect move(final Entity.EntityManaged.Movable entity, final Direction direction) {
         final List<Cell> newCells = strategy.move(entity.getLevel(), entity.getCells(), direction);
 
         final boolean crash = entity.getLevel().getEntities().stream()
@@ -106,7 +105,7 @@ enum MovementType {
                 // any is present on new cells
                 .filter(c -> newCells.contains(c)).findAny().isPresent();
 
-        return new Entity.EntityManaged.Movable.MovementEffect() {
+        return new MovementEffect() {
 
             @Override
             public Optional<Direction> getDirection() {
@@ -177,5 +176,4 @@ enum MovementType {
         }
         return true;
     }
-
 }
