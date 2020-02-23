@@ -2,6 +2,9 @@ package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.view.managers.SkinManager;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
@@ -11,7 +14,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.Array;
 
 import de.golfgl.gdx.controllers.ControllerMenuStage;;
 
@@ -24,19 +26,14 @@ public class MainMenu extends AbstractScreen {
     // a stage made for menu with keyboard handle: if you type the Key ENTER the
     // stage will fire a click event on the button highlithed.
     private ControllerMenuStage stage;
-    private TextButton button1;
-    private TextButton button2;
-    private TextButton button3;
-    private TextButton button4;
-    private TextButton button5;
-    private TextButton button6;
+    private final List<Actor> buttons;
     private static final int PADDING = 6;
     private Table table;
     // A click listener for handle click events fired from the stage.
     private ClickListener clickListener = new ClickListener() {
         @Override
         public void clicked(final InputEvent event, final float x, final float y) {
-            if (stage.getFocusedActor().equals(button1)) {
+            if (stage.getFocusedActor().equals(buttons.get(0))) {
                 System.out.println("ciao!");
             }
         }
@@ -72,7 +69,7 @@ public class MainMenu extends AbstractScreen {
 
     public MainMenu() {
         this.stage = new ControllerMenuStage(this.getStage().getViewport());
-
+        this.buttons = new ArrayList<>();
         // disabling mouse events
         InputMultiplexer multiplexer = new InputMultiplexer();
         // inputAdapter will handle only mouse events and it will forward the others to
@@ -82,38 +79,34 @@ public class MainMenu extends AbstractScreen {
         multiplexer.addProcessor(stage);
         Gdx.input.setInputProcessor(multiplexer);
 
-        button1 = new TextButton("New Game", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
-        button2 = new TextButton("Continue", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
-        button3 = new TextButton("Settings", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
-        button4 = new TextButton("Leaderboard", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
-        button5 = new TextButton("Credits", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
-        button6 = new TextButton("Quit", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        buttons.add(new TextButton("New Game", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class)));
+        buttons.add(new TextButton("Continue", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class)));
+        buttons.add(new TextButton("Settings", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class)));
+        buttons.add(new TextButton("Leaderboard", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class)));
+        buttons.add(new TextButton("Credits", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class)));
+        buttons.add(new TextButton("Quit", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class)));
         this.table = new Table();
     }
 
     @Override
     public final void show() {
-        button2.setDisabled(true);
+        ((TextButton) buttons.get(1)).setDisabled(true);
 
         this.table.setFillParent(true);
-        this.table.add(button1).fill().pad(PADDING);
-        this.table.row();
-        this.table.add(button2).fill().pad(PADDING);
-        this.table.row();
-        this.table.add(button3).fill().pad(PADDING);
-        this.table.row();
-        this.table.add(button4).fill().pad(PADDING);
-        this.table.row();
-        this.table.add(button5).fill().pad(PADDING);
-        this.table.row();
-        this.table.add(button6).fill().pad(PADDING);
+        for (int i = 0; i < buttons.size(); i++) {
+            this.table.add(buttons.get(i)).fill().pad(PADDING);
+            if (i != 1) {
+                this.stage.addFocusableActor(buttons.get(i));
+            }
+            if (i != buttons.size() - 1) {
+                this.table.row();
+            }
+        }
         // add the click listener to handle click events made by the stage
         this.stage.addListener(this.clickListener);
-
-        this.stage.addFocusableActors(new Array<>(new Actor[] { button1, button3, button4, button5, button6 }));
         this.stage.addActor(this.table);
         this.table.validate();
-        this.stage.setFocusedActor(button1);
+        this.stage.setFocusedActor(buttons.get(0));
     }
 
     @Override
