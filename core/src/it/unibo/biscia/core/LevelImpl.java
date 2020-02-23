@@ -165,8 +165,8 @@ class LevelImpl implements LevelManaged {
 
     @Override
     public List<Cell> getArea(final Cell cell, final int width, final int height) {
-        int w = Math.abs(width);
-        int h = Math.abs(height);
+        final int w = Math.abs(width);
+        final int h = Math.abs(height);
         if (w > this.getCols() || h > this.getRows()) {
             throw new IllegalArgumentException();
         }

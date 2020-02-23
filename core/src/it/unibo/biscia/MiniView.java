@@ -40,6 +40,8 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     * 
     */
     private static final long serialVersionUID = 1L;
+    private static final int WIDTH = 800;
+    private static final int HEIGHT = 600;
 
     /**
      * entry point of application.
@@ -191,7 +193,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
     }
 
-    private GenericEventSubject<ActionObserver> ges = new GenericEventSubjectImpl<>();
+    private final GenericEventSubject<ActionObserver> ges = new GenericEventSubjectImpl<>();
 
     @Override
     public void attachActionObserver(final ActionObserver observer) {
@@ -246,10 +248,6 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     public void remove(final List<Entity> entities) {
         // System.out.println("remove");
         MiniView.this.gamePanel.removeElements(entities);
-        if (entities.stream().filter(e -> e.getType().equals(EntityType.SNAKE)).findAny().isPresent()) {
-//            MiniView.this.ges.notify(o -> o.pauseAndResume());
-        }
-
     }
 
     @Override
@@ -279,12 +277,10 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     // private JPanel infoPanel;
     private List<Player> players;
     // private Level level;
-    private JLabel lblstato = new JLabel("");
-    private JLabel lblinfo1 = new JLabel("");
-    private JLabel lblinfo2 = new JLabel("");
-    private JLabel lblcommand = new JLabel("");
-    private static final int WIDTH = 800;
-    private static final int HEIGHT = 600;
+    private final JLabel lblstato = new JLabel("");
+    private final JLabel lblinfo1 = new JLabel("");
+    private final JLabel lblinfo2 = new JLabel("");
+    private final JLabel lblcommand = new JLabel("");
 
     /**
      * small implementation of view.
@@ -316,13 +312,12 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
             @Override
             public void keyTyped(final KeyEvent e) {
-
+                // nothing
             }
 
             @Override
             public void keyReleased(final KeyEvent e) {
-                // TODO Auto-generated method stub
-
+                // nothing
             }
 
             @Override

@@ -28,10 +28,10 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private final boolean increaseSpeed;
     private volatile boolean pause = true;
     private boolean started;
-    private boolean gameOver = false;
+    private boolean gameOver;
     private final Map<Player.PlayerManaged, Optional<Direction>> players = new HashMap<>();
     private Timer timer;
-    private LevelLoader levelLoader;
+    private final LevelLoader levelLoader;
     private Level.LevelManaged level;
     private EntityFactory entityFactory;
     private int intFodEnergy;
@@ -85,7 +85,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         verifyIsStarted();
         // accept command only out of pause
         if (!this.pause) {
-            Optional<PlayerManaged> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
+            final Optional<PlayerManaged> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
             if (op.isEmpty()) {
                 throw new InvalidParameterException();
             }
@@ -102,7 +102,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         int interval;
 
         if (this.speed.equals(Speed.STATIC)) {
-            interval = ((Timer.MAX_TIMER_INTERVAL - Timer.MIN_TIMER_INTERVAL) / 2) + Timer.MIN_TIMER_INTERVAL;
+            interval = (Timer.MAX_TIMER_INTERVAL - Timer.MIN_TIMER_INTERVAL) / 2 + Timer.MIN_TIMER_INTERVAL;
         } else {
             if (this.speed.equals(Speed.MAX)) {
                 interval = Timer.MIN_TIMER_INTERVAL;
@@ -162,7 +162,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private Set<Entity.EntityManaged> addSnakeAndFood() {
-        Set<Entity.EntityManaged> ret = new HashSet<>();
+        final Set<Entity.EntityManaged> ret = new HashSet<>();
         this.players.forEach((p, s) -> {
             if (Objects.isNull(p.getEntity()) && p.getLives() > 0) {
 
@@ -173,7 +173,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         });
         if (this.level.getEntities().stream().filter(e -> e.getType().equals(EntityType.FOOD)).findAny().isEmpty()) {
             this.intFodEnergy++;
-            var food = this.entityFactory.makeCasualFood(this.intFodEnergy);
+            final var food = this.entityFactory.makeCasualFood(this.intFodEnergy);
             this.level.addEntity(food);
             ret.add(food);
         }
@@ -185,8 +185,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.intFodEnergy = 0;
         this.entityFactory = new EntityFactoryImpl(this.level);
         this.players.keySet().forEach(p -> p.setDirectable(null));
-        var ret = addSnakeAndFood();
-        return ret;
+        return addSnakeAndFood();
     }
 
     @Override
@@ -200,26 +199,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.sendNewLevelMessage();
     }
 
-    Set<PlayerManaged> killSnakes(final Set<Entity> entityRemoved) {
-        Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
-        entityRemoved.forEach(remove -> {
-            this.players.keySet().forEach(p -> {
-                if (remove.equals(p.getEntity())) {
-                    p.dead();
-                    playersUpdates.add(p);
-                }
-            });
-        });
-        return playersUpdates;
-    }
-
     private void sendEntityMessage(final Consumer<List<Entity>> event, final Set<Entity> entities) {
-        if (!Objects.isNull(event)) {
-            if (!Objects.isNull(entities)) {
-                if (!entities.isEmpty()) {
-                    event.accept(Collections.unmodifiableList(entities.stream().collect(Collectors.toList())));
-                }
-            }
+        if (!Objects.isNull(event) && !Objects.isNull(entities) && !entities.isEmpty()) {
+            event.accept(Collections.unmodifiableList(entities.stream().collect(Collectors.toList())));
         }
     }
 
@@ -261,15 +243,13 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private void increaseSpeed() {
-        if (this.increaseSpeed) {
-            if (this.speed != Controller.Speed.MAX) {
-                this.speed = Controller.Speed.values()[this.speed.ordinal() + 1];
-            }
+        if (this.increaseSpeed && this.speed != Controller.Speed.MAX) {
+            this.speed = Controller.Speed.values()[this.speed.ordinal() + 1];
         }
     }
 
     private void clickTimer() {
-        Map<Entity.EntityManaged.Movable.Directable, Direction> commands = new HashMap<>();
+        final Map<Entity.EntityManaged.Movable.Directable, Direction> commands = new HashMap<>();
         // make a list of command from players and reset previous command
         synchronized (this.players) {
             this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
@@ -278,13 +258,13 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     .forEach(e -> e.setValue(Optional.empty()));
         }
         // perform movement and detect interactions
-        InteractionManager interactionManager = this.level.getInteractionManager();
+        final InteractionManager interactionManager = this.level.getInteractionManager();
         if (!interactionManager.performMovement(commands)) {
             return;
         }
 
         // analyze interaction and progress of game
-        final Set<PlayerManaged> playersUpdates = new HashSet<PlayerManaged>();
+        final Set<PlayerManaged> playersUpdates = new HashSet<>();
         Set<Player.PlayerManaged> mod;
         mod = this.getPlayerEat(interactionManager.getEat());
         boolean mangiato = !mod.isEmpty();
@@ -292,7 +272,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
             playersUpdates.addAll(mod);
         }
         mod = this.getPlayerDead(interactionManager.getRemoved());
-        boolean morto = !mod.isEmpty();
+        final boolean morto = !mod.isEmpty();
         if (morto) {
             playersUpdates.addAll(mod);
         }
@@ -359,7 +339,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private final class Timer extends Thread {
         private static final int MIN_TIMER_INTERVAL = 10;
         private static final int MAX_TIMER_INTERVAL = 200;
-        private volatile boolean stop = false;
+        private volatile boolean stop;
         private final int interval;
 
         Timer(final int interval) {

@@ -13,6 +13,9 @@ import java.util.stream.Stream;
 
 final class EntityFactoryImpl implements EntityFactory {
 
+    private final Level.LevelManaged level;
+    private final LevelAnalyzer analyzer;
+
     private abstract class Entity implements it.unibo.biscia.core.Entity.EntityManaged {
         private final List<Cell> cells;
         private final EntityType type;
@@ -120,8 +123,8 @@ final class EntityFactoryImpl implements EntityFactory {
                 return false;
             }
             skipped = 0;
-            var movRes = this.movement.move(this, this.direction.get());
-            List<Cell> newCells = movRes.getCells();
+            final var movRes = this.movement.move(this, this.direction.get());
+            final List<Cell> newCells = movRes.getCells();
             this.direction = movRes.getDirection();
             if (newCells.size() == this.getCells().size()) {
                 boolean changed = false;
@@ -194,22 +197,16 @@ final class EntityFactoryImpl implements EntityFactory {
         }
 
         @Override
-        public List<Cell> getCells() {
-            return super.getCells();
-        }
-
-        @Override
         public EntityType getType() {
             return EntityType.SNAKE;
         }
 
         @Override
         public boolean move() {
-            Cell cell = this.getCells().get(this.getCells().size() - 1);
             if (!super.move()) {
                 return false;
             }
-            this.grow(cell);
+            this.grow(this.getCells().get(this.getCells().size() - 1));
             return true;
         }
 
@@ -220,13 +217,9 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public boolean grow(final Cell cell) {
-            if (this.increaseLength > 0) {
-                if (!this.getCells().contains(cell)) {
-                    if (super.addCell(cell)) {
-                        this.increaseLength--;
-                        return true;
-                    }
-                }
+            if (this.increaseLength > 0 && !this.getCells().contains(cell) && super.addCell(cell)) {
+                this.increaseLength--;
+                return true;
             }
             return false;
         }
@@ -253,20 +246,17 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     private Cell getCasualFreeCell() {
-        Random random = new Random();
-        List<Cell> occ = level.getAnalyzer().getOccupiedCells();
-        Cell cell = this.level.getCell(0, 0);
+        final List<Cell> occ = level.getAnalyzer().getOccupiedCells();
         if (occ.size() == this.level.getCols() * this.level.getRows()) {
             throw new IllegalStateException();
         }
+        final Random random = new Random();
+        Cell cell = this.level.getCell(0, 0);
         do {
             cell = this.level.getCell(random.nextInt(level.getCols()), random.nextInt(level.getRows()));
         } while (occ.contains(cell));
         return cell;
     }
-
-    private final Level.LevelManaged level;
-    private final LevelAnalyzer analyzer;
 
     EntityFactoryImpl(final Level.LevelManaged level) {
         this.level = level;
@@ -277,7 +267,7 @@ final class EntityFactoryImpl implements EntityFactory {
     @Override
     public it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable makeBabySnake(final boolean runEver) {
         Direction direction;
-        switch ((this.level.getAnalyzer().getDirectables().size())) {
+        switch (this.level.getAnalyzer().getDirectables().size()) {
         case 0:
             direction = Direction.RIGHT;
             break;
@@ -294,7 +284,7 @@ final class EntityFactoryImpl implements EntityFactory {
             direction = Direction.values()[new Random().nextInt(Direction.values().length)];
         }
         return makeAdultSnake(Arrays.asList(this.analyzer.getNewSnakePosition()), 0,
-                (runEver ? Optional.of(direction) : Optional.empty()), runEver);
+                runEver ? Optional.of(direction) : Optional.empty(), runEver);
     }
 
     @Override
@@ -306,7 +296,7 @@ final class EntityFactoryImpl implements EntityFactory {
     @Override
     public it.unibo.biscia.core.Entity.EntityManaged.Eatable makeCasualFood(final int energy) {
 
-        List<Cell> cells = Arrays.asList(this.getCasualFreeCell());
+        final List<Cell> cells = Arrays.asList(this.getCasualFreeCell());
         return new Food(cells, energy);
     }
 

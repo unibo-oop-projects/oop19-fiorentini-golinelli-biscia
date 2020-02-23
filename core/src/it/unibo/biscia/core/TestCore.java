@@ -25,7 +25,7 @@ public class TestCore {
      * test for Level.
      */
     @Test
-    public void LevelImpl() {
+    public void testLevelImpl() {
         final Level.LevelManaged cl = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         final Level l = (Level) cl;
         var analyzer = cl.getAnalyzer();
@@ -146,7 +146,7 @@ public class TestCore {
             var e = entityFactory.makeCasualFood(1);
             assertTrue("food out of level", level.getCells().contains(e.getCells().get(0)));
             assertTrue("food not in free cell", analyzer.getFreeCells().contains(e.getCells().get(0)));
-            assertTrue("food in occupied cell", !analyzer.getOccupiedCells().contains(e.getCells().get(0)));
+            assertFalse("food in occupied cell", analyzer.getOccupiedCells().contains(e.getCells().get(0)));
         }
     }
 
@@ -157,7 +157,7 @@ public class TestCore {
     public void testPlayerImpl() {
 
         String name = "prova";
-        Player.PlayerManaged pm = new PlayerImpl(name);
+        final Player.PlayerManaged pm = new PlayerImpl(name);
         assertEquals(name, pm.getName(), "name");
 
         pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
@@ -167,7 +167,7 @@ public class TestCore {
             pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
             fail("new diractabe on directable present");
         } catch (Exception e) {
-            // TODO: handle exception
+            // ok
         }
         assertEquals(Player.INITIAL_LIVES, pm.getLives(), "initial lives");
         pm.addPoints(Player.POINTS_FOR_FOOD_ENERGY);
@@ -182,7 +182,7 @@ public class TestCore {
             pm.dead();
             fail("dead without directable");
         } catch (Exception e) {
-            // TODO: handle exception
+            // ok
         }
         while (pm.getLives() > 0) {
             pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
@@ -192,7 +192,7 @@ public class TestCore {
             pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
             fail("new directable without lives");
         } catch (Exception e) {
-            // TODO: handle exception
+            // ok
         }
 
     }

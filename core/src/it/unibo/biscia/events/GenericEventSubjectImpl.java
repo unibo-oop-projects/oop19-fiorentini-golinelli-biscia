@@ -35,7 +35,7 @@ public final class GenericEventSubjectImpl<T> implements GenericEventSubject<T> 
         final Set<T> ob;
         // copy of observers list, all observers at start receive notification
         synchronized (this.observers) {
-            ob = new HashSet<T>(this.observers);
+            ob = new HashSet<>(this.observers);
         }
         for (final T t : ob) {
             try {

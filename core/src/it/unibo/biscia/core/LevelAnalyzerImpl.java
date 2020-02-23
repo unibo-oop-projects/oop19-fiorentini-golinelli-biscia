@@ -27,9 +27,9 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
         // volte in una entità
         final List<Cell> cells = new LinkedList<>(this.getOccupiedCells().stream()
                 .filter(cell -> this.entitiesOnCell(cell).size() > 1).collect(Collectors.toList()));
-        for (var e : this.level.getEntities()) {
+        for (final var e : this.level.getEntities()) {
             if (e.getCells().size() != e.getCells().stream().distinct().count()) {
-                for (Cell c : e.getCells()) {
+                for (final Cell c : e.getCells()) {
                     if (e.getCells().indexOf(c) != e.getCells().lastIndexOf(c)) {
                         cells.add(c);
                     }
@@ -86,7 +86,7 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
     }
 
     private boolean isFreeNearest(final Cell cell) {
-        Set<Cell> occ = this.getOccupiedCells().stream().collect(Collectors.toSet());
+        final Set<Cell> occ = this.getOccupiedCells().stream().collect(Collectors.toSet());
         for (int c = -1; c < 2; c++) {
             for (int r = -1; r < 2; r++) {
                 if (occ.contains(this.level.getCell(cell.getCol() + c, cell.getRow() + r))) {
@@ -100,18 +100,16 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
 
     @Override
     public final Cell getNewSnakePosition() {
-        Cell cell;
+        final Cell cell;
         if (this.getDirectables().isEmpty()) {
             cell = this.level.getCell(this.level.getCols() / 3 * 2, this.level.getRows() / 2);
         } else {
             cell = this.level.getCell(this.level.getCols() / 3, this.level.getRows() / 2);
         }
-        if (!this.getOccupiedCells().contains(cell)) {
-            if (this.isFreeNearest(cell)) {
-                return cell;
-            }
+        if (!this.getOccupiedCells().contains(cell) && this.isFreeNearest(cell)) {
+            return cell;
         }
-        List<Cell> cells = this.getFreeCells();
+        final List<Cell> cells = this.getFreeCells();
         List<Cell> cellsFree;
         cellsFree = cells.stream().filter(c -> this.isFreeNearest(c)).collect(Collectors.toList());
         if (cellsFree.isEmpty()) {
@@ -122,8 +120,7 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
         if (cellsFree.isEmpty()) {
             cellsFree = cells;
         }
-        Random random = new Random();
-        return cells.get(random.nextInt(cells.size()));
+        return cells.get(new Random().nextInt(cells.size()));
     }
 
     @Override
@@ -179,14 +176,13 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
             return false;
         }
 
-        Cell sideCell = this.level.getSideCell(cell, direction);
         if (this.getOccupiedCells().contains(cell)) {
             return false;
         }
         if (length == 1) {
             return true;
         }
-        return this.isFreeSide(sideCell, direction, length - 1);
+        return this.isFreeSide(this.level.getSideCell(cell, direction), direction, length - 1);
     }
 
     @Override

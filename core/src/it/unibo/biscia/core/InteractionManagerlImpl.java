@@ -48,7 +48,7 @@ final class InteractionManagerlImpl implements InteractionManager {
     private Stream<Entity.EntityManaged> filterForInterfaces(final Stream<Entity.EntityManaged> entities,
             final List<Class<? extends Entity.EntityManaged>> types) {
         var ret = entities;
-        for (var t : types) {
+        for (final var t : types) {
             ret = this.filterForInterfaces(ret, t);
         }
         return ret;
@@ -62,33 +62,32 @@ final class InteractionManagerlImpl implements InteractionManager {
     private Stream<Entity.EntityManaged> filterForType(final Stream<Entity.EntityManaged> entities,
             final List<EntityType> types) {
         var ret = entities;
-        for (var t : types) {
+        for (final var t : types) {
             ret = filterForType(ret, t);
         }
         return ret;
     }
 
     private boolean detectEat(final Set<Entity.EntityManaged> inter) {
-        int removed = this.removed.size();
+        final int removed = this.removed.size();
         // determino le intersezioni col cibo di:
         // prima gli eater directable (ai mangiatori pilotati do' la precedenza)
         // poi gli eater movable (poi i mangiatori che si muovono)
         // poi gli eater (tutti i mangiatori residui)
         // e alla fine tutti gli elementi, che non mangiano ma schiacciano (e quindi
         // distruggono( il cibo
-        List<Class<? extends Entity.EntityManaged>> filters = new LinkedList<>(
+        final List<Class<? extends Entity.EntityManaged>> filters = new LinkedList<>(
                 Arrays.asList(Entity.EntityManaged.Eater.class, Entity.EntityManaged.Movable.class,
                         Entity.EntityManaged.Movable.Directable.class));
         boolean exit = false;
         while (!exit) {
             this.filterForInterfaces(inter.stream(), filters).forEach(eater -> {
                 this.getIntersect(eater).stream().forEach(eatable -> {
-                    if (eatable.getType().equals(EntityType.FOOD)
-                            || (eatable instanceof Entity.EntityManaged.Eatable)) {
+                    if (eatable.getType().equals(EntityType.FOOD) || eatable instanceof Entity.EntityManaged.Eatable) {
                         this.removed.add(eatable);
                         this.coreLevel.removeEntity(eatable);
                         if (eater instanceof Entity.EntityManaged.Eater) {
-                            int energy = ((Entity.EntityManaged.Eatable) eatable).getEnergy();
+                            final int energy = ((Entity.EntityManaged.Eatable) eatable).getEnergy();
                             ((Entity.EntityManaged.Eater) eater).eat(energy);
                             this.updated.add(eater);
                             this.eat.put(eater, energy + this.eat.getOrDefault(eater, 0));
@@ -104,7 +103,7 @@ final class InteractionManagerlImpl implements InteractionManager {
             }
         }
 
-        return (this.removed.size() > removed);
+        return this.removed.size() > removed;
         /*
          * for (int i = 0; i < 4; i++) { final int j = i; inter.stream().filter(e -> (j
          * > 1) || e instanceof Entity.EntityManaged.Eater) .filter(e -> (j > 0) || e
@@ -128,7 +127,7 @@ final class InteractionManagerlImpl implements InteractionManager {
         this.filterForType(inter.stream(), EntityType.SNAKE).forEach(snake -> {
             // determino lo scontro col proprio corpo
             boolean crash = false;
-            Cell head = snake.getCells().get(0);
+            final Cell head = snake.getCells().get(0);
             for (int i = 1; i < snake.getCells().size() && !crash; i++) {
                 if (snake.getCells().get(i).equals(head)) {
                     crash = true;
@@ -136,7 +135,7 @@ final class InteractionManagerlImpl implements InteractionManager {
             }
             if (!crash) {
                 // determino lo scontro con altre entità
-                crash = (this.coreLevel.getAnalyzer().entitiesOnCell(snake.getCells().get(0)).size() > 1);
+                crash = this.coreLevel.getAnalyzer().entitiesOnCell(snake.getCells().get(0)).size() > 1;
             }
             if (crash) {
                 removed.add(snake);
@@ -145,7 +144,7 @@ final class InteractionManagerlImpl implements InteractionManager {
             }
         });
         this.removed.addAll(removed);
-        return (!removed.isEmpty());
+        return !removed.isEmpty();
 
     }
 
@@ -164,8 +163,8 @@ final class InteractionManagerlImpl implements InteractionManager {
         // tutti i wall che intersecano degli snake (a questo punto non nella testa),
         // tagliamno via la parte di snake verso la coda
         boolean trimmed = false;
-        var it = this.filterForType(inter.stream(), EntityType.SNAKE).collect(Collectors.toList());
-        for (var snake : it) {
+        final var it = this.filterForType(inter.stream(), EntityType.SNAKE).collect(Collectors.toList());
+        for (final var snake : it) {
             for (int i = 1; i < snake.getCells().size(); i++) {
                 final Cell cell = snake.getCells().get(i);
                 if (this.filterForType(inter.stream(), EntityType.WALL).flatMap(wall -> wall.getCells().stream())
@@ -183,7 +182,8 @@ final class InteractionManagerlImpl implements InteractionManager {
         // le celle che intersecano
         // verifico le celle soggette prima poi le elimino, così le elimino da antrambi
         // i wall
-        Set<Cell> cells = this.coreLevel.getAnalyzer().getIntersectionsCells().stream().collect(Collectors.toSet());
+        final Set<Cell> cells = this.coreLevel.getAnalyzer().getIntersectionsCells().stream()
+                .collect(Collectors.toSet());
         if (cells.isEmpty()) {
             return false;
         }
@@ -276,42 +276,6 @@ final class InteractionManagerlImpl implements InteractionManager {
             inter = this.getEntityIntrsecated();
             if (inter.isEmpty()) {
                 return true;
-            }
-        }
-
-        if (false) {
-
-            // a questo punto rimangono solo i WALL che si scontrano con altri WALL, posso
-            // decidere se farli sparire per intero oppure eliminare solo le parti che si
-            // toccano (che potrebbe essere interessante, magari dando la precedenza alle
-            // parti dei movable)
-
-            // GESTIONE DEI PERSONAGGI COMANDATI
-            // a questo punto cerco i directable che intersecano con la testa (se sono
-            // SNAKE) o con tutto il corpo (SE NON SONO SNAKE) qualcosa (anche se stessi) e
-            // li elimino (tutti insieme, non in ordine, così due che si scontrano di testa
-            // muoiono entrambi)
-
-            // gestisco la morte dei directable SNAKE che si scontrano con la testa contro
-            // qualcosa e degli altri tipi di entità con qualsiasi parte del corpo
-
-            // gestisco il trim degli SNAKE
-
-            // elimino tutti gli oggetti che ancora si intersecano
-
-            List<Entity.EntityManaged> directables = new LinkedList<>(this.analyzer.getDirectables());
-            // determine snake dead, all snakes intersect other snake or wall
-            for (var snake : directables) {
-                if (directables.stream().filter(s -> !s.equals(snake))
-                        .filter(s -> s.getCells().contains(snake.getCells().get(0))).findAny().isPresent()
-                        || this.analyzer.getEntityOfType(EntityType.WALL).stream().filter(s -> !s.equals(snake))
-                                .filter(s -> s.getCells().contains(snake.getCells().get(0))).findAny().isPresent()
-                        || snake.getCells().stream().skip(1).filter(c -> c.equals(snake.getCells().get(0))).findAny()
-                                .isPresent()) {
-                    this.removed.add(snake);
-                    this.updated.remove(snake);
-                    this.coreLevel.removeEntity(snake);
-                }
             }
         }
         return true;
