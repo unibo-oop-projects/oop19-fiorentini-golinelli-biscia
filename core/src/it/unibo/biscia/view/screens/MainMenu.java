@@ -29,6 +29,7 @@ public class MainMenu extends AbstractScreen {
     private TextButton button3;
     private TextButton button4;
     private TextButton button5;
+    private TextButton button6;
     private static final int PADDING = 6;
     private Table table;
     // A click listener for handle click events fired from the stage.
@@ -86,6 +87,7 @@ public class MainMenu extends AbstractScreen {
         button3 = new TextButton("Settings", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         button4 = new TextButton("Leaderboard", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         button5 = new TextButton("Credits", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        button6 = new TextButton("Quit", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         this.table = new Table();
     }
 
@@ -103,10 +105,12 @@ public class MainMenu extends AbstractScreen {
         this.table.add(button4).fill().pad(PADDING);
         this.table.row();
         this.table.add(button5).fill().pad(PADDING);
+        this.table.row();
+        this.table.add(button6).fill().pad(PADDING);
         // add the click listener to handle click events made by the stage
         this.stage.addListener(this.clickListener);
 
-        this.stage.addFocusableActors(new Array<>(new Actor[] { button1, button3, button4, button5 }));
+        this.stage.addFocusableActors(new Array<>(new Actor[] { button1, button3, button4, button5, button6 }));
         this.stage.addActor(this.table);
         this.table.validate();
         this.stage.setFocusedActor(button1);
