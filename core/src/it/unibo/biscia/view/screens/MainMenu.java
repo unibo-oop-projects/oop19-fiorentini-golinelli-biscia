@@ -3,6 +3,8 @@ package it.unibo.biscia.view.screens;
 import it.unibo.biscia.view.managers.SkinManager;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -43,9 +45,38 @@ public class MainMenu extends AbstractScreen {
         }
     };
 
+    // disabling mouse events
+    private InputAdapter inputAdapter = new InputAdapter() {
+        @Override
+        public boolean touchDown(final int screenX, final int screenY, final int pointer, final int button) {
+            return true;
+        }
+
+        @Override
+        public boolean touchUp(final int screenX, final int screenY, final int pointer, final int button) {
+            return true;
+        }
+
+        public boolean touchDragged(final int screenX, final int screenY, final int pointer) {
+            return true;
+        }
+
+        public boolean mouseMoved(final int screenX, final int screenY) {
+            return true;
+        }
+
+        public boolean scrolled(final int amount) {
+            return true;
+        }
+    };
+
     public MainMenu() {
         this.stage = new ControllerMenuStage(this.getStage().getViewport());
-        Gdx.input.setInputProcessor(this.stage);
+        // disabling mouse events
+        InputMultiplexer multiplexer = new InputMultiplexer();
+        multiplexer.addProcessor(inputAdapter);
+        multiplexer.addProcessor(stage);
+        Gdx.input.setInputProcessor(multiplexer);
         button1 = new TextButton("New Game", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         button2 = new TextButton("Continue", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         button3 = new TextButton("Settings", this.getManager().get(SkinManager.MAIN.getPath(), Skin.class));
