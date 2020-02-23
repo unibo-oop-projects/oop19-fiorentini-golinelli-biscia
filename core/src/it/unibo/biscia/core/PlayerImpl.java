@@ -43,6 +43,9 @@ class PlayerImpl implements PlayerManaged {
 
     @Override
     public void dead() {
+        if (this.directable.isEmpty()) {
+            throw new IllegalStateException();
+        }
         this.lives--;
         this.directable = Optional.empty();
         this.points += Player.POINTS_FOR_DEAD;

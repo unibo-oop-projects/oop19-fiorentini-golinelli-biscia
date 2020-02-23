@@ -4,13 +4,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
-import it.unibo.biscia.core.Level.LevelManaged;
 
 import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.Set;
 
 import org.junit.Test;
@@ -21,11 +17,15 @@ import org.junit.Test;
  */
 public class TestCore {
 
+    private EntityFactory makeEntityFactory() {
+        return new EntityFactoryImpl(new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS));
+    }
+
     /**
      * test for Level.
      */
     @Test
-    public void testLevel() {
+    public void LevelImpl() {
         final Level.LevelManaged cl = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         final Level l = (Level) cl;
         var analyzer = cl.getAnalyzer();
@@ -66,7 +66,7 @@ public class TestCore {
      * test on cells.
      */
     @Test
-    public void testCell() {
+    public void testCellImpl() {
         final int cols = 1000;
         Set<Cell> l = new HashSet<>(cols * cols);
         for (int c = 0; c < cols; c++) {
@@ -80,14 +80,13 @@ public class TestCore {
             }
         }
         assertEquals(cols * cols, l.size(), "size of set");
-
     }
 
     /**
      * test for entity factory.
      */
     @Test
-    public void testEntityFactoryAndLevel() {
+    public void testEntityFactoryImpl() {
         final int cols = 30;
         final int rows = 20;
         var level = new LevelImpl(cols, rows);
@@ -152,39 +151,50 @@ public class TestCore {
     }
 
     /**
-     * test on interaction manager.
-     */
-    @Test
-    public void testInteractionManager() {
-        // test for interaction of elements
-        // static mode move snake do not move without command
-        // static mode move snake move with command and not move after
-        // dynamic mode, any movement move the snakes
-        // eat food
-        // crash snake on wall (dead)
-        // crash snake on his body (dead)
-        // crash snake on other snake body (aony one snake dead)
-        // crash snake on other snake head (both snake dead)
-    }
-
-    /**
      * test on player.
      */
     @Test
-    public void testPlayer() {
+    public void testPlayerImpl() {
+
         String name = "prova";
         Player.PlayerManaged pm = new PlayerImpl(name);
         assertEquals(name, pm.getName(), "name");
+
+        pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
+        assertFalse("Directable null", Objects.isNull(pm.getDirectable()));
+        assertFalse("Entity null", Objects.isNull(pm.getDirectable()));
+        try {
+            pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
+            fail("new diractabe on directable present");
+        } catch (Exception e) {
+            // TODO: handle exception
+        }
         assertEquals(Player.INITIAL_LIVES, pm.getLives(), "initial lives");
-        pm.dead();
-        assertEquals(Player.INITIAL_LIVES - 1, pm.getLives(), "lives after dead");
-        assertEquals(Player.POINTS_FOR_DEAD, pm.getPoints(), "points after dead");
         pm.addPoints(Player.POINTS_FOR_FOOD_ENERGY);
-        assertEquals(Player.POINTS_FOR_DEAD + Player.POINTS_FOR_FOOD_ENERGY, pm.getPoints(), "points added");
-        // test new snake not possibile if present
-        // test dead remove snake
-        // test dead not possible in empty directable
-        // test new snake added
+        assertEquals(Player.POINTS_FOR_FOOD_ENERGY, pm.getPoints(), "points added");
+        int points = pm.getPoints();
+        pm.dead();
+        assertTrue("Directable not null", Objects.isNull(pm.getDirectable()));
+        assertTrue("Entity not null", Objects.isNull(pm.getDirectable()));
+        assertEquals(Player.INITIAL_LIVES - 1, pm.getLives(), "lives after dead");
+        assertEquals(Player.POINTS_FOR_DEAD + points, pm.getPoints(), "points after dead");
+        try {
+            pm.dead();
+            fail("dead without directable");
+        } catch (Exception e) {
+            // TODO: handle exception
+        }
+        while (pm.getLives() > 0) {
+            pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
+            pm.dead();
+        }
+        try {
+            pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
+            fail("new directable without lives");
+        } catch (Exception e) {
+            // TODO: handle exception
+        }
+
     }
 
     /**
@@ -192,47 +202,54 @@ public class TestCore {
      */
     @Test
     public void testMovementType() {
-        // NONE no movement, after movement empty
-        // translation movement e after movement equals at before, accept any direction
-        // SLITHERS movement e after movement equals at before, not accept direction on
-        // neck
-        // SLITHERS and stop movement e after movement empty, not accept direction on
-        // neck
-        final int side = 20;
-        final int startCoord = 10;
-        final int testLength = 3;
-        LevelManaged level = new LevelImpl(side, side);
-        List<Cell> cells = new EntityFactoryImpl(level)
-                .makeLinearWall(new CellImpl(startCoord, startCoord), testLength, Direction.RIGHT).getCells();
-        var entity = (Entity.EntityManaged.Movable) new EntityFactoryImpl(level).makeAdultSnake(cells, 0,
-                Optional.empty(), false);
-        for (var direction : Direction.values()) {
-            assertFalse("NONE not accept any direction",
-                    MovementType.NONE.acceptDirection(entity, Optional.of(direction)));
-            assertTrue("TRANSLATE accept any direction",
-                    MovementType.TRANSLATE.acceptDirection(entity, Optional.of(direction)));
-            if (level.getSideCell(cells.get(0), direction).equals(cells.get(1))) {
-                assertFalse("SLITHER not accept direction of neck",
-                        MovementType.SLITHER.acceptDirection(entity, Optional.of(direction)));
-                assertFalse("SLITHER_ONE_STEP not accept direction of neck",
-                        MovementType.SLITHER_ONE_STEP.acceptDirection(entity, Optional.of(direction)));
-            } else {
-                assertTrue("SLITHER accept any direction except neck",
-                        MovementType.SLITHER.acceptDirection(entity, Optional.of(direction)));
-                assertTrue("SLITHER_ONE_STEP accept any direction except neck",
-                        MovementType.SLITHER_ONE_STEP.acceptDirection(entity, Optional.of(direction)));
+        // TODO
+    }
 
-            }
-            assertEquals(cells, MovementType.NONE.move(entity, direction).getCells(), "NONE not move");
-            List<Cell> cellsAfter = MovementType.TRANSLATE.move(entity, direction).getCells();
-            assertNotEquals(cells, cellsAfter, "TRANSLATE not move");
-            assertEquals(cellsAfter, MovementType.TRANSLATE.move(entity, direction).getCells(), "TRANSLATE move");
+    /**
+     * test on interaction manager.
+     */
+    @Test
+    public void testInteractionManagerImpl() {
+        // TODO
+    }
 
-            assertNotEquals(cells, MovementType.SLITHER.move(entity, direction).getCells(), "SLITHER move");
-            assertEquals(cellsAfter, MovementType.SLITHER_ONE_STEP.move(entity, direction).getCells(),
-                    "SLITHER_ONE_STEP move");
+    /**
+     * test for Direction.
+     */
+    @Test
+    public void testDirection() {
+        // TODO
+    }
 
-        }
+    /**
+     * test for EntityType.
+     */
+    @Test
+    public void testEntityType() {
+        // TODO
+    }
 
+    /**
+     * test for LevelAnalyzer.
+     */
+    @Test
+    public void testLevelAnalyzerImpl() {
+        // TODO
+    }
+
+    /**
+     * test for .
+     */
+    @Test
+    public void testLevelLoaderImpl() {
+        // TODO
+    }
+
+    /**
+     * test for .
+     */
+    @Test
+    public void testControllerImpl() {
+        // TODO
     }
 }
