@@ -10,6 +10,10 @@ public final class FontManager {
      * Arcade font.
      */
     public static final Asset<Font> ARCADE = new AssetImpl<>("fonts/arcade.ttf", "arcade", new Font(14));
+    /**
+     * The logo font for "Biscia".
+     */
+    public static final Asset<Font> LOGO = new AssetImpl<>("fonts/logo.ttf", "logo", new Font(28));
 
     /**
      * A font asset info.
