@@ -7,6 +7,14 @@
 	com.badlogic.gdx.scenes.scene2d.ui.Label$LabelStyle: {
   		default: {font: arcade.ttf, fontColor: white }
   	},
+  	ProgressBarStyle: {
+		default-horizontal: { background: default-slider, knob: default-slider-knob },
+		default-vertical: { background: default-slider, knob: default-round-large }
+	},
+	SliderStyle: {
+		default-horizontal: { parent: default-horizontal },
+		default-vertical: { parent: default-vertical }
+	},
 	com.badlogic.gdx.scenes.scene2d.ui.TextButton$TextButtonStyle: {
 		default: {
 			font: arcade.ttf,
