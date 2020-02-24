@@ -6,6 +6,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
+/**
+ * A Label that change it's style based on "over" style fo the skin when mouse
+ * enters and exit this actor.
+ *
+ */
 public class OverLabel extends Label {
 
     public OverLabel(final CharSequence text, final Skin skin) {
