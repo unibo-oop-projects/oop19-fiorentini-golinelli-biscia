@@ -40,6 +40,9 @@ public class MainMenu extends AbstractScreen {
     private ClickListener clickListener = new ClickListener() {
         @Override
         public void clicked(final InputEvent event, final float x, final float y) {
+            if (stage.getFocusedActor().equals(buttons.get(0))) {
+                getBiscia().setScreen(new Game());
+            }
             System.out.println("You have clicked: \"" + ((TextButton) stage.getFocusedActor()).getText() + "\" button");
         }
     };
