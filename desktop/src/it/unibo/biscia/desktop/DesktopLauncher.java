@@ -9,7 +9,10 @@ import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
  * entry point of desktop application.
  *
  */
-public class DesktopLauncher {
+public final class DesktopLauncher {
+
+    private DesktopLauncher() {
+    }
 
     /**
      * entry point of desktop application.
@@ -18,6 +21,10 @@ public class DesktopLauncher {
      */
     public static void main(final String[] arg) {
         final LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
+        config.title = Biscia.Constants.WINDOW_TITLE;
+        config.width = Biscia.Constants.WINDOW_WIDTH;
+        config.height = Biscia.Constants.WINDOW_HEIGHT;
+        config.resizable = false;
         new LwjglApplication(new Biscia(), config);
     }
 }
