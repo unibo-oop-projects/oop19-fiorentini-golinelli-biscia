@@ -160,7 +160,7 @@ class LevelLoaderImpl implements LevelLoader {
         for (final LevelLoader.WallType wallType : LevelLoader.WallType.values()) {
             final List<Node> walls = this.getChild(document.getDocumentElement(),
                     wallType.name().substring(0, 1).toUpperCase(Locale.getDefault())
-                            + wallType.name().substring(1).toUpperCase(Locale.getDefault()));
+                            + wallType.name().substring(1).toLowerCase(Locale.getDefault()));
 
             for (final var wall : walls) {
                 List<Cell> cells = this.getCellsNodes(level, wall);
