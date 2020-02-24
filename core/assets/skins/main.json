@@ -4,9 +4,12 @@
 		grey: {a: 1, b: 0.32, g: 0.32, r: 0.32 },
 		red: { r: 1, g: 0, b: 0, a: 1 }
 	},
+	com.badlogic.gdx.scenes.scene2d.ui.Label$LabelStyle: {
+  		default: {font: arcade.ttf, fontColor: white }
+  	},
 	com.badlogic.gdx.scenes.scene2d.ui.TextButton$TextButtonStyle: {
 		default: {
-			font: arcade.ttf
+			font: arcade.ttf,
 			disabledFontColor:grey,
 			overFontColor: red,
 			fontColor: white
