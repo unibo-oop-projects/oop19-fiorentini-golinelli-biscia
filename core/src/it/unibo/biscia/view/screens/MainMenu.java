@@ -43,6 +43,9 @@ public class MainMenu extends AbstractScreen {
             if (stage.getFocusedActor().equals(buttons.get(0))) {
                 getBiscia().setScreen(new Game());
             }
+            if (stage.getFocusedActor().equals(buttons.get(2))) {
+                getBiscia().setScreen(new Settings());
+            }
             System.out.println("You have clicked: \"" + ((TextButton) stage.getFocusedActor()).getText() + "\" button");
         }
     };
