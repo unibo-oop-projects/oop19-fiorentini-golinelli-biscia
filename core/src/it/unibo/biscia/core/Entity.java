@@ -85,7 +85,7 @@ public interface Entity {
              * 
              * @param cell cell to add
              */
-            boolean grow(Cell cell);
+            boolean grow();
 
         }
 

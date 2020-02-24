@@ -186,6 +186,7 @@ final class EntityFactoryImpl implements EntityFactory {
             it.unibo.biscia.core.Entity.EntityManaged.Movable.Directable {
         private static final int INITIAL_SIZE = 2;
         private int increaseLength;
+        private Cell lastCellBeforeMovement;
 
         private Snake(final List<Cell> cells, final Optional<Direction> direction, final MovementType movementType,
                 final int startEnergy) {
@@ -194,6 +195,11 @@ final class EntityFactoryImpl implements EntityFactory {
             if (this.getCells().size() + this.increaseLength < INITIAL_SIZE) {
                 this.increaseLength = INITIAL_SIZE - this.getCells().size();
             }
+            lastCellBeforeMovement = this.lastCell();
+        }
+
+        private Cell lastCell() {
+            return this.getCells().get(this.getCells().size() - 1);
         }
 
         @Override
@@ -203,11 +209,8 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public boolean move() {
-            if (!super.move()) {
-                return false;
-            }
-            this.grow(this.getCells().get(this.getCells().size() - 1));
-            return true;
+            lastCellBeforeMovement = this.lastCell();
+            return super.move();
         }
 
         @Override
@@ -216,9 +219,11 @@ final class EntityFactoryImpl implements EntityFactory {
         }
 
         @Override
-        public boolean grow(final Cell cell) {
-            if (this.increaseLength > 0 && !this.getCells().contains(cell) && super.addCell(cell)) {
+        public boolean grow() {
+            if (this.increaseLength > 0 && !this.getCells().contains(this.lastCellBeforeMovement)
+                    && super.addCell(this.lastCellBeforeMovement)) {
                 this.increaseLength--;
+                this.lastCellBeforeMovement = this.lastCell();
                 return true;
             }
             return false;

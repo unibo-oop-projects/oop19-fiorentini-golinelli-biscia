@@ -235,13 +235,19 @@ final class InteractionManagerlImpl implements InteractionManager {
                 .collect(Collectors.toSet());
     }
 
+    private Set<Entity.EntityManaged.Eater> growAllEater() {
+        return this.analyzer.getEater().stream().filter(e -> e.grow()).collect(Collectors.toSet());
+    }
+
     @Override
     public boolean performMovement(final Map<Entity.EntityManaged.Movable.Directable, Direction> commands) {
         this.eat.clear();
         this.removed.clear();
         this.updated.clear();
         // muovo i moveable
-        moveAllMoveable(commands).forEach(e -> this.updated.add(e));
+        this.moveAllMoveable(commands).forEach(e -> this.updated.add(e));
+        // faccio crescere gli eater
+        this.growAllEater().forEach(e -> this.updated.add(e));
         if (this.updated.isEmpty()) {
             return false;
         }
