@@ -109,6 +109,7 @@ public class MainMenu extends AbstractScreen {
 
     @Override
     public final void show() {
+        // TO: basta che metti questo not touchable e non devi preoccuparti dell'input!
         ((TextButton) buttons.get(1)).setDisabled(true);
 
         this.table.setFillParent(true);
