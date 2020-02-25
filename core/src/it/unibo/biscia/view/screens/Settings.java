@@ -1,8 +1,9 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.core.Controller;
+import it.unibo.biscia.view.actors.BooleanSwitcher;
+import it.unibo.biscia.view.actors.EnumSwitcher;
 import it.unibo.biscia.view.actors.OverLabel;
-import it.unibo.biscia.view.actors.Switcher;
 import it.unibo.biscia.view.managers.FontManager;
 import it.unibo.biscia.view.managers.SkinManager;
 
@@ -21,7 +22,8 @@ public class Settings extends AbstractScreen {
     private final ControllerMenuStage stage;
     private final Label title;
     private final OverLabel label;
-    private final Switcher s;
+    private final EnumSwitcher<Controller.Speed> s;
+    private final BooleanSwitcher b;
     private final Table table;
 
     public Settings() {
@@ -36,8 +38,9 @@ public class Settings extends AbstractScreen {
         this.label = new OverLabel("label", getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         this.table = new Table();
 
-        s = new Switcher("ciao", Controller.Speed.class, getManager().get(SkinManager.MAIN.getPath(), Skin.class));
-
+        s = new EnumSwitcher<>("ciao", Controller.Speed.class,
+                getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        b = new BooleanSwitcher("boolean", getManager().get(SkinManager.MAIN.getPath(), Skin.class));
     }
 
     @Override
@@ -50,9 +53,12 @@ public class Settings extends AbstractScreen {
         this.table.row();
         this.table.add(s);
         this.table.row();
+        this.table.add(b);
+        this.table.row();
         this.stage.addFocusableActor(title);
         this.stage.addFocusableActor(label);
         this.stage.addFocusableActor(s);
+        this.stage.addFocusableActor(b);
         this.table.validate();
         this.stage.addActor(table);
         this.stage.setFocusedActor(title);
