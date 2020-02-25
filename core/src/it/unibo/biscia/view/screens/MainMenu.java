@@ -51,6 +51,8 @@ public class MainMenu extends AbstractScreen {
     };
     // This is an InputAdapter that handle only mouse events but it really does
     // nothing with them.
+    // TODO: questo puoi metterlo all'inizio così tutti gli screen non possono avere
+    // il touch
     private InputAdapter inputAdapter = new InputAdapter() {
         @Override
         public boolean touchDown(final int screenX, final int screenY, final int pointer, final int button) {
