@@ -29,16 +29,16 @@ public abstract class Switcher<T> extends Group implements StateActor<T> {
             @Override
             public void enter(final InputEvent event, final float x, final float y, final int pointer,
                     final Actor fromActor) {
-                label.setState();
-                labelSwitcher.setState();
+                label.trigger();
+                labelSwitcher.trigger();
                 super.enter(event, x, y, pointer, fromActor);
             }
 
             @Override
             public void exit(final InputEvent event, final float x, final float y, final int pointer,
                     final Actor toActor) {
-                label.setState();
-                labelSwitcher.setState();
+                label.trigger();
+                labelSwitcher.trigger();
                 super.exit(event, x, y, pointer, toActor);
             }
 
