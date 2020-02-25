@@ -24,7 +24,7 @@ public abstract class Switcher<T> extends Group implements StateActor<T> {
         this.addActor(labelSwitcher);
         labelSwitcher.setPosition(label.getWidth() + padding, 0);
         this.setSize(label.getWidth() + labelSwitcher.getWidth() + padding,
-                Math.max(label.getWidth(), labelSwitcher.getWidth()));
+                Math.max(label.getHeight(), labelSwitcher.getHeight()));
         this.addListener(new InputListener() {
             @Override
             public void enter(final InputEvent event, final float x, final float y, final int pointer,
