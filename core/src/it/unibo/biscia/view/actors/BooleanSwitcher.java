@@ -7,8 +7,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 public class BooleanSwitcher extends Switcher<Boolean> {
 
-    public BooleanSwitcher(final String labelText, final Skin skin) {
-        super(labelText, new ArrayList<>(Arrays.asList(false, true)), skin);
+    public BooleanSwitcher(final String labelText, final Skin skin, final int padding) {
+        super(labelText, new ArrayList<>(Arrays.asList(false, true)), skin, padding);
     }
 
 }

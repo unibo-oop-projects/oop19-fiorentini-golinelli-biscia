@@ -38,9 +38,9 @@ public class Settings extends AbstractScreen {
         this.label = new OverLabel("label", getManager().get(SkinManager.MAIN.getPath(), Skin.class));
         this.table = new Table();
 
-        s = new EnumSwitcher<>("ciao", Controller.Speed.class,
-                getManager().get(SkinManager.MAIN.getPath(), Skin.class));
-        b = new BooleanSwitcher("boolean", getManager().get(SkinManager.MAIN.getPath(), Skin.class));
+        s = new EnumSwitcher<>("ciao", Controller.Speed.class, getManager().get(SkinManager.MAIN.getPath(), Skin.class),
+                30);
+        b = new BooleanSwitcher("boolean", getManager().get(SkinManager.MAIN.getPath(), Skin.class), 30);
     }
 
     @Override

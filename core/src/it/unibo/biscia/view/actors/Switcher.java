@@ -15,11 +15,10 @@ public abstract class Switcher<T> extends Group implements StateActor<T> {
     private final OverLabel label;
     private final OverLabel labelSwitcher;
 
-    protected Switcher(final String labelText, final List<T> values, final Skin skin) {
+    protected Switcher(final String labelText, final List<T> values, final Skin skin, final int padding) {
         this.values = values;
         this.label = new OverLabel(labelText, skin);
         labelSwitcher = new OverLabel(this.values.get(0).toString(), skin);
-        int padding = 30;
         this.addActor(label);
         this.addActor(labelSwitcher);
         labelSwitcher.setPosition(label.getWidth() + padding, 0);

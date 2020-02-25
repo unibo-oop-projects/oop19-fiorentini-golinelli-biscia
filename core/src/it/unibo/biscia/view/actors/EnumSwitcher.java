@@ -7,7 +7,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 public class EnumSwitcher<T extends Enum<T>> extends Switcher<T> {
 
-    public EnumSwitcher(final String labelText, final Class<T> classValues, final Skin skin) {
-        super(labelText, Arrays.asList(classValues.getEnumConstants()).stream().collect(Collectors.toList()), skin);
+    public EnumSwitcher(final String labelText, final Class<T> classValues, final Skin skin, final int padding) {
+        super(labelText, Arrays.asList(classValues.getEnumConstants()).stream().collect(Collectors.toList()), skin,
+                padding);
     }
 }
