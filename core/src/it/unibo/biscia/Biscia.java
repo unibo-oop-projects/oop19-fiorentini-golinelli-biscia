@@ -5,14 +5,22 @@ import it.unibo.biscia.view.screens.Loading;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 
 /**
- * ApplicationAdapter from libgdx.
+ * This is the core crossplatform starting point of the application. Biscia is a
+ * {@link Game} which implement and exposes all the support a game should need
+ * like managing screens, refrishing the window, dispose the application and a
+ * lot more.
+ * 
+ * @see Game
  *
  */
+//TODO: modificare la controllerUtils per:
+// 1 -  eliminare bug vicinanza oggetti quando si sposta il focus, deve partire
+//      da metà cosi in questo modo si riesce a distribuire bene le label sulla table nelle settings
+//      semplicemente devi togliere lo spostamente con vicinanza, farlo monodirezionale e sequenziale!
+// 2 -  far sie che il keydown dell escape actor non triggeri ma sposti solo il focus
 public final class Biscia extends Game {
     /**
      * Utility class containing costants for the game.
@@ -39,7 +47,6 @@ public final class Biscia extends Game {
     }
 
     private final AssetManagerDecorator manager;
-    private Stage stage;
 
     public Biscia() {
         this.manager = new AssetManagerDecorator();
@@ -47,9 +54,6 @@ public final class Biscia extends Game {
 
     @Override
     public void create() {
-        // can't make it final because Stage initialization needs to be inside Create
-        // method.
-        this.stage = new Stage();
         // switch to loading screeen
         this.setScreen(new Loading());
     }
@@ -59,9 +63,6 @@ public final class Biscia extends Game {
         // clears the screen
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        // refresh the stage
-        this.getStage().act();
-        this.getStage().draw();
         // call the screen render method
         super.render();
     }
@@ -70,14 +71,9 @@ public final class Biscia extends Game {
     public void dispose() {
         super.dispose();
         this.manager.dispose();
-        this.stage.dispose();
     }
 
-    public AssetManager getAssetManager() {
+    public AssetManagerDecorator getAssetManager() {
         return manager;
-    }
-
-    public Stage getStage() {
-        return stage;
     }
 }
