@@ -7,53 +7,37 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 /**
- * A Label that change it's style based on "over" style for the skin when mouse
- * enters and exit this actor.
+ * A {@link label} that changes her style based on the "over" {@code skin}'s
+ * style provided when the mouse enter or exit from her.
  * 
+ * @see LabelStyle
+ * @see Label
+ * @see Skin
+ *
  */
-public class OverLabel extends Label implements StateActor<Boolean> {
-    private final Skin skin;
-    private boolean state;
+public class OverLabel extends Label {
 
+    /**
+     * @param text initial text
+     * @param skin {@link skin} of the label
+     */
     public OverLabel(final CharSequence text, final Skin skin) {
         super(text, skin);
-        this.skin = skin;
         this.addListener(new ClickListener() {
             @Override
             public void enter(final InputEvent event, final float x, final float y, final int pointer,
                     final Actor fromActor) {
-                trigger();
+                setStyle(skin.get("over", LabelStyle.class));
                 super.enter(event, x, y, pointer, fromActor);
             }
 
             @Override
             public void exit(final InputEvent event, final float x, final float y, final int pointer,
                     final Actor toActor) {
-                trigger();
+                setStyle(skin.get(LabelStyle.class));
                 super.exit(event, x, y, pointer, toActor);
             }
         });
-    }
-
-    /**
-     * Switch its state.
-     */
-    public void trigger() {
-        this.setState(() -> state = !state);
-    }
-
-    @Override
-    public final Boolean getCurrentState() {
-        return this.state;
-    }
-
-    @Override
-    public final void build(final Boolean state) {
-        if (this.state) {
-            this.setStyle(this.skin.get("over", LabelStyle.class));
-        } else {
-            this.setStyle(this.skin.get(LabelStyle.class));
-        }
     }
 
 }

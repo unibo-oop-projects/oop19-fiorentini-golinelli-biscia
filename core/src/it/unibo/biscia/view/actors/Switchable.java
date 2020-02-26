@@ -1,4 +1,4 @@
-package it.unibo.biscia.view.newactors;
+package it.unibo.biscia.view.actors;
 
 /**
  * Sequential behavior of an Object. Most of the times used along {@link State}

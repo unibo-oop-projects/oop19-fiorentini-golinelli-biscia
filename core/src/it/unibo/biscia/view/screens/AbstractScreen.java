@@ -1,9 +1,9 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.Biscia;
+import it.unibo.biscia.view.actors.ActionOverLabel;
 import it.unibo.biscia.view.managers.AssetManagerDecorator;
 import it.unibo.biscia.view.managers.SkinManager;
-import it.unibo.biscia.view.newactors.ActionOverLabel;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputAdapter;

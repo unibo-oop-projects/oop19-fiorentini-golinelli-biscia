@@ -1,6 +1,4 @@
-package it.unibo.biscia.view.newactors;
-
-import it.unibo.biscia.view.actors.OverLabel;
+package it.unibo.biscia.view.actors;
 
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
