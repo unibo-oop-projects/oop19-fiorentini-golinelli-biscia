@@ -14,6 +14,11 @@ public interface State<T> {
      */
     void setState(T newStateValue);
 
+    /**
+     * The current State value.
+     * 
+     * @return T The current State value.
+     */
     T getCurrentStateValue();
 
     /**
