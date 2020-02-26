@@ -1,6 +1,7 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.core.Controller;
+import it.unibo.biscia.view.actors.ActionOverLabel;
 import it.unibo.biscia.view.actors.BooleanOverLabel;
 import it.unibo.biscia.view.actors.EnumerableOverLabel;
 import it.unibo.biscia.view.actors.IntOverLabel;
@@ -14,16 +15,18 @@ import java.util.List;
 import java.util.Optional;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
 
 public class Settings extends AbstractScreen {
-    private final OverLabel title;
+    private final OverLabel titleLabel;
     private final List<Pair<OverLabel, StateOverLabel<?>>> entries;
+    private final ActionOverLabel saveLabel;
     private final Table table;
     private final int padding = 6;
 
     // TODO: aggiungere nome al player 2 quando si triggera
     public Settings() {
-        this.title = new OverLabel("Settings", getSkin());
+        this.titleLabel = new OverLabel("Settings", getSkin());
         this.entries = new ArrayList<>() {
             private static final long serialVersionUID = -5221265808457769819L;
             {
@@ -43,23 +46,24 @@ public class Settings extends AbstractScreen {
             }
         };
         this.table = new Table();
-        getBackLabel().setAction(() -> this.getBiscia().setScreen(new MainMenu()));
+        this.saveLabel = new ActionOverLabel("<- save and go back", getSkin(), () -> System.out.println("salvato"));
     }
 
     @Override
     public final void show() {
-        this.table.debugAll();
+        // this.table.debugAll();
         this.table.setFillParent(true);
-        this.table.add(title).colspan(2);
+        this.table.add(titleLabel).colspan(2);
         this.table.row();
         for (Pair<OverLabel, StateOverLabel<?>> p : this.entries) {
-            this.table.add(p.getFirst()).left().pad(padding).fill();
-            this.table.add(p.getSecond()).right().fill();
+            this.table.add(p.getFirst()).left().pad(padding).fill().uniform();
+            this.table.add(p.getSecond()).right().fill().uniform();
+            p.getSecond().setAlignment(Align.right);
             this.getStage().addFocusableActor(p.getSecond());
             this.table.row();
         }
-        // this.table.add(getBackLabel());
-        // this.getStage().addFocusableActor(getBackLabel());
+        this.table.add(saveLabel).colspan(2).fill().pad(padding);
+        this.getStage().addFocusableActor(saveLabel);
         this.table.validate();
         this.getStage().addActor(table);
         this.getStage().setFocusedActor(this.entries.get(0).getSecond());
