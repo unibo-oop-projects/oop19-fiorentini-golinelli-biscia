@@ -15,6 +15,11 @@ public class EnumerableOverLabel<T extends Enum<T>> extends SwitchableStateOverL
     private List<T> values;
     private int iterator;
 
+    /**
+     * @param enumClass   {@link Enum}'s class
+     * @param initialData Label's initial text
+     * @param skin        {@link Skin}'s label style.
+     */
     public EnumerableOverLabel(final Class<T> enumClass, final Optional<T> initialData, final Skin skin) {
         super(initialData.isEmpty() ? enumClass.getEnumConstants()[0] : initialData.get(), skin);
         this.values = Arrays.asList(enumClass.getEnumConstants());

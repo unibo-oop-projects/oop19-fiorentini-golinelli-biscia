@@ -13,6 +13,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 public class StateOverLabel<T> extends OverLabel implements State<T> {
     private T currentStateValue;
 
+    /**
+     * Creates a Label with {@code initialData.toStirng()} as initial text.
+     * 
+     * @param initialData Initial data of the string
+     * @param skin        {@link skin} of the label
+     */
     public StateOverLabel(final T initialData, final Skin skin) {
         super(initialData.toString(), skin);
         this.setText(initialData.toString());

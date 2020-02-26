@@ -12,6 +12,12 @@ public class IntOverLabel extends SwitchableStateOverLabel<Integer> {
     private final int minValue;
     private final int maxValue;
 
+    /**
+     * @param minValue    State's minimum value
+     * @param maxValue    State's maximum value
+     * @param initialData initial label's text
+     * @param skin        {@link Skin}'s label style.
+     */
     public IntOverLabel(final int minValue, final int maxValue, final Optional<Integer> initialData, final Skin skin) {
         super(initialData.isEmpty() ? minValue : initialData.get(), skin);
         if (minValue > maxValue

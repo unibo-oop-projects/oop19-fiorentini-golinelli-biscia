@@ -17,6 +17,10 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
  */
 public class OverLabel extends Label {
 
+    /**
+     * @param text initial text
+     * @param skin {@link skin} of the label
+     */
     public OverLabel(final CharSequence text, final Skin skin) {
         super(text, skin);
         this.addListener(new ClickListener() {

@@ -10,6 +10,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
  */
 public class BooleanOverLabel extends SwitchableStateOverLabel<Boolean> {
 
+    /**
+     * @param initialData inital label's text
+     * @param skin        {@link Skin}'s label style
+     */
     public BooleanOverLabel(final Optional<Boolean> initialData, final Skin skin) {
         super(initialData.isEmpty() ? false : initialData.get(), skin);
     }

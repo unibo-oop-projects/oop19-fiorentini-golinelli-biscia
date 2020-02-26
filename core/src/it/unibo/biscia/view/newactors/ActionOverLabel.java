@@ -9,7 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 /**
  * An {@link OverLabel} with an action executed when the user press Enter or
- * Space key or Touches this {@link Label} with the mouse.
+ * Space key or Touches this {@link Label} with the mouse. If {@code action} set
+ * was null it is replaced by an empty Runnable.
  * 
  * @see OverLabel
  * @see Actionable
@@ -30,6 +31,11 @@ public class ActionOverLabel extends OverLabel implements Actionable {
         }
     }
 
+    /**
+     * @param text   the initial label's text
+     * @param skin   {@link skin} of the label
+     * @param action the initial action to perform.
+     */
     public ActionOverLabel(final CharSequence text, final Skin skin, final Runnable action) {
         super(text, skin);
         this.skin = skin;
