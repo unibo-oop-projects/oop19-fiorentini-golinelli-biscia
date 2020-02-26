@@ -6,6 +6,7 @@
 	},
 	com.badlogic.gdx.scenes.scene2d.ui.Label$LabelStyle: {
   		default: {font: arcade.ttf, fontColor: white },
+  		disabled: {font: arcade.ttf, fontColor: grey },
   		over: {font: arcade.ttf, fontColor: red }
   	},
   	ProgressBarStyle: {
