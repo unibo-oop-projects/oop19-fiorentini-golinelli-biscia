@@ -1,25 +1,24 @@
 package it.unibo.biscia.view.utils;
 
 /**
- * Been able to be listened by a {@link listener} of type T.
+ * Been able to be listened by a {@link listener}.
  *
- * @param <T> The type of listeners accepted.
  */
-public interface Listenable<T extends Listener> {
+public interface Listenable {
 
     /**
-     * Add a listener of type T to this listenable.
+     * Add a listener to this listenable.
      * 
      * @param listener the listener instance.
      */
-    void addListener(T listener);
+    void addListener(Listener listener);
 
     /**
      * Remove a specific instance of a listener from the set of listeners.
      * 
      * @param listener The reference of the listener to be removed.
      */
-    void removeListener(T listener);
+    void removeListener(Listener listener);
 
     /**
      * Update all listeners.
