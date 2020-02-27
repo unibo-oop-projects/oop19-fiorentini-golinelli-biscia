@@ -29,14 +29,14 @@ public class IntOverLabel extends SwitchableStateOverLabel<Integer> {
     }
 
     @Override
-    public final void setPrevious() {
+    public void setPrevious() {
         if (getCurrentStateValue() > minValue) {
             setState(getCurrentStateValue() - 1);
         }
     }
 
     @Override
-    public final void setNext() {
+    public void setNext() {
         if (getCurrentStateValue() < maxValue) {
             setState(getCurrentStateValue() + 1);
         }
