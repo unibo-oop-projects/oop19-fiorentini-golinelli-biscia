@@ -1,5 +1,7 @@
 package it.unibo.biscia.view.actors;
 
+import it.unibo.biscia.view.utils.State;
+
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 /**

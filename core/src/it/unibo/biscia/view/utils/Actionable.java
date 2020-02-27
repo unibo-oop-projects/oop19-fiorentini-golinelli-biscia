@@ -1,4 +1,4 @@
-package it.unibo.biscia.view.actors;
+package it.unibo.biscia.view.utils;
 
 /**
  * Performing an Action implemented with {@link Runnable}.
