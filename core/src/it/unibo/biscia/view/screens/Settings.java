@@ -30,15 +30,11 @@ public class Settings extends AbstractScreen {
     private final ActionOverLabel saveLabel;
     private final Table table;
     private final int padding = 6;
-    private boolean buildP2;
 
     public Settings() {
         this.titleLabel = new OverLabel("Settings", getSkin());
         this.playerLabel = new ListenableIntOverLabel(1, 2, Optional.empty(), getSkin());
-        this.playerLabel.addListener(() -> {
-            buildP2 = !buildP2;
-            build(buildP2);
-        });
+        this.playerLabel.addListener(() -> this.build());
         this.entries = new ArrayList<>() {
             private static final long serialVersionUID = -5221265808457769819L;
             {
@@ -72,16 +68,16 @@ public class Settings extends AbstractScreen {
         entries.stream().map(p -> p.getSecond()).forEach(a -> getStage().addFocusableActor(a));
         this.getStage().addFocusableActor(saveLabel);
         this.getStage().addActor(table);
-        this.build(buildP2);
+        this.build();
         this.getStage().setFocusedActor(this.entries.get(0).getSecond());
     }
 
-    private void build(final boolean addP2) {
+    private void build() {
         this.table.reset();
         this.table.add(titleLabel).colspan(2);
         this.table.row();
         for (Pair<OverLabel, StateOverLabel<?>> p : this.entries) {
-            if (addP2 || !p.equals(entries.get(2))) {
+            if (playerLabel.getCurrentStateValue() == 2 || !p.equals(entries.get(2))) {
                 this.table.add(p.getFirst()).left().pad(padding).fill().uniform();
                 this.table.add(p.getSecond()).right().fill().uniform();
                 p.getSecond().setAlignment(Align.right);
