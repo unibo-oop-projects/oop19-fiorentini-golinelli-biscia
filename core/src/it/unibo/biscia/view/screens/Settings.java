@@ -34,7 +34,10 @@ public class Settings extends AbstractScreen {
     public Settings() {
         this.titleLabel = new OverLabel("Settings", getSkin());
         this.playerLabel = new ListenableIntOverLabel(1, 2, Optional.empty(), getSkin());
-        this.playerLabel.addListener(() -> this.build());
+        this.playerLabel.addListener(() -> {
+            this.build();
+            this.getStage().setKeyboardFocus(getStage().getFocusedActor());
+        });
         this.entries = new ArrayList<>() {
             private static final long serialVersionUID = -5221265808457769819L;
             {
