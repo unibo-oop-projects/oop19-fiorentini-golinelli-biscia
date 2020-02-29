@@ -1,10 +1,9 @@
 package it.unibo.biscia.utils.fileIO.Settings;
 
-import it.unibo.biscia.view.utils.Pair;
+import it.unibo.biscia.utils.Pair;
 
 import java.util.List;
 import java.util.Map;
-import java.util.PrimitiveIterator.OfDouble;
 
 /**
  * Getting and adding of the game's settings.

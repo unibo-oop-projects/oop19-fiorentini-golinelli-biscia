@@ -1,4 +1,4 @@
-package it.unibo.biscia.view.utils;
+package it.unibo.biscia.utils;
 
 /**
  * Plain Old Java Object for pairing two different objects.

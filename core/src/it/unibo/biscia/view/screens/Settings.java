@@ -1,6 +1,9 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.core.Controller;
+import it.unibo.biscia.utils.Pair;
+import it.unibo.biscia.utils.fileIO.FileIO;
+import it.unibo.biscia.utils.fileIO.FileIOImpl;
 import it.unibo.biscia.view.actors.ActionOverLabel;
 import it.unibo.biscia.view.actors.BooleanOverLabel;
 import it.unibo.biscia.view.actors.EnumerableOverLabel;
@@ -8,7 +11,6 @@ import it.unibo.biscia.view.actors.ListenableIntOverLabel;
 import it.unibo.biscia.view.actors.OverLabel;
 import it.unibo.biscia.view.actors.StateOverLabel;
 import it.unibo.biscia.view.actors.WritableOverLabel;
-import it.unibo.biscia.view.utils.Pair;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,8 @@ public class Settings extends AbstractScreen {
     private final int padding = 6;
 
     public Settings() {
+        FileIO files = new FileIOImpl("ciao");
+        files.build();
         this.titleLabel = new OverLabel("Settings", getSkin());
         this.playerLabel = new ListenableIntOverLabel(1, 2, Optional.empty(), getSkin());
         this.playerLabel.addListener(() -> {

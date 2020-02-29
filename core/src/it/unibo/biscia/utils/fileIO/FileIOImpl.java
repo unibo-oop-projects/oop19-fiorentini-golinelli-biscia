@@ -1,6 +1,6 @@
 package it.unibo.biscia.utils.fileIO;
 
-import it.unibo.biscia.view.utils.Pair;
+import it.unibo.biscia.utils.Pair;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
