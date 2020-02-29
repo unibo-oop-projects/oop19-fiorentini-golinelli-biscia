@@ -3,8 +3,8 @@ package it.unibo.biscia.utils;
 /**
  * Plain Old Java Object for pairing two different objects.
  *
- * @param <X> First's object type.
- * @param <Y> Second's object type
+ * @param <X> First object type.
+ * @param <Y> Second object type
  */
 public class Pair<X, Y> {
 
