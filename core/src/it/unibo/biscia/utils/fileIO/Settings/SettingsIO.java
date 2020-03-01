@@ -68,8 +68,7 @@ public interface SettingsIO {
     /**
      * Get all the settings.
      * 
-     * @return A List {@link OfDouble} {@link Pair} containing the setting's name
-     *         and value
+     * @return A List {@link Pair} containing the setting's name and value
      */
     List<Pair<String, ?>> getSettings();
 
