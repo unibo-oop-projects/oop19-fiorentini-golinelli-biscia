@@ -4,7 +4,6 @@ import it.unibo.biscia.view.utils.Listenable;
 import it.unibo.biscia.view.utils.Listener;
 
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -13,8 +12,7 @@ public class ListenableIntOverLabel extends IntOverLabel implements Listenable {
 
     private final Set<Listener> listeners;
 
-    public ListenableIntOverLabel(final int minValue, final int maxValue, final Optional<Integer> initialData,
-            final Skin skin) {
+    public ListenableIntOverLabel(final int minValue, final int maxValue, final Integer initialData, final Skin skin) {
         super(minValue, maxValue, initialData, skin);
         this.listeners = new HashSet<>();
     }

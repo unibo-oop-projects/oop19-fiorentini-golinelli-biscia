@@ -2,7 +2,6 @@ package it.unibo.biscia.view.actors;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
@@ -20,8 +19,8 @@ public class EnumerableOverLabel<T extends Enum<T>> extends SwitchableStateOverL
      * @param initialData Label's initial text
      * @param skin        {@link Skin}'s label style.
      */
-    public EnumerableOverLabel(final Class<T> enumClass, final Optional<T> initialData, final Skin skin) {
-        super(initialData.isEmpty() ? enumClass.getEnumConstants()[0] : initialData.get(), skin);
+    public EnumerableOverLabel(final Class<T> enumClass, final T initialData, final Skin skin) {
+        super(initialData, skin);
         this.values = Arrays.asList(enumClass.getEnumConstants());
         this.iterator = values.indexOf(getCurrentStateValue());
     }

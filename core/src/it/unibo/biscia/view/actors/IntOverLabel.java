@@ -1,7 +1,5 @@
 package it.unibo.biscia.view.actors;
 
-import java.util.Optional;
-
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 /**
@@ -18,10 +16,9 @@ public class IntOverLabel extends SwitchableStateOverLabel<Integer> {
      * @param initialData initial label's text
      * @param skin        {@link Skin}'s label style.
      */
-    public IntOverLabel(final int minValue, final int maxValue, final Optional<Integer> initialData, final Skin skin) {
-        super(initialData.isEmpty() ? minValue : initialData.get(), skin);
-        if (minValue > maxValue
-                || (initialData.isPresent() && (initialData.get() < minValue || initialData.get() > maxValue))) {
+    public IntOverLabel(final int minValue, final int maxValue, final Integer initialData, final Skin skin) {
+        super(initialData, skin);
+        if (minValue > maxValue || initialData < minValue || initialData > maxValue) {
             throw new IllegalStateException();
         }
         this.minValue = minValue;
