@@ -2,8 +2,8 @@ package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.core.Controller;
 import it.unibo.biscia.utils.Pair;
-import it.unibo.biscia.utils.fileIO.FileIO;
-import it.unibo.biscia.utils.fileIO.FileIOImpl;
+import it.unibo.biscia.utils.fileIO.Settings.SettingsIO;
+import it.unibo.biscia.utils.fileIO.Settings.SettingsIOImpl;
 import it.unibo.biscia.view.actors.ActionOverLabel;
 import it.unibo.biscia.view.actors.BooleanOverLabel;
 import it.unibo.biscia.view.actors.EnumerableOverLabel;
@@ -14,7 +14,7 @@ import it.unibo.biscia.view.actors.WritableOverLabel;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
@@ -32,12 +32,13 @@ public class Settings extends AbstractScreen {
     private final ActionOverLabel saveLabel;
     private final Table table;
     private final int padding = 6;
+    private final SettingsIO settingsIO;
 
     public Settings() {
-        FileIO files = new FileIOImpl("ciao");
-        files.build();
+        this.settingsIO = new SettingsIOImpl();
         this.titleLabel = new OverLabel("Settings", getSkin());
-        this.playerLabel = new ListenableIntOverLabel(1, 2, Optional.empty(), getSkin());
+        this.playerLabel = new ListenableIntOverLabel(1, 2, this.settingsIO.getNumberOfPlayers().getSecond(),
+                getSkin());
         this.playerLabel.addListener(() -> {
             this.build();
             this.getStage().setKeyboardFocus(getStage().getFocusedActor());
@@ -45,25 +46,27 @@ public class Settings extends AbstractScreen {
         this.entries = new ArrayList<>() {
             private static final long serialVersionUID = -5221265808457769819L;
             {
-                this.add(new Pair<>(new OverLabel("players:", getSkin()), playerLabel));
-                this.add(new Pair<>(new OverLabel("name player1:", getSkin()),
-                        new WritableOverLabel(Optional.empty(), 3, getSkin())));
-                this.add(new Pair<>(new OverLabel("name player2:", getSkin()),
-                        new WritableOverLabel(Optional.empty(), 3, getSkin())));
-                this.add(new Pair<>(new OverLabel("initial speed:", getSkin()),
-                        new EnumerableOverLabel<Controller.Speed>(Controller.Speed.class, Optional.empty(),
-                                getSkin())));
-                this.add(new Pair<>(new OverLabel("incrementing speed:", getSkin()),
-                        new BooleanOverLabel(Optional.empty(), getSkin())));
-                this.add(new Pair<>(new OverLabel("Music:", getSkin()),
-                        new BooleanOverLabel(Optional.empty(), getSkin())));
-                this.add(new Pair<>(new OverLabel("Sounds:", getSkin()),
-                        new BooleanOverLabel(Optional.empty(), getSkin())));
+                this.add(new Pair<>(new OverLabel(settingsIO.getNumberOfPlayers().getFirst(), getSkin()), playerLabel));
+                this.add(new Pair<>(new OverLabel(settingsIO.getNamePlayer1().getFirst(), getSkin()),
+                        new WritableOverLabel(settingsIO.getNamePlayer1().getSecond(), 3, getSkin())));
+                this.add(new Pair<>(new OverLabel(settingsIO.getNamePlayer2().getFirst(), getSkin()),
+                        new WritableOverLabel(settingsIO.getNamePlayer2().getSecond(), 3, getSkin())));
+                this.add(new Pair<>(new OverLabel(settingsIO.getInitialSpeed().getFirst(), getSkin()),
+                        new EnumerableOverLabel<Controller.Speed>(Controller.Speed.class,
+                                settingsIO.getInitialSpeed().getSecond(), getSkin())));
+                this.add(new Pair<>(new OverLabel(settingsIO.getIncreasingSpeed().getFirst(), getSkin()),
+                        new BooleanOverLabel(settingsIO.getIncreasingSpeed().getSecond(), getSkin())));
+                this.add(new Pair<>(new OverLabel(settingsIO.getMusic().getFirst(), getSkin()),
+                        new BooleanOverLabel(settingsIO.getMusic().getSecond(), getSkin())));
+                this.add(new Pair<>(new OverLabel(settingsIO.getSounds().getFirst(), getSkin()),
+                        new BooleanOverLabel(settingsIO.getSounds().getSecond(), getSkin())));
             }
         };
         this.table = new Table();
         this.saveLabel = new ActionOverLabel("<- save and go back", getSkin(), () -> {
             System.out.println("salvato");
+            this.settingsIO.addSettings(entries.stream().collect(Collectors
+                    .toMap(p -> p.getFirst().getText().toString(), p -> p.getSecond().getCurrentStateValue())));
             getBiscia().setScreen(new MainMenu());
         });
     }
