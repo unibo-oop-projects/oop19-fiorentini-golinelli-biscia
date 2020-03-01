@@ -1,7 +1,5 @@
 package it.unibo.biscia.view.actors;
 
-import java.util.Optional;
-
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -20,17 +18,16 @@ public class WritableOverLabel extends StateOverLabel<String> {
      * @param maxSize     The max lenght of the text
      * @param skin        {@link skin} of the label
      */
-    public WritableOverLabel(final Optional<String> initialData, final int maxSize, final Skin skin) {
-        super(initialData.isEmpty() ? "AAA" : initialData.get(), skin);
-        if (maxSize < 0 || (initialData.isPresent()
-                && (initialData.get().length() > maxSize || initialData.get().length() < 1))) {
+    public WritableOverLabel(final String initialData, final int maxSize, final Skin skin) {
+        super(initialData, skin);
+        if (maxSize < 1 || initialData.length() > maxSize || initialData.length() < 1) {
             throw new IllegalStateException();
         }
         this.addListener(new InputListener() {
             @Override
             public boolean keyTyped(final InputEvent event, final char character) {
                 if (Character.isLetter(character) && getCurrentStateValue().length() < maxSize) {
-                    setState(character + getCurrentStateValue());
+                    setState(Character.toUpperCase(character) + getCurrentStateValue());
                 }
                 return super.keyTyped(event, character);
             }
