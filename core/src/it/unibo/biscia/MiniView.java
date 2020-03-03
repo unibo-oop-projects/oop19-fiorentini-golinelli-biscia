@@ -177,7 +177,10 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
             g.fillRect(0, 0, this.getWidth(), this.getHeight());
             g.setColor(Color.lightGray);
             g.fillRect(left, top, this.getWidth() - left * 2, this.getHeight() - top * 2);
-            this.elementi.values().stream().forEach(c -> this.paintBoardElement(c, g, left, top, cellSize));
+            for (final var c : this.elementi.values()) {
+                this.paintBoardElement(c, g, left, top, cellSize);
+            }
+
         }
 
         private void paintBoardElement(final Elemento boardElement, final Graphics g, final int x, final int y,
@@ -224,15 +227,15 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     }
 
     @Override
-    public void pause() {
-        lblcommand.setText("pause");
+    public void gamePause() {
+        lblcommand.setText("gamePause");
 
         // MiniView.this.gamePanel.paintBoard();
     }
 
     @Override
-    public void resume() {
-        lblcommand.setText("resume");
+    public void gameResume() {
+        lblcommand.setText("gameResume");
         // JOptionPane.showMessageDialog(null, "resume");
 
     }

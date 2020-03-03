@@ -99,8 +99,8 @@ public class TestBiscia {
                 }
 
                 @Override
-                public void resume() {
-                    System.out.println("test resume");
+                public void gameResume() {
+                    System.out.println("test gameResume");
                     assertTrue("resume not started", this.iniziato);
                     assertTrue("resume not in pause", this.pause);
                     this.pause = false;
@@ -113,8 +113,8 @@ public class TestBiscia {
                 }
 
                 @Override
-                public void pause() {
-                    System.out.println("pause");
+                public void gamePause() {
+                    System.out.println("gamePause");
                     if (this.iniziato) {
                         assertFalse("pause in pause", this.pause);
                     }

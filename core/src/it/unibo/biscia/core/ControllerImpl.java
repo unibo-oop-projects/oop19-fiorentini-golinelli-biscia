@@ -130,12 +130,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
         verifyIsStarted();
         if (this.pause) {
             this.pause = false;
-            this.stateSubject.notify(o -> o.resume());
+            this.stateSubject.notify(o -> o.gameResume());
             this.startTimer();
         } else {
             this.pause = true;
             this.stopTimer();
-            this.stateSubject.notify(o -> o.pause());
+            this.stateSubject.notify(o -> o.gamePause());
         }
     }
 

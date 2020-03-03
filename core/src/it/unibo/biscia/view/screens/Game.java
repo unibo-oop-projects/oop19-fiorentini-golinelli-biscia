@@ -74,4 +74,16 @@ public class Game extends AbstractScreen implements StateObserver {
 
     }
 
+    @Override
+    public void gamePause() {
+        // TODO Auto-generated method stub
+
+    }
+
+    @Override
+    public void gameResume() {
+        // TODO Auto-generated method stub
+
+    }
+
 }
