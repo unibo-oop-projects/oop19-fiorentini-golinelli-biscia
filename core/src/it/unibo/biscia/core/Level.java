@@ -109,7 +109,8 @@ public interface Level {
         List<Cell> getArea(Cell cell1, Cell cell2);
 
         /**
-         * add entity to a level.
+         * add entity to a level. If the cells of new entity is occpupies then throw
+         * IllegalArgumentException.
          * 
          * @param entity entity to add
          */

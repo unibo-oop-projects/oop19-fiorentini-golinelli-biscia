@@ -42,6 +42,19 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     private static final long serialVersionUID = 1L;
     private static final int WIDTH = 800;
     private static final int HEIGHT = 600;
+    private final GenericEventSubject<ActionObserver> ges = new GenericEventSubjectImpl<>();
+
+    private final GamePanel gamePanel;
+
+    // private JPanel menuPanel;
+    // private JPanel commandsPanel;
+    // private JPanel infoPanel;
+    private List<Player> players;
+    // private Level level;
+    private final JLabel lblstato = new JLabel("");
+    private final JLabel lblinfo1 = new JLabel("");
+    private final JLabel lblinfo2 = new JLabel("");
+    private final JLabel lblcommand = new JLabel("");
 
     /**
      * entry point of application.
@@ -51,13 +64,13 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     public static void main(final String... args) {
         final int velocity = 50;
         // System.out.println(f.getCanonicalPath());
-        it.unibo.biscia.core.Controller c =
+        final it.unibo.biscia.core.Controller c =
                 // new ControllerDebug(
                 // new ControllerImpl(Arrays.asList("Biscia", "Vipera"), 0, false
                 new ControllerImpl(Arrays.asList("Biscia"), velocity, false
                 // )
                 );
-        MiniView miniView = new MiniView();
+        final MiniView miniView = new MiniView();
         c.attachStateObserver(miniView);
         miniView.attachActionObserver(c);
         miniView.players = c.getPlayers();
@@ -66,8 +79,8 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     }
 
     private static class Elemento {
-        private it.unibo.biscia.core.EntityType tipo;
-        private List<Casella> caselle;
+        private final it.unibo.biscia.core.EntityType tipo;
+        private final List<Casella> caselle;
 
         Elemento(final it.unibo.biscia.core.Entity entity) {
             this.tipo = entity.getType();
@@ -98,9 +111,9 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
          * 
          */
         private static final long serialVersionUID = 1L;
-        private int cols = 0;
-        private int rows = 0;
-        private Map<Entity, Elemento> elementi = new HashMap<>();
+        private int cols;
+        private int rows;
+        private final Map<Entity, Elemento> elementi = new HashMap<>();
 
         GamePanel() {
             super();
@@ -115,7 +128,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
         }
 
         private void addElements(final List<Entity> entities) {
-            for (var e : entities) {
+            for (final var e : entities) {
                 // System.out.println("addElements " + e);
                 this.elementi.put(e, new Elemento(e));
             }
@@ -123,7 +136,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
         }
 
         private void removeElements(final List<Entity> entities) {
-            for (var e : entities) {
+            for (final var e : entities) {
                 // System.out.println("removeElements " + e);
                 this.elementi.remove(e);
             }
@@ -131,7 +144,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
         }
 
         private void updateElements(final List<Entity> entities) {
-            for (var e : entities) {
+            for (final var e : entities) {
                 // System.out.println("updateElements " + e);
                 this.elementi.remove(e);
                 this.elementi.put(e, new Elemento(e));
@@ -156,8 +169,8 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
              * System.out.println("paint cellSize:" + cellSize + " (" + this.getWidth() +
              * "x" + this.getHeight() +")");
              */
-            int left = (this.getWidth() - this.cols * cellSize) / 2;
-            int top = (this.getHeight() - this.rows * cellSize) / 2;
+            final int left = (this.getWidth() - this.cols * cellSize) / 2;
+            final int top = (this.getHeight() - this.rows * cellSize) / 2;
             // g.clearRect(0, 0, cols*cellSize+2*cellSize, rows*cellSize+2*cellSize);
             g.setColor(this.getBackground());
             g.clearRect(0, 0, this.getWidth(), this.getHeight());
@@ -193,8 +206,6 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
     }
 
-    private final GenericEventSubject<ActionObserver> ges = new GenericEventSubjectImpl<>();
-
     @Override
     public void attachActionObserver(final ActionObserver observer) {
         ges.attach(observer);
@@ -207,21 +218,21 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
     @Override
     public void gameOver() {
-        MiniView.this.players.forEach(p -> this.updatePlayer(p));
+        players.forEach(p -> this.updatePlayer(p));
         JOptionPane.showMessageDialog(null, "gameover");
         System.exit(0);
     }
 
     @Override
     public void pause() {
-        MiniView.this.lblcommand.setText("pause");
+        lblcommand.setText("pause");
 
         // MiniView.this.gamePanel.paintBoard();
     }
 
     @Override
     public void resume() {
-        MiniView.this.lblcommand.setText("resume");
+        lblcommand.setText("resume");
         // JOptionPane.showMessageDialog(null, "resume");
 
     }
@@ -229,31 +240,30 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
     @Override
     public void newLevel(final Level level) {
         // System.out.println("new level " + level);
-        if (MiniView.this.gamePanel.cols > 0) {
+        if (gamePanel.cols > 0) {
             JOptionPane.showMessageDialog(null, "End of level");
         }
-        MiniView.this.gamePanel.setBoard(level);
-        MiniView.this.lblstato
-                .setText("Livello " + level.getCardinal() + " " + level.getEntities().size() + " elementi");
+        gamePanel.setBoard(level);
+        lblstato.setText("Livello " + level.getCardinal() + " " + level.getEntities().size() + " elementi");
     }
 
     @Override
     public void update(final List<Entity> entities) {
         // System.out.println("update");
-        MiniView.this.gamePanel.updateElements(entities);
+        gamePanel.updateElements(entities);
 
     }
 
     @Override
     public void remove(final List<Entity> entities) {
         // System.out.println("remove");
-        MiniView.this.gamePanel.removeElements(entities);
+        gamePanel.removeElements(entities);
     }
 
     @Override
     public void add(final List<Entity> entities) {
         // System.out.println("add");
-        MiniView.this.gamePanel.addElements(entities);
+        gamePanel.addElements(entities);
     }
 
     @Override
@@ -270,43 +280,31 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
 
     }
 
-    private GamePanel gamePanel;
-    private JPanel statePanel;
-    // private JPanel menuPanel;
-    // private JPanel commandsPanel;
-    // private JPanel infoPanel;
-    private List<Player> players;
-    // private Level level;
-    private final JLabel lblstato = new JLabel("");
-    private final JLabel lblinfo1 = new JLabel("");
-    private final JLabel lblinfo2 = new JLabel("");
-    private final JLabel lblcommand = new JLabel("");
-
     /**
      * small implementation of view.
      */
     public MiniView() {
-
+        final JPanel statePanel;
         this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         this.setSize(WIDTH, HEIGHT);
         this.getContentPane().setLayout(new BorderLayout());
         this.gamePanel = new MiniView.GamePanel();
-        this.statePanel = new JPanel();
+        statePanel = new JPanel();
         // this.menuPanel = new JPanel();
         // this.commandsPanel = new JPanel();
         // this.infoPanel = new JPanel();
-        this.getContentPane().add(BorderLayout.CENTER, this.gamePanel);
-        this.getContentPane().add(BorderLayout.NORTH, this.statePanel);
+        this.getContentPane().add(BorderLayout.CENTER, gamePanel);
+        this.getContentPane().add(BorderLayout.NORTH, statePanel);
         // this.getContentPane().add(BorderLayout.WEST, this.menuPanel);
         // this.getContentPane().add(BorderLayout.EAST, this.commandsPanel);
         // this.getContentPane().add(BorderLayout.SOUTH, this.infoPanel);
 
-        this.statePanel.add(lblstato);
+        statePanel.add(lblstato);
         // this.menuPanel.add(new JLabel("menu"));
-        this.statePanel.add(lblcommand);
+        statePanel.add(lblcommand);
 
-        this.statePanel.add(lblinfo1);
-        this.statePanel.add(lblinfo2);
+        statePanel.add(lblinfo1);
+        statePanel.add(lblinfo2);
         // this.setUndecorated(true);
         this.addKeyListener(new KeyListener() {
 
@@ -367,17 +365,14 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
                 default:
                     return;
                 }
-                try {
-                    if (MiniView.this.players.size() <= player) {
-                        System.out.println("no player presents");
-                    } else {
-                        final int index = player;
-                        SwingUtilities.invokeLater(
-                                () -> MiniView.this.ges.notify(o -> o.move(MiniView.this.players.get(index), dir)));
-                    }
-                } catch (Exception ex) {
-                    System.out.println(ex);
+                if (MiniView.this.players.size() <= player) {
+                    System.out.println("no player presents");
+                } else {
+                    final int index = player;
+                    SwingUtilities.invokeLater(
+                            () -> MiniView.this.ges.notify(o -> o.move(MiniView.this.players.get(index), dir)));
                 }
+
             }
         });
         // this.pack();

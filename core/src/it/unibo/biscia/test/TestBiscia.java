@@ -1,5 +1,6 @@
 package it.unibo.biscia.test;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -76,25 +77,25 @@ public class TestBiscia {
             assertEquals(names.size(), players.size(), "number of players");
             players.forEach(player -> {
                 assertEquals(Player.INITIAL_LIVES, player.getLives(), "initial player lives");
-                assertTrue("not find one player",
-                        names.stream().filter(name -> name.equals(player.getName())).count() == 1);
+                assertEquals(1L, names.stream().filter(name -> name.equals(player.getName())).count(),
+                        "not find one player");
                 assertEquals(0, player.getPoints(), "initial player points");
                 assertEquals(Player.INITIAL_LIVES, player.getLives(), "initial player lives");
             });
 
-            var stateObs = new StateObserver() {
-                private volatile boolean iniziato = false;
+            final var stateObs = new StateObserver() {
+                private volatile boolean iniziato;
                 private volatile boolean pause = true;
                 private Level level;
 
-                public boolean getPause() {
+                public boolean inPause() {
                     return this.pause;
                 }
 
                 @Override
                 public void update(final List<Entity> entities) {
                     System.out.println("test update " + entities);
-                    assertTrue("update entity in pause", !this.pause);
+                    assertFalse("update entity in pause", this.pause);
                 }
 
                 @Override
@@ -108,14 +109,14 @@ public class TestBiscia {
                 @Override
                 public void remove(final List<Entity> entities) {
                     System.out.println("test remove " + entities);
-                    assertTrue("remove entity in pause", !this.pause);
+                    assertFalse("remove entity in pause", this.pause);
                 }
 
                 @Override
                 public void pause() {
                     System.out.println("pause");
                     if (this.iniziato) {
-                        assertTrue("pause in pause", !this.pause);
+                        assertFalse("pause in pause", this.pause);
                     }
                     this.pause = true;
                 }
@@ -147,13 +148,14 @@ public class TestBiscia {
             controller.attachStateObserver(stateObs);
             controller.start();
             controller.pauseAndResume();
-            assertTrue("Resume fail", !stateObs.getPause());
+            assertFalse("Resume fail", stateObs.inPause());
             controller.pauseAndResume();
-            assertTrue("Pause fail", stateObs.getPause());
+            assertTrue("Pause fail", stateObs.inPause());
             controller.pauseAndResume();
             controller.move(players.get(0), Direction.UP);
             controller.move(players.get(1), Direction.DOWN);
-            Thread.sleep(10000);
+            final int sleepXSec = 10_000;
+            Thread.sleep(sleepXSec);
         } catch (Exception e) {
             e.printStackTrace();
             fail(e.toString());

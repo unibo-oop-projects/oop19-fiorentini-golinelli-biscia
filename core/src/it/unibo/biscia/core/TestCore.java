@@ -28,7 +28,7 @@ public class TestCore {
     public void testLevelImpl() {
         final Level.LevelManaged cl = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         final Level l = (Level) cl;
-        var analyzer = cl.getAnalyzer();
+        final var analyzer = cl.getAnalyzer();
         assertEquals(Level.MIN_COLS, cl.getCols(), "number of cols");
         assertEquals(Level.MIN_ROWS, cl.getRows(), "number of rows");
         // work compare from type converted from private interface to public interface?
@@ -45,9 +45,9 @@ public class TestCore {
         assertEquals(l.getCell(0, l.getRows() - 1), l.getSideCell(0, 0, Direction.UP), "Up to border side");
         assertEquals(l.getCell(0, 0), l.getSideCell(l.getCols() - 1, 0, Direction.RIGHT), "Right to border side");
         assertEquals(l.getCell(0, 0), l.getSideCell(0, l.getRows() - 1, Direction.DOWN), "Down to border side");
-        Cell c = l.getCell(0, 0);
+        final Cell c = l.getCell(0, 0);
         Cell c1 = c;
-        for (var d : Direction.values()) {
+        for (final var d : Direction.values()) {
             c1 = l.getSideCell(c1, d);
         }
         assertEquals(c, c1, "Turn around side");
@@ -68,10 +68,10 @@ public class TestCore {
     @Test
     public void testCellImpl() {
         final int cols = 1000;
-        Set<Cell> l = new HashSet<>(cols * cols);
+        final Set<Cell> l = new HashSet<>(cols * cols);
         for (int c = 0; c < cols; c++) {
             for (int r = 0; r < cols; r++) {
-                Cell cell = new CellImpl(c, r);
+                final Cell cell = new CellImpl(c, r);
                 assertTrue("Duplicate cell", l.add(cell));
                 assertEquals(c, cell.getCol(), "cell.getCol()");
                 assertEquals(r, cell.getRow(), "cell.getRow()");
@@ -89,9 +89,9 @@ public class TestCore {
     public void testEntityFactoryImpl() {
         final int cols = 30;
         final int rows = 20;
-        var level = new LevelImpl(cols, rows);
-        var analyzer = level.getAnalyzer();
-        EntityFactory entityFactory = new EntityFactoryImpl(level);
+        final var level = new LevelImpl(cols, rows);
+        final var analyzer = level.getAnalyzer();
+        final EntityFactory entityFactory = new EntityFactoryImpl(level);
 
         int occupies = (level.getCols() + level.getRows() - 2) * 2;
         int entityCount = 1;
@@ -105,7 +105,7 @@ public class TestCore {
         assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after single wall");
         assertEquals(level.getCells().size() - occupies, analyzer.getFreeCells().size(),
                 "numbers of free cells correct after single wall");
-        int maxFood = level.getCells().size() - occupies;
+        final int maxFood = level.getCells().size() - occupies;
         for (int i = 0; i < maxFood; i++) {
             System.out.println("makeCasualFood " + i);
             level.addEntity(entityFactory.makeCasualFood(1));
@@ -121,14 +121,15 @@ public class TestCore {
             System.out.println("makeCasualFood over");
             level.addEntity(entityFactory.makeCasualFood(1));
             fail("expected error");
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
             // ok
+            System.out.println(e);
         }
 
         while (level.getEntities().size() > 0) {
             System.out.println("remove entity " + level.getEntities().size());
             entityCount--;
-            int freeCells = analyzer.getFreeCells().size();
+            final int freeCells = analyzer.getFreeCells().size();
             level.removeEntity(level.getEntitiesManaged().get(0));
             assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after remove");
             assertTrue("cells feee not increased", freeCells < analyzer.getFreeCells().size());
@@ -143,7 +144,7 @@ public class TestCore {
         // test for casual free empty location
         for (int i = 0; i < 100; i++) {
             System.out.println("Casual food " + i + " " + System.currentTimeMillis());
-            var e = entityFactory.makeCasualFood(1);
+            final var e = entityFactory.makeCasualFood(1);
             assertTrue("food out of level", level.getCells().contains(e.getCells().get(0)));
             assertTrue("food not in free cell", analyzer.getFreeCells().contains(e.getCells().get(0)));
             assertFalse("food in occupied cell", analyzer.getOccupiedCells().contains(e.getCells().get(0)));
@@ -156,7 +157,7 @@ public class TestCore {
     @Test
     public void testPlayerImpl() {
 
-        String name = "prova";
+        final String name = "prova";
         final Player.PlayerManaged pm = new PlayerImpl(name);
         assertEquals(name, pm.getName(), "name");
 
@@ -166,13 +167,14 @@ public class TestCore {
         try {
             pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
             fail("new diractabe on directable present");
-        } catch (Exception e) {
+        } catch (IllegalStateException e) {
             // ok
+            System.out.println(e);
         }
         assertEquals(Player.INITIAL_LIVES, pm.getLives(), "initial lives");
         pm.addPoints(Player.POINTS_FOR_FOOD_ENERGY);
         assertEquals(Player.POINTS_FOR_FOOD_ENERGY, pm.getPoints(), "points added");
-        int points = pm.getPoints();
+        final int points = pm.getPoints();
         pm.dead();
         assertTrue("Directable not null", Objects.isNull(pm.getDirectable()));
         assertTrue("Entity not null", Objects.isNull(pm.getDirectable()));
@@ -181,8 +183,9 @@ public class TestCore {
         try {
             pm.dead();
             fail("dead without directable");
-        } catch (Exception e) {
+        } catch (IllegalStateException e) {
             // ok
+            System.out.println(e);
         }
         while (pm.getLives() > 0) {
             pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
@@ -191,8 +194,9 @@ public class TestCore {
         try {
             pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
             fail("new directable without lives");
-        } catch (Exception e) {
+        } catch (IllegalStateException e) {
             // ok
+            System.out.println(e);
         }
 
     }

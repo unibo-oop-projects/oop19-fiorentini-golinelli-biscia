@@ -52,7 +52,8 @@ public interface Player {
      */
     interface PlayerManaged extends Player {
         /**
-         * decrease lives.
+         * decrease lives and remove snake, is possible only if snake is set, also throw
+         * IllegalStateException.
          */
         void dead();
 
@@ -64,7 +65,8 @@ public interface Player {
         void addPoints(int points);
 
         /**
-         * set the snake to player.
+         * set the snake to player. Is possible only if snake is not set and lives not
+         * zero, also throw IllegalStateException.
          * 
          * @param directable the snake
          */
