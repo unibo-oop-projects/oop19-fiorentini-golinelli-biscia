@@ -63,17 +63,15 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
      */
     public static void main(final String... args) {
         final int velocity = 50;
+        final var names = Arrays.asList("Vipera", "Biscia"); // , "topo", "Arrivo", "Zazzera", "0123", "Bisciante");
         // System.out.println(f.getCanonicalPath());
-        final it.unibo.biscia.core.Controller c =
-                // new ControllerDebug(
-                // new ControllerImpl(Arrays.asList("Biscia", "Vipera"), 0, false
-                new ControllerImpl(Arrays.asList("Biscia"), velocity, false
-                // )
-                );
+        final it.unibo.biscia.core.Controller c = new ControllerImpl(names, velocity, false);
         final MiniView miniView = new MiniView();
         c.attachStateObserver(miniView);
         miniView.attachActionObserver(c);
         miniView.players = c.getPlayers();
+        System.out.println(names);
+        System.out.println(c.getPlayers());
         c.start();
 
     }

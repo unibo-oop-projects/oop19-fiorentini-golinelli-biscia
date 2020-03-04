@@ -10,6 +10,7 @@ import java.security.InvalidParameterException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -29,7 +30,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private volatile boolean pause = true;
     private boolean started;
     private boolean gameOver;
-    private final Map<Player.PlayerManaged, Optional<Direction>> players = new HashMap<>();
+    private final Map<Player.PlayerManaged, Optional<Direction>> players = new LinkedHashMap<>();
     private Timer timer;
     private final LevelLoader levelLoader;
     private Level.LevelManaged level;
