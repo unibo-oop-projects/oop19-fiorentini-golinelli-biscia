@@ -1,45 +1,56 @@
 package it.unibo.biscia.view.actors;
 
+import it.unibo.biscia.core.Entity;
 import it.unibo.biscia.core.Level;
-import it.unibo.biscia.utils.Pair;
+import it.unibo.biscia.events.StateObserver;
+import it.unibo.biscia.view.View;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.utils.Scaling;
-import com.badlogic.gdx.utils.viewport.ScalingViewport;
 
-public class GameView {
-    private final Stage gameStage;
-    private final EntityCrew entityCrew;
-    private Pair<Float, Float> position;
+/**
+ * Takes care of only the "visible" part of the gameplay. This does not
+ * comprehend the status bar but only {@link Entity} and their respective
+ * {@link EntityActor}. This uses {@link EntityCrew} as child of an
+ * {@link Stage} to accomplish its objective. This is usually used as a
+ * component for building a {@link View}.
+ * 
+ * @see GameView
+ * @see GameViewImpl
+ */
+public interface GameView {
 
-    public GameView() {
-        OrthographicCamera camera = new OrthographicCamera();
-        camera.setToOrtho(true, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        this.gameStage = new Stage(
-                new ScalingViewport(Scaling.stretch, Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), camera));
-        this.entityCrew = new EntityCrew();
-        this.gameStage.addActor(entityCrew);
-        this.position = new Pair<>(0f, 0f);
-    }
+    /**
+     * The used {@link Stage} with all its children.
+     * 
+     * @return The {@link Stage}
+     */
+    Stage getStage();
 
-    public final Stage getStage() {
-        return this.gameStage;
-    }
+    /**
+     * The {@link EntityCrew} with all its children.
+     * 
+     * @see EntityActor
+     * 
+     * @return The {@link EntityCrew}
+     */
+    EntityCrew getEntityCrew();
 
-    public final EntityCrew getEntityCrew() {
-        return this.entityCrew;
-    }
+    /**
+     * Utility method to move the position of the gameplay visible action. @{code x}
+     * and @{code y} refers to the upper-left corner of the visible gameplay.
+     * 
+     * @param x Horizontal shift
+     * @param y Vertical shift
+     */
+    void setPosition(float x, float y);
 
-    public final void setPosition(final float x, final float y) {
-        this.position = new Pair<>(x, y);
-        this.gameStage.getRoot().moveBy(x, y);
-    }
-
-    public final void newLevel(final Level level) {
-        this.entityCrew.reset((Gdx.graphics.getWidth() - position.getFirst()) / level.getCols(),
-                (Gdx.graphics.getHeight() - position.getSecond()) / level.getRows(), level.getEntities());
-    }
+    /**
+     * Called when there is a new level and {@link Entity} and thei respective
+     * {@link EntityActor} should be displayed on screen. This method is usually
+     * called on {@link StateObserver#newLevel(Level)}.
+     * 
+     * @param level The {@link Level}.
+     */
+    void newLevel(Level level);
 
 }
