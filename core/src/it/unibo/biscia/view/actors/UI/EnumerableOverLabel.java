@@ -1,4 +1,4 @@
-package it.unibo.biscia.view.actors;
+package it.unibo.biscia.view.actors.UI;
 
 import java.util.Arrays;
 import java.util.List;

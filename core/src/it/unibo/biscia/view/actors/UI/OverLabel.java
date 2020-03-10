@@ -1,4 +1,4 @@
-package it.unibo.biscia.view.actors;
+package it.unibo.biscia.view.actors.UI;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
