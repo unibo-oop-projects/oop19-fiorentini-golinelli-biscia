@@ -1,7 +1,7 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.Biscia;
-import it.unibo.biscia.view.actors.ActionOverLabel;
+import it.unibo.biscia.view.actors.UI.ActionOverLabel;
 import it.unibo.biscia.view.managers.AssetManagerDecorator;
 import it.unibo.biscia.view.managers.SkinManager;
 
@@ -32,6 +32,7 @@ public abstract class AbstractScreen extends ScreenAdapter {
     // a stage made for menu with keyboard handle: if you type the Key ENTER the
     // stage will fire a click event on the button highlithed.
     private final ControllerMenuStage stage;
+    private final InputMultiplexer multiplexer;
 
     // This is an InputAdapter that handle only mouse events but it really does
     // nothing with them. it is used to filter mouse events on the game window.
@@ -68,7 +69,7 @@ public abstract class AbstractScreen extends ScreenAdapter {
         this.stage = new ControllerMenuStage(new ScalingViewport(Scaling.stretch, Gdx.graphics.getWidth(),
                 Gdx.graphics.getHeight(), new OrthographicCamera()));
         // disabling mouse events
-        InputMultiplexer multiplexer = new InputMultiplexer();
+        multiplexer = new InputMultiplexer();
         // inputAdapter will handle only mouse events and it will forward the others to
         // the next input processor
         multiplexer.addProcessor(inputAdapter);
@@ -97,6 +98,10 @@ public abstract class AbstractScreen extends ScreenAdapter {
 
     public final ActionOverLabel getBackLabel() {
         return backLabel;
+    }
+
+    public final InputMultiplexer getInputMultiplexer() {
+        return this.multiplexer;
     }
 
     // Here a screen must define the actors for better order

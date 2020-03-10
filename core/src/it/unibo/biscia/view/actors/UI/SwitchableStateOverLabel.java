@@ -1,4 +1,4 @@
-package it.unibo.biscia.view.actors;
+package it.unibo.biscia.view.actors.UI;
 
 import it.unibo.biscia.view.utils.Switchable;
 
