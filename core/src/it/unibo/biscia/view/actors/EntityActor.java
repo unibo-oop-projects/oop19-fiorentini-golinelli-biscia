@@ -14,6 +14,8 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 /**
  * Takes care of displaying a single {@link Entity} with all its {@link Cell}
  * and with its appropriate Color.
+ * 
+ * @see EntityCrew
  *
  */
 public class EntityActor extends Actor {
