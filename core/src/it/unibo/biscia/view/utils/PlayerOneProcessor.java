@@ -38,6 +38,6 @@ public class PlayerOneProcessor extends PlayerProcessorImpl {
         default:
             break;
         }
-        return true;
+        return false;
     }
 }
