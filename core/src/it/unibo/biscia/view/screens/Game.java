@@ -133,14 +133,16 @@ public class Game extends AbstractScreen implements View {
 
     @Override
     public void gamePause() {
-        // TODO Auto-generated method stub
-
     }
 
     @Override
     public void gameResume() {
-        // TODO Auto-generated method stub
+    }
 
+    @Override
+    public final void dispose() {
+        this.gameView.dispose();
+        super.dispose();
     }
 
 }
