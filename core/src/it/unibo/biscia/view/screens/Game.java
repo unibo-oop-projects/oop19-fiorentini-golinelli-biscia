@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -93,7 +94,7 @@ public class Game extends AbstractScreen implements View {
 
     @Override
     public final void gameOver() {
-        System.out.println("gameOver");
+        Gdx.app.postRunnable(() -> this.getBiscia().setScreen(new MainMenu()));
     }
 
     @Override
