@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
@@ -94,6 +95,13 @@ public class FileIOImpl implements FileIO {
     public final <T> Pair<String, T> getOrDefaultValue(final String fieldName, final Class<T> dataType,
             final T defaultValue) {
         return new Pair<>(fieldName, (T) parse(prefs.getString(fieldName, defaultValue.toString()), dataType));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public final <T> Map<String, T> getAllAs(final Class<T> dataType) {
+        return prefs.get().entrySet().stream()
+                .collect(Collectors.toMap(e -> e.getKey(), e -> (T) parse(e.getValue().toString(), dataType)));
     }
 
 }
