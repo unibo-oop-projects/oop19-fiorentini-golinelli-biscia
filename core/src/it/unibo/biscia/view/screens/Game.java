@@ -7,6 +7,8 @@ import it.unibo.biscia.events.ActionObserver;
 import it.unibo.biscia.events.GenericEventSubject;
 import it.unibo.biscia.events.GenericEventSubjectImpl;
 import it.unibo.biscia.events.StateObserver;
+import it.unibo.biscia.utils.fileIO.leaderboard.Leaderboard;
+import it.unibo.biscia.utils.fileIO.leaderboard.LeaderboardImpl;
 import it.unibo.biscia.view.View;
 import it.unibo.biscia.view.actors.GameView;
 import it.unibo.biscia.view.actors.GameViewImpl;
@@ -57,6 +59,7 @@ public class Game extends AbstractScreen implements View {
             return false;
         };
     };
+    private final Leaderboard leaderboard;
 
     public Game() {
         this.actionSubject = new GenericEventSubjectImpl<>();
@@ -65,6 +68,7 @@ public class Game extends AbstractScreen implements View {
         this.isPaused = false;
         this.gameView = new GameViewImpl();
         this.getInputMultiplexer().addProcessor(stateProcessor);
+        this.leaderboard = new LeaderboardImpl();
     }
 
     @Override
@@ -94,6 +98,7 @@ public class Game extends AbstractScreen implements View {
 
     @Override
     public final void gameOver() {
+        players.keySet().stream().forEach(p -> leaderboard.update(p));
         Gdx.app.postRunnable(() -> this.getBiscia().setScreen(new MainMenu()));
     }
 
