@@ -4,8 +4,15 @@ import it.unibo.biscia.core.Player;
 import it.unibo.biscia.utils.fileIO.FileIO;
 import it.unibo.biscia.utils.fileIO.FileIOImpl;
 
+import java.util.Collections;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+/**
+ * Implementation of {@link Leaderboard}. This class uses {@link FileIO} to
+ * write and read the setting's file.
+ *
+ */
 public class LeaderboardImpl implements Leaderboard {
 
     private final FileIO fileIO;
@@ -25,9 +32,9 @@ public class LeaderboardImpl implements Leaderboard {
 
     @Override
     public final Map<String, Integer> getScores() {
-        return null;
-        // TODO: sei arrivato qui edvi aggiungere un metodo a FileIO per prendere tutte
-        // le chiavi con i rispettivi contenuti da file.
+        return fileIO.getAllAs(Integer.class).entrySet().stream()
+                .sorted(Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
+                .collect(Collectors.toMap(e -> e.getKey(), e -> e.getValue()));
     }
 
 }
