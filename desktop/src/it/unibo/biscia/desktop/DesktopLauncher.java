@@ -2,8 +2,8 @@ package it.unibo.biscia.desktop;
 
 import it.unibo.biscia.Biscia;
 
-import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
-import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 
 /**
  * entry point of desktop application.
@@ -20,11 +20,10 @@ public final class DesktopLauncher {
      * @param arg arguments from command line
      */
     public static void main(final String[] arg) {
-        final LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
-        config.title = Biscia.Constants.WINDOW_TITLE;
-        config.width = Biscia.Constants.WINDOW_WIDTH;
-        config.height = Biscia.Constants.WINDOW_HEIGHT;
-        config.resizable = false;
-        new LwjglApplication(new Biscia(), config);
+        final Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
+        config.setTitle(Biscia.Constants.WINDOW_TITLE);
+        config.setWindowedMode(Biscia.Constants.WINDOW_WIDTH, Biscia.Constants.WINDOW_HEIGHT);
+        config.setResizable(true);
+        new Lwjgl3Application(new Biscia(), config);
     }
 }
