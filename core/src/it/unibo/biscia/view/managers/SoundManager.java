@@ -1,19 +1,23 @@
 package it.unibo.biscia.view.managers;
 
 /**
- * Utility class for Sound files.
+ * Utility class for managing Sounds files.
  *
  */
 public final class SoundManager {
 
     /**
-     * Sound for when the snake dies.
+     * Sound played when a Snake eats.
      */
-    // TODO: Implement sounds.
-    public static final Asset<Sound> DIE = new AssetImpl<>("path", "name", new Sound());
+    public static final Asset<Sound> EAT = new AssetImpl<SoundManager.Sound>("sounds/Eat.wav", "eat", new Sound());
 
     /**
-     * A Sound asset info.
+     * Sound played when a Snake dies.
+     */
+    public static final Asset<Sound> DIE = new AssetImpl<SoundManager.Sound>("sounds/Die.wav", "die", new Sound());
+
+    /**
+     * A sound asset info.
      *
      */
     public static final class Sound {
@@ -22,5 +26,6 @@ public final class SoundManager {
     }
 
     private SoundManager() {
-    }
+    };
+
 }

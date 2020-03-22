@@ -4,6 +4,8 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.FileHandleResolver;
 import com.badlogic.gdx.assets.loaders.SkinLoader;
 import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
+import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGeneratorLoader;
@@ -57,6 +59,24 @@ public final class AssetManagerDecorator extends AssetManager {
         skinAsset.getInfo().getResources().stream().map(a -> a.getName()).forEach(n -> resources.put(n, this.get(n)));
         // loads the skin with its resources
         this.load(skinAsset.getPath(), Skin.class, new SkinLoader.SkinParameter(resources));
+    }
+
+    /**
+     * Loads a sound Asset.
+     * 
+     * @param soundAsset the sound asset
+     */
+    public void loadSound(final Asset<SoundManager.Sound> soundAsset) {
+        this.load(soundAsset.getPath(), Sound.class);
+    }
+
+    /**
+     * Loads a music asset.
+     * 
+     * @param musicAsset the music asset
+     */
+    public void loadMusic(final Asset<MusicManager.Music> musicAsset) {
+        this.load(musicAsset.getPath(), Music.class);
     }
 
     @Override
