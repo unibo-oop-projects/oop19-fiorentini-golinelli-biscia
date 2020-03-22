@@ -90,7 +90,8 @@ public class MainMenu extends AbstractScreen {
         if (numberOfPlayers == 2 && firstPlayer.equals(secondPlayer)) {
             this.warning.setText("not unique player's names");
         } else {
-            it.unibo.biscia.view.screens.Game gameView = new it.unibo.biscia.view.screens.Game();
+            it.unibo.biscia.view.screens.Game gameView = new it.unibo.biscia.view.screens.Game(
+                    settingsIO.getMusic().getSecond(), settingsIO.getSounds().getSecond());
             List<String> players = new ArrayList<>();
             players.add(firstPlayer);
             if (numberOfPlayers == 2) {
