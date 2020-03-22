@@ -3,7 +3,9 @@ package it.unibo.biscia.view.screens;
 import it.unibo.biscia.Biscia;
 import it.unibo.biscia.view.managers.AssetManagerDecorator;
 import it.unibo.biscia.view.managers.FontManager;
+import it.unibo.biscia.view.managers.MusicManager;
 import it.unibo.biscia.view.managers.SkinManager;
+import it.unibo.biscia.view.managers.SoundManager;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
@@ -40,8 +42,10 @@ public final class Loading extends ScreenAdapter {
 
         // loading the main skin with its assets
         this.manager.loadSkin(SkinManager.MAIN);
-
         this.manager.loadFont(FontManager.LOGO);
+
+        this.manager.loadMusic(MusicManager.MAIN_THEME);
+        this.manager.loadSound(SoundManager.EAT);
 
         loadingText = new Label("Loading..",
                 new Label.LabelStyle(this.manager.get(FontManager.ARCADE.getName()), Color.WHITE));
