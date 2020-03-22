@@ -48,7 +48,7 @@ public class MainMenu extends AbstractScreen {
         buttons.add(new ActionOverLabel("New Game", this.getSkin(), () -> this.gameSetup()));
         buttons.add(new ActionOverLabel("Continue", this.getSkin(), null));
         buttons.add(new ActionOverLabel("Settings", this.getSkin(), () -> getBiscia().setScreen(new Settings())));
-        buttons.add(new ActionOverLabel("Leaderboard", this.getSkin(), null));
+        buttons.add(new ActionOverLabel("Leaderboard", this.getSkin(), () -> getBiscia().setScreen(new Leaderboard())));
         buttons.add(new ActionOverLabel("Credits", this.getSkin(), null));
         buttons.add(new ActionOverLabel("Quit", this.getSkin(), () -> Gdx.app.exit()));
         this.warning = new Label("", this.getSkin());
@@ -63,7 +63,7 @@ public class MainMenu extends AbstractScreen {
         for (int i = 0; i < buttons.size(); i++) {
             this.table.add(buttons.get(i)).pad(padding);
             this.table.row();
-            if (i == 0 || i == 2 || i == 5) {
+            if (i == 0 || i == 2 || i == 3 || i == 5) {
                 this.getStage().addFocusableActor(buttons.get(i));
             }
         }

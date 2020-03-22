@@ -6,6 +6,7 @@ import it.unibo.biscia.events.StateObserver;
 import it.unibo.biscia.view.View;
 
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.utils.Disposable;
 
 /**
  * Takes care of only the "visible" part of the gameplay. This does not
@@ -17,7 +18,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
  * @see GameView
  * @see GameViewImpl
  */
-public interface GameView {
+public interface GameView extends Disposable {
 
     /**
      * The used {@link Stage} with all its children.

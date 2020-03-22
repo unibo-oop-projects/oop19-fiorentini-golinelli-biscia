@@ -84,7 +84,7 @@ public class EntityCrewImpl extends Group implements EntityCrew {
 
     @Override
     public final void removeEntities(final Collection<Entity> entities) {
-        entities.forEach(this::removeEntity); // concurrentModificationException
+        entities.forEach(this::removeEntity);
     }
 
 }

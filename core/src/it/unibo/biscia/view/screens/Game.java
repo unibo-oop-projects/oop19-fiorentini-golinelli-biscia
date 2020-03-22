@@ -7,19 +7,23 @@ import it.unibo.biscia.events.ActionObserver;
 import it.unibo.biscia.events.GenericEventSubject;
 import it.unibo.biscia.events.GenericEventSubjectImpl;
 import it.unibo.biscia.events.StateObserver;
+import it.unibo.biscia.utils.fileIO.leaderboard.Leaderboard;
+import it.unibo.biscia.utils.fileIO.leaderboard.LeaderboardImpl;
 import it.unibo.biscia.view.View;
 import it.unibo.biscia.view.actors.GameView;
 import it.unibo.biscia.view.actors.GameViewImpl;
+import it.unibo.biscia.view.actors.PlayerInfo;
 import it.unibo.biscia.view.utils.PlayerOneProcessor;
 import it.unibo.biscia.view.utils.PlayerProcessor;
 import it.unibo.biscia.view.utils.PlayerTwoProcessor;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 
 /**
@@ -34,8 +38,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 public class Game extends AbstractScreen implements View {
 
     private final GenericEventSubject<ActionObserver> actionSubject;
-    private List<Player> players;
-    private final List<Label> playerLabels;
+    private final Map<Player, PlayerInfo> players;
     private final Table table;
     private boolean isPaused;
     private final GameView gameView;
@@ -56,18 +59,21 @@ public class Game extends AbstractScreen implements View {
             return false;
         };
     };
+    private final Leaderboard leaderboard;
 
     public Game() {
         this.actionSubject = new GenericEventSubjectImpl<>();
-        this.playerLabels = new ArrayList<>();
+        this.players = new HashMap<>();
         this.table = new Table();
         this.isPaused = false;
         this.gameView = new GameViewImpl();
         this.getInputMultiplexer().addProcessor(stateProcessor);
+        this.leaderboard = new LeaderboardImpl();
     }
 
     @Override
     public final void show() {
+        this.table.debugAll();
         this.table.setFillParent(true);
         this.table.top();
         this.getStage().addActor(table);
@@ -92,7 +98,8 @@ public class Game extends AbstractScreen implements View {
 
     @Override
     public final void gameOver() {
-        System.out.println("gameOver");
+        players.keySet().stream().forEach(p -> leaderboard.update(p));
+        Gdx.app.postRunnable(() -> this.getBiscia().setScreen(new MainMenu()));
     }
 
     @Override
@@ -116,13 +123,13 @@ public class Game extends AbstractScreen implements View {
 
     @Override
     public final void updatePlayer(final Player player) {
+        this.players.get(player).reset(player);
     }
 
     @Override
     public final void setPlayers(final List<Player> players) {
-        this.players = players;
-        players.stream().forEachOrdered(p -> this.playerLabels.add(new Label(p.getName(), getSkin())));
-        this.playerLabels.stream().forEachOrdered(l -> this.table.add(l).fill().expandX());
+        players.stream().forEach(p -> this.players.put(p, new PlayerInfo(p, getSkin())));
+        this.players.values().stream().forEachOrdered(pI -> this.table.add(pI).expandX().fill());
         this.getInputMultiplexer().addProcessor(new PlayerOneProcessor(players.get(0), actionSubject));
         if (players.size() == 2) {
             this.getInputMultiplexer().addProcessor(new PlayerTwoProcessor(players.get(1), actionSubject));
@@ -133,14 +140,16 @@ public class Game extends AbstractScreen implements View {
 
     @Override
     public void gamePause() {
-        // TODO Auto-generated method stub
-
     }
 
     @Override
     public void gameResume() {
-        // TODO Auto-generated method stub
+    }
 
+    @Override
+    public final void dispose() {
+        this.gameView.dispose();
+        super.dispose();
     }
 
 }

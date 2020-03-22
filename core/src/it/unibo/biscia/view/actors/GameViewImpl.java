@@ -51,4 +51,10 @@ public class GameViewImpl implements GameView {
                 (Gdx.graphics.getHeight() - position.getSecond()) / level.getRows(), level.getEntities());
     }
 
+    @Override
+    public final void dispose() {
+        this.gameStage.clear();
+        this.gameStage.dispose();
+    }
+
 }

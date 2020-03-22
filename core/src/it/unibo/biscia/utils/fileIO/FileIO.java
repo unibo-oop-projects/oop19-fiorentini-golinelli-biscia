@@ -62,4 +62,15 @@ public interface FileIO {
      */
     <T> Pair<String, T> getOrDefaultValue(String fieldName, Class<T> dataType, T defaultValue);
 
+    /**
+     * Returns every property with its value contained in the file.
+     * 
+     * @param <T>      Property's value's type. It depends on the {@code dataType}
+     *                 field passed.
+     * @param dataType Property's value class.
+     * @return A map containing all the property and their respective values in the
+     *         file.
+     */
+    <T> Map<String, T> getAllAs(Class<T> dataType);
+
 }
