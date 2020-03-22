@@ -56,6 +56,8 @@ public class Game extends AbstractScreen implements View {
             case Keys.ESCAPE:
                 if (isPaused) {
                     actionSubject.notify(a -> a.end());
+                    musicMainTheme.stop();
+                    getBiscia().setScreen(new MainMenu());
                 }
                 break;
             default:
@@ -74,7 +76,6 @@ public class Game extends AbstractScreen implements View {
         this.actionSubject = new GenericEventSubjectImpl<>();
         this.players = new HashMap<>();
         this.table = new Table();
-        this.isPaused = false;
         this.gameView = new GameViewImpl();
         this.getInputMultiplexer().addProcessor(stateProcessor);
         this.leaderboard = new LeaderboardImpl();
@@ -159,11 +160,13 @@ public class Game extends AbstractScreen implements View {
     }
 
     @Override
-    public void gamePause() {
+    public final void gamePause() {
+        this.isPaused = true;
     }
 
     @Override
-    public void gameResume() {
+    public final void gameResume() {
+        this.isPaused = false;
     }
 
     @Override
