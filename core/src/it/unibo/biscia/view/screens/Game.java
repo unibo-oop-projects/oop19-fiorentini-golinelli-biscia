@@ -114,6 +114,8 @@ public class Game extends AbstractScreenImpl implements View {
         this.actionSubject.detach(observer);
     }
 
+    // TODO: fare una unica funzione per uscire che accomuna questa e il fatto
+    // quando esci da solo
     @Override
     public final void gameOver() {
         players.keySet().stream().forEach(p -> leaderboard.update(p));
