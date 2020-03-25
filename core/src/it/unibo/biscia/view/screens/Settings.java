@@ -64,7 +64,6 @@ public class Settings extends AbstractScreenImpl {
         };
         this.table = new Table();
         this.saveLabel = new ActionOverLabel("<- save and go back", getSkin(), () -> {
-            System.out.println("salvato");
             this.settingsIO.addSettings(entries.stream().collect(Collectors
                     .toMap(p -> p.getFirst().getText().toString(), p -> p.getSecond().getCurrentStateValue())));
             getBiscia().setScreen(new MainMenu());
