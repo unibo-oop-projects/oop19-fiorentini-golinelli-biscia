@@ -2,7 +2,7 @@ package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.Biscia;
 import it.unibo.biscia.view.actors.UI.ActionOverLabel;
-import it.unibo.biscia.view.managers.AssetManagerDecorator;
+import it.unibo.biscia.view.managers.AssetManagerDecoratorImpl;
 import it.unibo.biscia.view.managers.SkinManager;
 
 import com.badlogic.gdx.Gdx;
@@ -26,7 +26,7 @@ public abstract class AbstractScreen extends ScreenAdapter {
 
     // Elements that every Screen that extends this class should have.
     private final Biscia biscia;
-    private final AssetManagerDecorator manager;
+    private final AssetManagerDecoratorImpl manager;
     private final Skin skin;
     private final ActionOverLabel backLabel;
     // a stage made for menu with keyboard handle: if you type the Key ENTER the
@@ -65,7 +65,7 @@ public abstract class AbstractScreen extends ScreenAdapter {
 
     protected AbstractScreen() {
         this.biscia = (Biscia) Gdx.app.getApplicationListener();
-        this.manager = (AssetManagerDecorator) this.biscia.getAssetManager();
+        this.manager = (AssetManagerDecoratorImpl) this.biscia.getAssetManager();
         this.stage = new ControllerMenuStage(new ScalingViewport(Scaling.stretch, Gdx.graphics.getWidth(),
                 Gdx.graphics.getHeight(), new OrthographicCamera()));
         // disabling mouse events
@@ -84,7 +84,7 @@ public abstract class AbstractScreen extends ScreenAdapter {
         return biscia;
     }
 
-    public final AssetManagerDecorator getManager() {
+    public final AssetManagerDecoratorImpl getManager() {
         return manager;
     }
 

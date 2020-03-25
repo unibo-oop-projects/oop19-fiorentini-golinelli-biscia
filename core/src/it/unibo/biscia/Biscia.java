@@ -1,6 +1,6 @@
 package it.unibo.biscia;
 
-import it.unibo.biscia.view.managers.AssetManagerDecorator;
+import it.unibo.biscia.view.managers.AssetManagerDecoratorImpl;
 import it.unibo.biscia.view.screens.Loading;
 
 import com.badlogic.gdx.Game;
@@ -46,10 +46,10 @@ public final class Biscia extends Game {
         }
     }
 
-    private final AssetManagerDecorator manager;
+    private final AssetManagerDecoratorImpl manager;
 
     public Biscia() {
-        this.manager = new AssetManagerDecorator();
+        this.manager = new AssetManagerDecoratorImpl();
     }
 
     @Override
@@ -73,7 +73,7 @@ public final class Biscia extends Game {
         this.manager.dispose();
     }
 
-    public AssetManagerDecorator getAssetManager() {
+    public AssetManagerDecoratorImpl getAssetManager() {
         return manager;
     }
 }

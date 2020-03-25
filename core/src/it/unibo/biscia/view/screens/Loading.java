@@ -1,7 +1,7 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.Biscia;
-import it.unibo.biscia.view.managers.AssetManagerDecorator;
+import it.unibo.biscia.view.managers.AssetManagerDecoratorImpl;
 import it.unibo.biscia.view.managers.FontManager;
 import it.unibo.biscia.view.managers.MusicManager;
 import it.unibo.biscia.view.managers.SkinManager;
@@ -21,7 +21,7 @@ import com.badlogic.gdx.utils.Align;
 public final class Loading extends ScreenAdapter {
     private Label loadingText;
     private final Biscia biscia;
-    private final AssetManagerDecorator manager;
+    private final AssetManagerDecoratorImpl manager;
     private final Stage stage;
 
     public Loading() {
