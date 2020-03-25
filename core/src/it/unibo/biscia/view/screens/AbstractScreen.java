@@ -4,13 +4,15 @@ import it.unibo.biscia.Biscia;
 import it.unibo.biscia.view.managers.AssetManagerDecorator;
 
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 import de.golfgl.gdx.controllers.ControllerMenuStage;
 
 /**
- * A screen to implement. Every Screen in the application will extend from this
- * class.
+ * Every Screen in the application will extend from this class. This interface
+ * defines an Abstract class cause the {@link Screen#show()} will be left to
+ * implement to the subclasses.
  *
  * @see com.badlogic.gdx.Screen Screen
  */
