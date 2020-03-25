@@ -82,7 +82,7 @@ public class MainMenu extends AbstractScreenImpl {
      * {@link Controller#start()}.
      * 
      */
-    public final void gameSetup() {
+    private void gameSetup() {
         SettingsIO settingsIO = new SettingsIOImpl();
         int numberOfPlayers = settingsIO.getNumberOfPlayers().getSecond();
         String firstPlayer = settingsIO.getNamePlayer1().getSecond();
