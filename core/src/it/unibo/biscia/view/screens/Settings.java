@@ -22,10 +22,10 @@ import com.badlogic.gdx.utils.Align;
 /**
  * Settings Screen.
  * 
- * @see AbstractScreen
+ * @see AbstractScreenImpl
  *
  */
-public class Settings extends AbstractScreen {
+public class Settings extends AbstractScreenImpl {
     private final OverLabel titleLabel;
     private final ListenableIntOverLabel playerLabel;
     private final List<Pair<OverLabel, StateOverLabel<?>>> entries;

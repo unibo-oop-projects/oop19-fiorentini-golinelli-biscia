@@ -28,7 +28,7 @@ import com.badlogic.gdx.utils.Align;;
  * for synchronizing {@link View} and {@link Controller}.
  *
  */
-public class MainMenu extends AbstractScreen {
+public class MainMenu extends AbstractScreenImpl {
     private final Label logo;
     private final List<ActionOverLabel> buttons;
     private final int padding = 6;

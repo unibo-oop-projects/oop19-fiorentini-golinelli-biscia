@@ -40,7 +40,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
  * @see PlayerProcessor
  *
  */
-public class Game extends AbstractScreen implements View {
+public class Game extends AbstractScreenImpl implements View {
 
     private final GenericEventSubject<ActionObserver> actionSubject;
     private final Map<Player, PlayerInfo> players;

@@ -9,11 +9,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 /**
  * Leaderboard screen.
  * 
- * @see AbstractScreen
+ * @see AbstractScreenImpl
  * 
  *
  */
-public class Leaderboard extends AbstractScreen {
+public class Leaderboard extends AbstractScreenImpl {
     private final static int PADDING = 6;
     private final Table table;
     private final it.unibo.biscia.utils.fileIO.leaderboard.Leaderboard leaderboard;
