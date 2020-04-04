@@ -23,7 +23,7 @@ public final class DesktopLauncher {
         final Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setTitle(Biscia.Constants.WINDOW_TITLE);
         config.setWindowedMode(Biscia.Constants.WINDOW_WIDTH, Biscia.Constants.WINDOW_HEIGHT);
-        config.setResizable(true);
+        config.setResizable(false);
         new Lwjgl3Application(new Biscia(), config);
     }
 }
