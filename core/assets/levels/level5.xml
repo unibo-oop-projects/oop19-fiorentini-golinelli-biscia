@@ -1,14 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Level cols="80" rows="50" edge="1">
-<Area>
-<Cell col="20" row="1" /><Cell col="20" row="30" />
-</Area>
-<Area>
-<Cell col="40" row="10" /><Cell col="40" row="48" />
-</Area>
-<Area>
-<Cell col="60" row="1" /><Cell col="60" row="30" />
+<Level cols="80" rows="50"  edge="1">
+<!-- 
+	interval
+	1 same of snake
+	2 double of snake
+	...
+
+	direction
+    UP
+    DOWN
+    LEFT
+    RIGHT
+	
+	movement
+    NONE no movement
+    TRANSLATE all parts moved on direction.
+    TRANSLATE_STOP all parts moved on direction if crash STOP.
+    TRANSLATE_BOUNCE all parts moved on direction, on crash bounce.
+    TRANSLATE_WAIT all parts moved on direction if crash wait.
+    TRANSLATE_CASUAL all parts moved on direction, if crash CASUAL.
+	
+-->
+<Area  movement="TRANSLATE_BOUNCE" direction="DOWN" interval="2">
+<Cell col="55" row="1" /><Cell col="55" row="3" />
 </Area>
 
+<Wall movement="TRANSLATE_STOP" direction="LEFT" interval="1">
+<Cell col="10" row="10" /><Cell col="11" row="10" />
+</Wall>
+
+<Wall movement="TRANSLATE_CASUAL" direction="RIGHT" interval="1">
+<Cell col="30" row="40" />
+</Wall>
+
+<Wall movement="TRANSLATE_WAIT" direction="UP" interval="4">
+<Cell col="40" row="4" /><Cell col="40" row="5" />
+</Wall>
+
+<Area movement="TRANSLATE_CASUAL" direction="UP" interval="1">
+<Cell col="25" row="40" /><Cell col="27" row="43" />
+</Area>
 </Level>
-

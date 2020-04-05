@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Level cols="80" rows="50"  edge="1">
 <Area>
-<Cell col="20" row="25" />
-<Cell col="59" row="25" />
+<Cell col="20" row="10" />
+<Cell col="20" row="39" />
+</Area>
+<Area>
+<Cell col="60" row="10" />
+<Cell col="60" row="39" />
 </Area>
 </Level>

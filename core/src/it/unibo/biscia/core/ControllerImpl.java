@@ -42,19 +42,14 @@ public final class ControllerImpl implements Controller, ActionObserver {
      * 
      * @param players       list of names of players, must be > 0, uniqueness and
      *                      not empty or blank
-     * @param initialSpeed  speed to start, {@value MIN_SPEED} to
-     *                      {@value MAX_SPEED}, is the speed for all entities to
-     *                      move
+     * @param initialSpeed  speed to start, from enum
      * @param increaseSpeed if speed increase between levels
      */
-    public ControllerImpl(final List<String> players, final int initialSpeed, final boolean increaseSpeed) {
-        final String sep = System.getProperty("file.separator");
-        this.levelLoader = new LevelLoaderImpl(
-                System.getProperty("user.dir") + sep + ".." + sep + "core" + sep + "assets" + sep + "levels" + sep);
-        if (initialSpeed < 0 || initialSpeed > Controller.MAX_SPEED) {
-            throw new IllegalArgumentException();
-        }
+
+    public ControllerImpl(final List<String> players, final Speed initialSpeed, final boolean increaseSpeed) {
+        Objects.requireNonNull(initialSpeed);
         Objects.requireNonNull(players);
+        this.speed = initialSpeed;
         if (players.isEmpty()) {
             throw new IllegalArgumentException("no player's names passed");
         }
@@ -70,15 +65,23 @@ public final class ControllerImpl implements Controller, ActionObserver {
         }
 
         this.increaseSpeed = increaseSpeed;
-        if (initialSpeed == 0) {
-            this.speed = Speed.STATIC;
-        } else {
-            if (initialSpeed == Controller.MAX_SPEED) {
-                this.speed = Speed.MAX;
-            } else {
-                this.speed = Speed.values()[Math.floorDiv(initialSpeed - 1, Speed.values().length) + 1];
-            }
-        }
+        final String sep = System.getProperty("file.separator");
+        this.levelLoader = new LevelLoaderImpl(
+                System.getProperty("user.dir") + sep + ".." + sep + "core" + sep + "assets" + sep + "levels" + sep);
+    }
+
+    /**
+     * make a new controller.
+     * 
+     * @param players       list of names of players, must be > 0, uniqueness and
+     *                      not empty or blank
+     * @param initialSpeed  speed to start, {@value MIN_SPEED} to
+     *                      {@value MAX_SPEED}, is the speed for all entities to
+     *                      move
+     * @param increaseSpeed if speed increase between levels
+     */
+    public ControllerImpl(final List<String> players, final int initialSpeed, final boolean increaseSpeed) {
+        this(players, Speed.values()[initialSpeed > 10 ? initialSpeed / 10 : initialSpeed], increaseSpeed);
     }
 
     @Override
