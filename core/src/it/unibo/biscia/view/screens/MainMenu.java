@@ -97,7 +97,7 @@ public class MainMenu extends AbstractScreenImpl {
             if (numberOfPlayers == 2) {
                 players.add(secondPlayer);
             }
-            Controller controller = new ControllerImpl(players, settingsIO.getInitialSpeed().getSecond().ordinal(),
+            Controller controller = new ControllerImpl(players, settingsIO.getInitialSpeed().getSecond(),
                     settingsIO.getIncreasingSpeed().getSecond());
             controller.attachStateObserver(gameView);
             gameView.attachActionObserver(controller);
