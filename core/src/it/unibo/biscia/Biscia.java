@@ -3,6 +3,8 @@ package it.unibo.biscia;
 import it.unibo.biscia.view.managers.AssetManagerDecoratorImpl;
 import it.unibo.biscia.view.screens.Loading;
 
+import java.awt.Dimension;
+
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
@@ -27,6 +29,7 @@ public final class Biscia extends Game {
      * 
      */
     public static final class Constants {
+        private static Dimension dimension = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
         /**
          * The window title.
          */
@@ -35,12 +38,12 @@ public final class Biscia extends Game {
         /**
          * The window width.
          */
-        public static final int WINDOW_WIDTH = 800;
+        public static final int WINDOW_WIDTH = (int) (dimension.width / 4 * 1.7);
 
         /**
          * The window height.
          */
-        public static final int WINDOW_HEIGHT = 600;
+        public static final int WINDOW_HEIGHT = (int) (dimension.height / 3 * 1.7);
 
         private Constants() {
         }
