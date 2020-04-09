@@ -10,14 +10,6 @@ import java.util.List;
  *
  */
 public interface Controller extends ActionObserver, StateSubject {
-    /**
-     * min speed for game.
-     */
-    int MIN_SPEED = 0;
-    /**
-     * max speed for game.
-     */
-    int MAX_SPEED = 100;
 
     /**
      * possibles speed for game.

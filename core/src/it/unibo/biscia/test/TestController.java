@@ -6,6 +6,7 @@ import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import it.unibo.biscia.core.Controller;
+import it.unibo.biscia.core.Controller.Speed;
 import it.unibo.biscia.core.ControllerImpl;
 import it.unibo.biscia.core.Direction;
 import it.unibo.biscia.core.Entity;
@@ -60,15 +61,15 @@ public class TestController {
             // checkErrors(() -> new ControllerImpl(null, 0, false), new
             // NullPointerException(), "player names null");
             // no names
-            checkErrors(() -> new ControllerImpl(Collections.emptyList(), 0, false), new InvalidParameterException(),
-                    "player names empty");
+            checkErrors(() -> new ControllerImpl(Collections.emptyList(), Speed.STATIC, false),
+                    new InvalidParameterException(), "player names empty");
             // not uniqueness name
 
-            checkErrors(() -> new ControllerImpl(Arrays.asList("Biscia", "Biscia"), 0, false),
+            checkErrors(() -> new ControllerImpl(Arrays.asList("Biscia", "Biscia"), Speed.STATIC, false),
                     new InvalidParameterException(), "player names uniquenes");
             final var names = Arrays.asList("Biscia", "Serpente", "Vipera");
             final Controller controller = // new ControllerDebug(
-                    new ControllerImpl(names, 1, false
+                    new ControllerImpl(names, Speed.SPEED1, false
                     // )
                     );
             // test for players

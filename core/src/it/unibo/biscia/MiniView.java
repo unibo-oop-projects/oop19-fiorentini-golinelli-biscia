@@ -1,6 +1,7 @@
 package it.unibo.biscia;
 
 import it.unibo.biscia.core.Cell;
+import it.unibo.biscia.core.Controller.Speed;
 import it.unibo.biscia.core.ControllerImpl;
 import it.unibo.biscia.core.Direction;
 import it.unibo.biscia.core.Entity;
@@ -62,7 +63,7 @@ public final class MiniView extends JFrame implements ActionSubject, StateObserv
      * @param args command line arguments
      */
     public static void main(final String... args) {
-        final int velocity = 50;
+        final it.unibo.biscia.core.Controller.Speed velocity = Speed.SPEED5;
         final var names = Arrays.asList("Vipera", "Biscia"); // , "topo", "Arrivo", "Zazzera", "0123", "Bisciante");
         // System.out.println(f.getCanonicalPath());
         final it.unibo.biscia.core.Controller c = new ControllerImpl(names, velocity, false);
