@@ -21,10 +21,10 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * gloabl test.
+ * global test.
  *
  */
-public class TestBiscia {
+public class TestController {
 
     /**
      * test if code generate error.
