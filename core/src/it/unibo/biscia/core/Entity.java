@@ -106,7 +106,7 @@ public interface Entity {
         }
 
         /**
-         * add to Entity the quantity of energy it provides.
+         * add to the entity the amount of energy it provides if it is eaten.
          *
          */
         interface Eatable extends EntityManaged {
@@ -115,7 +115,7 @@ public interface Entity {
             /**
              * The energy gained eating the food.
              * 
-             * @return an integer value
+             * @return amount of energy supplied
              */
             int getEnergy();
         }
