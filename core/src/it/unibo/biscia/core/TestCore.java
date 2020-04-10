@@ -168,6 +168,7 @@ public class TestCore {
             pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
             fail("new diractabe on directable present");
         } catch (IllegalStateException e) {
+
             // ok
             System.out.println(e);
         }

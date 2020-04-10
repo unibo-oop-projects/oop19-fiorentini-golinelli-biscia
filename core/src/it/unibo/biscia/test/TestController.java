@@ -38,10 +38,9 @@ public class TestController {
         try {
             runnable.run();
             fail("Expected error absent: " + messages);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             if (e.getClass().isAssignableFrom(error.getClass())) {
                 System.out.println(e.getClass() + " isAssignableFrom " + error.getClass());
-
             } else {
                 fail("Unexpected error: " + e.getClass().getName() + " " + messages);
             }

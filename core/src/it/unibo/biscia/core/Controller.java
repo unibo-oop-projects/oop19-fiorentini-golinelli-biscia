@@ -22,7 +22,7 @@ public interface Controller extends ActionObserver, StateSubject {
     /**
      * list of player of game.
      * 
-     * @return list of playero on game
+     * @return list of player on game
      */
     List<Player> getPlayers();
 
