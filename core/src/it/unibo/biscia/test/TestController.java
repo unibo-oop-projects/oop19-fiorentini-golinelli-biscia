@@ -1,9 +1,9 @@
 package it.unibo.biscia.test;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import it.unibo.biscia.core.Controller;
 import it.unibo.biscia.core.Controller.Speed;
@@ -74,13 +74,13 @@ public class TestController {
             // test for players
             players = controller.getPlayers();
             System.out.println(players);
-            assertEquals(names.size(), players.size(), "number of players");
+            assertEquals("number of players", names.size(), players.size());
             players.forEach(player -> {
-                assertEquals(Player.INITIAL_LIVES, player.getLives(), "initial player lives");
-                assertEquals(1L, names.stream().filter(name -> name.equals(player.getName())).count(),
-                        "not find one player");
-                assertEquals(0, player.getPoints(), "initial player points");
-                assertEquals(Player.INITIAL_LIVES, player.getLives(), "initial player lives");
+                assertEquals("initial player lives", Player.INITIAL_LIVES, player.getLives());
+                assertEquals("not find one player", 1L,
+                        names.stream().filter(name -> name.equals(player.getName())).count());
+                assertEquals("initial player points", 0, player.getPoints());
+                assertEquals("initial player lives", Player.INITIAL_LIVES, player.getLives());
             });
 
             final var stateObs = new StateObserver() {
