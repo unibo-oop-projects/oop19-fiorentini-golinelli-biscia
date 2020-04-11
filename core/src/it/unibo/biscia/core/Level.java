@@ -3,7 +3,8 @@ package it.unibo.biscia.core;
 import java.util.List;
 
 /**
- * Add level and elements (wall, biscia and food) to a grid.
+ * Level board of game, contain elements (wall, snake and food) over a simple
+ * grid of cells.
  *
  */
 public interface Level {
@@ -24,7 +25,7 @@ public interface Level {
     int getCardinal();
 
     /**
-     * Getting a set of elements on board.
+     * Getting a list of elements on board.
      * 
      * @return the entities contained on board
      */

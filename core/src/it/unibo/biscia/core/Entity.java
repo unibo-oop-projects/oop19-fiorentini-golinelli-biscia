@@ -3,7 +3,7 @@ package it.unibo.biscia.core;
 import java.util.List;
 
 /**
- * Is an entity of board, wall or biscia.
+ * Is an entity of board, wall or snake.
  *
  */
 public interface Entity {

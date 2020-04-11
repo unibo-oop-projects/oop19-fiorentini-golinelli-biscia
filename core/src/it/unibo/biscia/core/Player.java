@@ -40,9 +40,10 @@ public interface Player {
     int getLives();
 
     /**
-     * get the entity represent snake of player.
+     * get the entity moved from gamer.
      * 
-     * @return the snake associated to a player
+     * @return the entity (usually snake) over control from gamer associated to a
+     *         player
      */
     Entity getEntity();
 }
