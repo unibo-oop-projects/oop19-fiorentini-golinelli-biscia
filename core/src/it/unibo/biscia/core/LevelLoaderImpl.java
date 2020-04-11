@@ -31,23 +31,23 @@ class LevelLoaderImpl implements LevelLoader {
         levelPath = path;
     }
 
-    private Level.LevelManaged getEmptyLevel(final int cardinal) {
+    private LevelManaged getEmptyLevel(final int cardinal) {
         final var ret = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         ret.setCardinal(cardinal);
         return ret;
     }
 
     @Override
-    public Level.LevelManaged getFirstLevel() {
+    public LevelManaged getFirstLevel() {
         return getLevel(1);
     }
 
     @Override
-    public Level.LevelManaged getLevel(final int cardinal) {
-        Level.LevelManaged ret;
+    public LevelManaged getLevel(final int cardinal) {
+        LevelManaged ret;
         final String fileName = this.levelPath + "level" + cardinal + ".xml";
         final File file = new File(fileName);
-        Optional<Level.LevelManaged> pop = Optional.empty();
+        Optional<LevelManaged> pop = Optional.empty();
         if (file.exists() && !file.isDirectory()) {
             pop = populateFromFile(file);
             if (pop.isPresent()) {
@@ -64,11 +64,11 @@ class LevelLoaderImpl implements LevelLoader {
     }
 
     @Override
-    public Level.LevelManaged getNextLevel(final Level level) {
+    public LevelManaged getNextLevel(final Level level) {
         return getLevel(level.getCardinal() + 1);
     }
 
-    private void populateCasual(final EntityFactory entityFactory, final Level.LevelManaged level) {
+    private void populateCasual(final EntityFactory entityFactory, final LevelManaged level) {
 
         if (level.getCardinal() == 1) {
             return;
@@ -124,8 +124,8 @@ class LevelLoaderImpl implements LevelLoader {
         }
     }
 
-    private Optional<Level.LevelManaged> populateFromFile(final File file) {
-        Level.LevelManaged level;
+    private Optional<LevelManaged> populateFromFile(final File file) {
+        LevelManaged level;
         final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
         final DocumentBuilder documentBuilder;
         try {
@@ -156,7 +156,7 @@ class LevelLoaderImpl implements LevelLoader {
         return Optional.of(level);
     }
 
-    private List<EntityManaged> getWallNodes(final EntityFactory entityFactory, final Level.LevelManaged level,
+    private List<EntityManaged> getWallNodes(final EntityFactory entityFactory, final LevelManaged level,
             final Document document) {
 
         final List<EntityManaged> ret = new LinkedList<>();
@@ -234,7 +234,7 @@ class LevelLoaderImpl implements LevelLoader {
         return ret;
     }
 
-    private List<Cell> getCellsNodes(final Level.LevelManaged level, final Node wall) {
+    private List<Cell> getCellsNodes(final LevelManaged level, final Node wall) {
         final List<Node> cells = this.getChild(wall, "Cell");
         final List<Cell> ret = new ArrayList<>(cells.size());
         for (final var cell : cells) {

@@ -1,7 +1,5 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Level.LevelManaged;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -13,7 +11,7 @@ import java.util.stream.Stream;
 
 final class EntityFactoryImpl implements EntityFactory {
 
-    private final Level.LevelManaged level;
+    private final LevelManaged level;
     private final LevelAnalyzer analyzer;
 
     private abstract class Entity implements it.unibo.biscia.core.EntityManaged {
@@ -263,7 +261,7 @@ final class EntityFactoryImpl implements EntityFactory {
         return cell;
     }
 
-    EntityFactoryImpl(final Level.LevelManaged level) {
+    EntityFactoryImpl(final LevelManaged level) {
         this.level = level;
         this.analyzer = level.getAnalyzer();
 

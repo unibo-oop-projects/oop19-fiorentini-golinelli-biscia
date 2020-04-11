@@ -10,9 +10,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
-    private final Level.LevelManaged level;
+    private final LevelManaged level;
 
-    LevelAnalyzerImpl(final Level.LevelManaged level) {
+    LevelAnalyzerImpl(final LevelManaged level) {
         this.level = level;
     }
 

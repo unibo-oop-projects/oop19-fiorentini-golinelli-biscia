@@ -26,7 +26,7 @@ public class TestCore {
      */
     @Test
     public void testLevelImpl() {
-        final Level.LevelManaged cl = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
+        final LevelManaged cl = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         final Level l = (Level) cl;
         final var analyzer = cl.getAnalyzer();
         assertEquals("number of cols", Level.MIN_COLS, cl.getCols());

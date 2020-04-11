@@ -5,9 +5,9 @@ interface LevelLoader {
         WALL, AREA;
     }
 
-    Level.LevelManaged getFirstLevel();
+    LevelManaged getFirstLevel();
 
-    Level.LevelManaged getLevel(int cardinal);
+    LevelManaged getLevel(int cardinal);
 
-    Level.LevelManaged getNextLevel(Level level);
+    LevelManaged getNextLevel(Level level);
 }

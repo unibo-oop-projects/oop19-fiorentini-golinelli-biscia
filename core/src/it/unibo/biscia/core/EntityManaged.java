@@ -1,7 +1,5 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Level.LevelManaged;
-
 import java.util.Optional;
 
 /**

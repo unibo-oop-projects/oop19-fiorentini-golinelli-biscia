@@ -32,7 +32,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private final Map<PlayerManaged, Optional<Direction>> players = new LinkedHashMap<>();
     private Timer timer;
     private final LevelLoader levelLoader;
-    private Level.LevelManaged level;
+    private LevelManaged level;
     private EntityFactory entityFactory;
     private int intFodEnergy;
 
@@ -168,7 +168,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         return ret;
     }
 
-    private Set<EntityManaged> prepareNewLevel(final Level.LevelManaged level) {
+    private Set<EntityManaged> prepareNewLevel(final LevelManaged level) {
         this.level = level;
         this.intFodEnergy = 0;
         this.entityFactory = new EntityFactoryImpl(this.level);

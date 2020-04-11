@@ -12,14 +12,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 final class InteractionManagerlImpl implements InteractionManager {
-    private final Level.LevelManaged coreLevel;
+    private final LevelManaged coreLevel;
     private final LevelAnalyzer analyzer;
     private final Map<Entity, Integer> eat = new HashMap<>();
     private final Map<Entity, Integer> trimmed = new HashMap<>();
     private final Set<Entity> removed = new HashSet<>();
     private final Set<Entity> updated = new HashSet<>();
 
-    InteractionManagerlImpl(final Level.LevelManaged coreLevel) {
+    InteractionManagerlImpl(final LevelManaged coreLevel) {
         this.coreLevel = coreLevel;
         this.analyzer = coreLevel.getAnalyzer();
     }
