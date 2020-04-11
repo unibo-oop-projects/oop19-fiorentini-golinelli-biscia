@@ -1,7 +1,5 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Player.PlayerManaged;
-
 import java.util.Objects;
 import java.util.Optional;
 

@@ -158,7 +158,7 @@ public class TestCore {
     public void testPlayerImpl() {
 
         final String name = "prova";
-        final Player.PlayerManaged pm = new PlayerImpl(name);
+        final PlayerManaged pm = new PlayerImpl(name);
         assertEquals("name", name, pm.getName());
 
         pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));

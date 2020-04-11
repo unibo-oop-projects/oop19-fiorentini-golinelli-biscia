@@ -1,6 +1,5 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Player.PlayerManaged;
 import it.unibo.biscia.events.ActionObserver;
 import it.unibo.biscia.events.GenericEventSubject;
 import it.unibo.biscia.events.GenericEventSubjectImpl;
@@ -30,7 +29,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private volatile boolean pause = true;
     private boolean started;
     private boolean gameOver;
-    private final Map<Player.PlayerManaged, Optional<Direction>> players = new LinkedHashMap<>();
+    private final Map<PlayerManaged, Optional<Direction>> players = new LinkedHashMap<>();
     private Timer timer;
     private final LevelLoader levelLoader;
     private Level.LevelManaged level;
@@ -200,7 +199,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.sendEntityMessage(l -> this.stateSubject.notify(o -> o.add(l)), added);
     }
 
-    private void sendPlayerMessages(final Set<Player.PlayerManaged> players) {
+    private void sendPlayerMessages(final Set<PlayerManaged> players) {
         if (!players.isEmpty()) {
             players.forEach(p -> {
                 this.stateSubject.notify(o -> o.updatePlayer((Player) p));
@@ -254,7 +253,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
         // analyze interaction and progress of game
         final Set<PlayerManaged> playersUpdates = new HashSet<>();
-        Set<Player.PlayerManaged> mod;
+        Set<PlayerManaged> mod;
         mod = this.getPlayerEat(interactionManager.getEat());
         boolean mangiato = !mod.isEmpty();
         if (mangiato) {
