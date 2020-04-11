@@ -182,7 +182,7 @@ class LevelImpl implements LevelManaged {
     @Override
     public LevelAnalyzer getAnalyzer() {
         if (Objects.isNull(this.analyzer)) {
-            return new LevelAnalyzerImpl(this);
+            this.analyzer = new LevelAnalyzerImpl(this);
         }
         return this.analyzer;
     }
@@ -190,7 +190,7 @@ class LevelImpl implements LevelManaged {
     @Override
     public InteractionManager getInteractionManager() {
         if (Objects.isNull(this.interactor)) {
-            return new InteractionManagerlImpl(this);
+            this.interactor = new InteractionManagerlImpl(this);
         }
         return this.interactor;
 
