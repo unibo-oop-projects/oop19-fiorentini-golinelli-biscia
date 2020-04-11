@@ -149,6 +149,9 @@ class LevelLoaderImpl implements LevelLoader {
         } catch (ParserConfigurationException | SAXException | IOException e) {
             e.printStackTrace();
             return Optional.empty();
+        } catch (IllegalArgumentException e) {
+            // xml file with not valid data
+            return Optional.empty();
         }
         return Optional.of(level);
     }

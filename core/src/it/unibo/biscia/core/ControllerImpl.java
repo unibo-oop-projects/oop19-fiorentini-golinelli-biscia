@@ -327,8 +327,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private final class Timer extends Thread {
-        private static final int MIN_TIMER_INTERVAL = 10;
-        private static final int MAX_TIMER_INTERVAL = 200;
+        private static final int MIN_TIMER_INTERVAL = 30;
+        private static final int MAX_TIMER_INTERVAL = 100;
         private volatile boolean stop;
         private final int interval;
 
