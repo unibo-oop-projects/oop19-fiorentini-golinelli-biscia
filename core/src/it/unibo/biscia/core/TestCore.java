@@ -121,7 +121,7 @@ public class TestCore {
             System.out.println("makeCasualFood over");
             level.addEntity(entityFactory.makeCasualFood(1));
             fail("expected error");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalStateException e) {
             // ok
             System.out.println(e);
         }
@@ -168,6 +168,7 @@ public class TestCore {
             pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
             fail("new diractabe on directable present");
         } catch (IllegalStateException e) {
+
             // ok
             System.out.println(e);
         }
@@ -207,6 +208,9 @@ public class TestCore {
     @Test
     public void testMovementType() {
         // TODO
+        MovementType m = it.unibo.biscia.core.MovementType.NONE;
+        // m.acceptDirection(entity, direction)
+        // m.move(entity, direction)
     }
 
     /**

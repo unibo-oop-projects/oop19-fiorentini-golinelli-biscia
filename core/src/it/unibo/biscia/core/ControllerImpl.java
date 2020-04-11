@@ -70,20 +70,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 System.getProperty("user.dir") + sep + ".." + sep + "core" + sep + "assets" + sep + "levels" + sep);
     }
 
-    /**
-     * make a new controller.
-     * 
-     * @param players       list of names of players, must be > 0, uniqueness and
-     *                      not empty or blank
-     * @param initialSpeed  speed to start, {@value MIN_SPEED} to
-     *                      {@value MAX_SPEED}, is the speed for all entities to
-     *                      move
-     * @param increaseSpeed if speed increase between levels
-     */
-    public ControllerImpl(final List<String> players, final int initialSpeed, final boolean increaseSpeed) {
-        this(players, Speed.values()[initialSpeed > 10 ? initialSpeed / 10 : initialSpeed], increaseSpeed);
-    }
-
     @Override
     public void move(final Player player, final Direction direction) {
         verifyIsStarted();
