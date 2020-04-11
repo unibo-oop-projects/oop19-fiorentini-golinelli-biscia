@@ -32,7 +32,7 @@ public class FileIOImpl implements FileIO {
      * This map's every {@code Class -> Function: String -> Class instance}. This is
      * made by the String to instance methods of certain classes, like
      * {@link Integer#valueOf(String)}. Supported classes are primitive classes and
-     * thei respective wrappers, enums and {@link LocalDate}.
+     * their respective wrappers, enums and {@link LocalDate}.
      * 
      */
     private final HashMap<Class<?>, Function<String, ?>> parser = new HashMap<>() {
@@ -65,6 +65,12 @@ public class FileIOImpl implements FileIO {
         throw new UnsupportedOperationException("Cannot parse string to " + param.getName());
     }
 
+    /**
+     * Opens in append mode a file named fileName. Files are stored in
+     * C:\Users\USERNAME\.prefs folder.
+     * 
+     * @param fileName
+     */
     public FileIOImpl(final String fileName) {
         prefs = Gdx.app.getPreferences(fileName);
     }
