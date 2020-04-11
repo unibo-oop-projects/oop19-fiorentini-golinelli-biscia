@@ -1,9 +1,9 @@
 package it.unibo.biscia.core;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -29,36 +29,36 @@ public class TestCore {
         final Level.LevelManaged cl = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
         final Level l = (Level) cl;
         final var analyzer = cl.getAnalyzer();
-        assertEquals(Level.MIN_COLS, cl.getCols(), "number of cols");
-        assertEquals(Level.MIN_ROWS, cl.getRows(), "number of rows");
+        assertEquals("number of cols", Level.MIN_COLS, cl.getCols());
+        assertEquals("number of rows", Level.MIN_ROWS, cl.getRows());
         // work compare from type converted from private interface to public interface?
-        assertEquals(l, cl, "Compare class and superclass");
-        assertEquals(cl.getCols() * cl.getRows(), cl.getCells().size(), "cell count");
-        assertEquals(cl.getCols() * cl.getRows(), analyzer.getFreeCells().size(), "full free cell count");
-        assertEquals(0, analyzer.getOccupiedCells().size(), "empty occupied cell count");
+        assertEquals("Compare class and superclass", l, cl);
+        assertEquals("cell count", cl.getCols() * cl.getRows(), cl.getCells().size());
+        assertEquals("full free cell count", cl.getCols() * cl.getRows(), analyzer.getFreeCells().size());
+        assertEquals("full free cell count", 0, analyzer.getOccupiedCells().size());
         // test for cell relations
-        assertEquals(l.getCell(1, 0), l.getSideCell(0, 0, Direction.RIGHT), "Right side");
-        assertEquals(l.getCell(0, 1), l.getSideCell(0, 0, Direction.DOWN), "Down side");
-        assertEquals(l.getCell(0, 0), l.getSideCell(1, 0, Direction.LEFT), "Left side");
-        assertEquals(l.getCell(0, 0), l.getSideCell(0, 1, Direction.UP), "Up fail");
-        assertEquals(l.getCell(l.getCols() - 1, 0), l.getSideCell(0, 0, Direction.LEFT), "Left to border side");
-        assertEquals(l.getCell(0, l.getRows() - 1), l.getSideCell(0, 0, Direction.UP), "Up to border side");
-        assertEquals(l.getCell(0, 0), l.getSideCell(l.getCols() - 1, 0, Direction.RIGHT), "Right to border side");
-        assertEquals(l.getCell(0, 0), l.getSideCell(0, l.getRows() - 1, Direction.DOWN), "Down to border side");
+        assertEquals("Right side", l.getCell(1, 0), l.getSideCell(0, 0, Direction.RIGHT));
+        assertEquals("Right side", l.getCell(0, 1), l.getSideCell(0, 0, Direction.DOWN));
+        assertEquals("Left side", l.getCell(0, 0), l.getSideCell(1, 0, Direction.LEFT));
+        assertEquals("Up fail", l.getCell(0, 0), l.getSideCell(0, 1, Direction.UP));
+        assertEquals("Left to border side", l.getCell(l.getCols() - 1, 0), l.getSideCell(0, 0, Direction.LEFT));
+        assertEquals("Up to border side", l.getCell(0, l.getRows() - 1), l.getSideCell(0, 0, Direction.UP));
+        assertEquals("Right to border side", l.getCell(0, 0), l.getSideCell(l.getCols() - 1, 0, Direction.RIGHT));
+        assertEquals("Down to border side", l.getCell(0, 0), l.getSideCell(0, l.getRows() - 1, Direction.DOWN));
         final Cell c = l.getCell(0, 0);
         Cell c1 = c;
         for (final var d : Direction.values()) {
             c1 = l.getSideCell(c1, d);
         }
-        assertEquals(c, c1, "Turn around side");
+        assertEquals("Turn around side", c, c1);
         for (int i = 0; i < l.getCols(); i++) {
             c1 = l.getSideCell(c1, Direction.LEFT);
         }
-        assertEquals(c, c1, "Side all columns");
+        assertEquals("Side all columns", c, c1);
         for (int i = 0; i < l.getRows(); i++) {
             c1 = l.getSideCell(c1, Direction.DOWN);
         }
-        assertEquals(c, c1, "Side all rows");
+        assertEquals("Side all rows", c, c1);
 
     }
 
@@ -73,13 +73,13 @@ public class TestCore {
             for (int r = 0; r < cols; r++) {
                 final Cell cell = new CellImpl(c, r);
                 assertTrue("Duplicate cell", l.add(cell));
-                assertEquals(c, cell.getCol(), "cell.getCol()");
-                assertEquals(r, cell.getRow(), "cell.getRow()");
-                assertEquals(new CellImpl(c, r), cell, "cell not equals");
-                assertEquals(new CellImpl(c, r).hashCode(), cell.hashCode(), "hashcode not equals");
+                assertEquals("cell.getCol()", c, cell.getCol());
+                assertEquals("cell.getRow()", r, cell.getRow());
+                assertEquals("cell not equals", new CellImpl(c, r), cell);
+                assertEquals("hashcode not equals", new CellImpl(c, r).hashCode(), cell.hashCode());
             }
         }
-        assertEquals(cols * cols, l.size(), "size of set");
+        assertEquals("size of set", cols * cols, l.size());
     }
 
     /**
@@ -96,25 +96,25 @@ public class TestCore {
         int occupies = (level.getCols() + level.getRows() - 2) * 2;
         int entityCount = 1;
         level.addEntity(entityFactory.makeEdge());
-        assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after edge");
-        assertEquals(level.getCells().size() - occupies, analyzer.getFreeCells().size(),
-                "numbers of free cells correct after edge");
+        assertEquals("numbers of entity not correct after edge", entityCount, level.getEntities().size());
+        assertEquals("numbers of free cells correct after edge", level.getCells().size() - occupies,
+                analyzer.getFreeCells().size());
         level.addEntity(entityFactory.makeLinearWall(level.getCell(1, 1), 1, Direction.DOWN));
         occupies++;
         entityCount++;
-        assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after single wall");
-        assertEquals(level.getCells().size() - occupies, analyzer.getFreeCells().size(),
-                "numbers of free cells correct after single wall");
+        assertEquals("numbers of entity not correct after single wall", entityCount, level.getEntities().size());
+        assertEquals("numbers of free cells correct after single wall", level.getCells().size() - occupies,
+                analyzer.getFreeCells().size());
         final int maxFood = level.getCells().size() - occupies;
         for (int i = 0; i < maxFood; i++) {
             System.out.println("makeCasualFood " + i);
             level.addEntity(entityFactory.makeCasualFood(1));
             occupies++;
             entityCount++;
-            assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after food");
-            assertEquals(level.getCells().size() - occupies, analyzer.getFreeCells().size(),
-                    "numbers of free cells correct");
-            assertEquals(occupies, analyzer.getOccupiedCells().size(), "numbers of occupied cells correct");
+            assertEquals("numbers of entity not correct after food", entityCount, level.getEntities().size());
+            assertEquals("numbers of free cells correct", level.getCells().size() - occupies,
+                    analyzer.getFreeCells().size());
+            assertEquals("numbers of occupied cells correct", occupies, analyzer.getOccupiedCells().size());
         }
         // now no space, to do error
         try {
@@ -131,7 +131,7 @@ public class TestCore {
             entityCount--;
             final int freeCells = analyzer.getFreeCells().size();
             level.removeEntity(level.getEntitiesManaged().get(0));
-            assertEquals(entityCount, level.getEntities().size(), "numbers of entity not correct after remove");
+            assertEquals("numbers of entity not correct after remove", entityCount, level.getEntities().size());
             assertTrue("cells feee not increased", freeCells < analyzer.getFreeCells().size());
             assertTrue("occupied cell not decreased", occupies > analyzer.getOccupiedCells().size());
             occupies = analyzer.getOccupiedCells().size();
@@ -159,7 +159,7 @@ public class TestCore {
 
         final String name = "prova";
         final Player.PlayerManaged pm = new PlayerImpl(name);
-        assertEquals(name, pm.getName(), "name");
+        assertEquals("name", name, pm.getName());
 
         pm.setDirectable(this.makeEntityFactory().makeBabySnake(false));
         assertFalse("Directable null", Objects.isNull(pm.getDirectable()));
@@ -172,15 +172,15 @@ public class TestCore {
             // ok
             System.out.println(e);
         }
-        assertEquals(Player.INITIAL_LIVES, pm.getLives(), "initial lives");
+        assertEquals("initial lives", Player.INITIAL_LIVES, pm.getLives());
         pm.addPoints(Player.POINTS_FOR_FOOD_ENERGY);
-        assertEquals(Player.POINTS_FOR_FOOD_ENERGY, pm.getPoints(), "points added");
+        assertEquals("points added", Player.POINTS_FOR_FOOD_ENERGY, pm.getPoints());
         final int points = pm.getPoints();
         pm.dead();
         assertTrue("Directable not null", Objects.isNull(pm.getDirectable()));
         assertTrue("Entity not null", Objects.isNull(pm.getDirectable()));
-        assertEquals(Player.INITIAL_LIVES - 1, pm.getLives(), "lives after dead");
-        assertEquals(Player.POINTS_FOR_DEAD + points, pm.getPoints(), "points after dead");
+        assertEquals("lives after dead", Player.INITIAL_LIVES - 1, pm.getLives());
+        assertEquals("points after dead", Player.POINTS_FOR_DEAD + points, pm.getPoints());
         try {
             pm.dead();
             fail("dead without directable");

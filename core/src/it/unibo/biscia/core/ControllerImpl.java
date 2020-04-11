@@ -71,6 +71,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     @Override
+    public void end() {
+        this.pause = true;
+        this.stopTimer();
+    }
+
+    @Override
     public void move(final Player player, final Direction direction) {
         verifyIsStarted();
         // accept command only out of pause
@@ -82,6 +88,20 @@ public final class ControllerImpl implements Controller, ActionObserver {
             synchronized (this.players) {
                 this.players.put(op.get(), Optional.of(direction));
             }
+        }
+    }
+
+    @Override
+    public void pauseAndResume() {
+        verifyIsStarted();
+        if (this.pause) {
+            this.pause = false;
+            this.stateSubject.notify(o -> o.gameResume());
+            this.startTimer();
+        } else {
+            this.pause = true;
+            this.stopTimer();
+            this.stateSubject.notify(o -> o.gamePause());
         }
     }
 
@@ -113,26 +133,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
             this.timer.stopTimer();
         }
 
-    }
-
-    @Override
-    public void pauseAndResume() {
-        verifyIsStarted();
-        if (this.pause) {
-            this.pause = false;
-            this.stateSubject.notify(o -> o.gameResume());
-            this.startTimer();
-        } else {
-            this.pause = true;
-            this.stopTimer();
-            this.stateSubject.notify(o -> o.gamePause());
-        }
-    }
-
-    @Override
-    public void end() {
-        this.pause = true;
-        this.stopTimer();
     }
 
     @Override
