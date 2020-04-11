@@ -10,7 +10,7 @@ buildscript {
         google()
     }
     dependencies {
-        
+        classpath 'junit:junit:4.12'
 
     }
 }
@@ -62,9 +62,6 @@ project(":core") {
         api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
         api "com.badlogicgames.ashley:ashley:$ashleyVersion"
         compile "de.golfgl.gdxcontrollerutils:gdx-controllerutils-scene2d:$cuversion"
-        testImplementation 'org.junit.jupiter:junit-jupiter-api:5.3.1'
-    	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.3.1'
-    	testCompileOnly 'junit:junit:4.12'
-		testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.3.1'
+    	compile 'junit:junit:4.12'
     }
 }
