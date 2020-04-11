@@ -40,12 +40,11 @@ public final class ControllerImpl implements Controller, ActionObserver {
     /**
      * make a new controller.
      * 
-     * @param players       list of names of players, must be > 0, uniqueness and
+     * @param players       list of names of players, must be &gt; 0, uniqueness and
      *                      not empty or blank
      * @param initialSpeed  speed to start, from enum
      * @param increaseSpeed if speed increase between levels
      */
-
     public ControllerImpl(final List<String> players, final Speed initialSpeed, final boolean increaseSpeed) {
         Objects.requireNonNull(initialSpeed);
         Objects.requireNonNull(players);

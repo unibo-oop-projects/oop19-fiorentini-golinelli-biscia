@@ -34,7 +34,7 @@ public interface Entity {
         /**
          * get the level contains entity.
          * 
-         * @return
+         * @return the level on which the entity is located
          */
         LevelManaged getLevel();
 
