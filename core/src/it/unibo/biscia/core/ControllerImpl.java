@@ -150,8 +150,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 .unmodifiableList(this.players.keySet().stream().map(p -> (Player) p).collect(Collectors.toList()));
     }
 
-    private Set<Entity.EntityManaged> addSnakeAndFood() {
-        final Set<Entity.EntityManaged> ret = new HashSet<>();
+    private Set<EntityManaged> addSnakeAndFood() {
+        final Set<EntityManaged> ret = new HashSet<>();
         this.players.forEach((p, s) -> {
             if (Objects.isNull(p.getEntity()) && p.getLives() > 0) {
 
@@ -169,7 +169,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         return ret;
     }
 
-    private Set<Entity.EntityManaged> prepareNewLevel(final Level.LevelManaged level) {
+    private Set<EntityManaged> prepareNewLevel(final Level.LevelManaged level) {
         this.level = level;
         this.intFodEnergy = 0;
         this.entityFactory = new EntityFactoryImpl(this.level);
@@ -238,7 +238,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private void clickTimer() {
-        final Map<Entity.EntityManaged.Movable.Directable, Direction> commands = new HashMap<>();
+        final Map<EntityManaged.Movable.Directable, Direction> commands = new HashMap<>();
         // make a list of command from players and reset previous command
         synchronized (this.players) {
             this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
@@ -281,7 +281,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         } else {
             if (!morto) {
                 if (this.level.getAnalyzer().getEatables().isEmpty()) {
-                    if (this.intFodEnergy < Entity.EntityManaged.Eatable.MAX_ENERGY) {
+                    if (this.intFodEnergy < EntityManaged.Eatable.MAX_ENERGY) {
                         // proseguo
                         addSnakeAndFood().forEach(e -> added.add(e));
                         sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(), added);

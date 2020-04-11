@@ -1,7 +1,6 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Entity.EntityManaged;
-import it.unibo.biscia.core.Entity.EntityManaged.Movable;
+import it.unibo.biscia.core.EntityManaged.Movable;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +17,7 @@ interface EntityFactory {
      *                command
      * @return a Directable entity
      */
-    Entity.EntityManaged.Movable.Directable makeBabySnake(boolean runEver);
+    EntityManaged.Movable.Directable makeBabySnake(boolean runEver);
 
     /**
      * make a snake with cells, energy and direction passed (for reprise after load
@@ -31,7 +30,7 @@ interface EntityFactory {
      *                  command
      * @return a Directable entity
      */
-    Entity.EntityManaged.Movable.Directable makeAdultSnake(List<Cell> cells, int energy, Optional<Direction> direction,
+    EntityManaged.Movable.Directable makeAdultSnake(List<Cell> cells, int energy, Optional<Direction> direction,
             boolean runEver);
 
     /**
@@ -40,7 +39,7 @@ interface EntityFactory {
      * @param energy energy of food
      * @return a new food
      */
-    Entity.EntityManaged.Eatable makeCasualFood(int energy);
+    EntityManaged.Eatable makeCasualFood(int energy);
 
     /**
      * make a wall around the level.

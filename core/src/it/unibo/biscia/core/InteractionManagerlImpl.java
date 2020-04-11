@@ -1,7 +1,5 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Entity.EntityManaged;
-
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,27 +24,27 @@ final class InteractionManagerlImpl implements InteractionManager {
         this.analyzer = coreLevel.getAnalyzer();
     }
 
-    private Set<Entity.EntityManaged> getIntersect(final Entity entity, final Set<Entity.EntityManaged> inter) {
+    private Set<EntityManaged> getIntersect(final Entity entity, final Set<EntityManaged> inter) {
         return inter.stream().filter(e -> !e.equals(entity))
                 .filter(e -> e.getCells().stream().filter(c -> entity.getCells().contains(c)).findAny().isPresent())
                 .collect(Collectors.toSet());
     }
 
-    private Set<Entity.EntityManaged> getIntersect(final Entity entity) {
+    private Set<EntityManaged> getIntersect(final Entity entity) {
         return getIntersect(entity, this.getEntityIntrsecated());
     }
 
-    private Set<Entity.EntityManaged> getEntityIntrsecated() {
+    private Set<EntityManaged> getEntityIntrsecated() {
         return this.coreLevel.getAnalyzer().getIntersecatedEntity().stream().collect(Collectors.toSet());
     }
 
-    private Stream<Entity.EntityManaged> filterForInterfaces(final Stream<Entity.EntityManaged> stream,
-            final Class<? extends Entity.EntityManaged> filters) {
+    private Stream<EntityManaged> filterForInterfaces(final Stream<EntityManaged> stream,
+            final Class<? extends EntityManaged> filters) {
         return stream.filter(e -> filters.isInstance(e));
     }
 
-    private Stream<Entity.EntityManaged> filterForInterfaces(final Stream<Entity.EntityManaged> entities,
-            final List<Class<? extends Entity.EntityManaged>> types) {
+    private Stream<EntityManaged> filterForInterfaces(final Stream<EntityManaged> entities,
+            final List<Class<? extends EntityManaged>> types) {
         var ret = entities;
         for (final var t : types) {
             ret = this.filterForInterfaces(ret, t);
@@ -54,12 +52,12 @@ final class InteractionManagerlImpl implements InteractionManager {
         return ret;
     }
 
-    private Stream<Entity.EntityManaged> filterForType(final Stream<Entity.EntityManaged> entities,
+    private Stream<EntityManaged> filterForType(final Stream<EntityManaged> entities,
             final EntityType type) {
         return entities.filter(e -> e.getType().equals(type));
     }
 
-    private Stream<Entity.EntityManaged> filterForType(final Stream<Entity.EntityManaged> entities,
+    private Stream<EntityManaged> filterForType(final Stream<EntityManaged> entities,
             final List<EntityType> types) {
         var ret = entities;
         for (final var t : types) {
@@ -68,7 +66,7 @@ final class InteractionManagerlImpl implements InteractionManager {
         return ret;
     }
 
-    private boolean detectEat(final Set<Entity.EntityManaged> inter) {
+    private boolean detectEat(final Set<EntityManaged> inter) {
         final int removed = this.removed.size();
         // determino le intersezioni col cibo di:
         // prima gli eater directable (ai mangiatori pilotati do' la precedenza)
@@ -76,19 +74,19 @@ final class InteractionManagerlImpl implements InteractionManager {
         // poi gli eater (tutti i mangiatori residui)
         // e alla fine tutti gli elementi, che non mangiano ma schiacciano (e quindi
         // distruggono( il cibo
-        final List<Class<? extends Entity.EntityManaged>> filters = new LinkedList<>(
-                Arrays.asList(Entity.EntityManaged.Eater.class, Entity.EntityManaged.Movable.class,
-                        Entity.EntityManaged.Movable.Directable.class));
+        final List<Class<? extends EntityManaged>> filters = new LinkedList<>(
+                Arrays.asList(EntityManaged.Eater.class, EntityManaged.Movable.class,
+                        EntityManaged.Movable.Directable.class));
         boolean exit = false;
         while (!exit) {
             this.filterForInterfaces(inter.stream(), filters).forEach(eater -> {
                 this.getIntersect(eater).stream().forEach(eatable -> {
-                    if (eatable.getType().equals(EntityType.FOOD) || eatable instanceof Entity.EntityManaged.Eatable) {
+                    if (eatable.getType().equals(EntityType.FOOD) || eatable instanceof EntityManaged.Eatable) {
                         this.removed.add(eatable);
                         this.coreLevel.removeEntity(eatable);
-                        if (eater instanceof Entity.EntityManaged.Eater) {
-                            final int energy = ((Entity.EntityManaged.Eatable) eatable).getEnergy();
-                            ((Entity.EntityManaged.Eater) eater).eat(energy);
+                        if (eater instanceof EntityManaged.Eater) {
+                            final int energy = ((EntityManaged.Eatable) eatable).getEnergy();
+                            ((EntityManaged.Eater) eater).eat(energy);
                             this.updated.add(eater);
                             this.eat.put(eater, energy + this.eat.getOrDefault(eater, 0));
                         }
@@ -120,7 +118,7 @@ final class InteractionManagerlImpl implements InteractionManager {
 
     }
 
-    private boolean detectDead(final Set<Entity.EntityManaged> inter) {
+    private boolean detectDead(final Set<EntityManaged> inter) {
         // in questo punto food ed eatable in genere son spariti, tutti gli scontri di
         // snake con la testa
         // portano alla morte singolarmente, quindi le eliminazioni le faccio alla fine
@@ -159,7 +157,7 @@ final class InteractionManagerlImpl implements InteractionManager {
 
     }
 
-    private boolean detectTrim(final Set<Entity.EntityManaged> inter) {
+    private boolean detectTrim(final Set<EntityManaged> inter) {
         // tutti i wall che intersecano degli snake (a questo punto non nella testa),
         // tagliamno via la parte di snake verso la coda
         boolean trimmed = false;
@@ -177,7 +175,7 @@ final class InteractionManagerlImpl implements InteractionManager {
         return trimmed;
     }
 
-    private boolean detectDestroy(final Set<Entity.EntityManaged> inter) {
+    private boolean detectDestroy(final Set<EntityManaged> inter) {
         // tutti i wall che intersecano altre cose (a questo punto altri wall) perdono
         // le celle che intersecano
         // verifico le celle soggette prima poi le elimino, così le elimino da antrambi
@@ -223,24 +221,24 @@ final class InteractionManagerlImpl implements InteractionManager {
         return this.updated;
     }
 
-    private Set<Entity.EntityManaged.Movable> moveAllMoveable(
-            final Map<Entity.EntityManaged.Movable.Directable, Direction> commands) {
+    private Set<EntityManaged.Movable> moveAllMoveable(
+            final Map<EntityManaged.Movable.Directable, Direction> commands) {
         // set direction to directable elements
         commands.forEach((entity, direction) -> {
-            if (entity instanceof Entity.EntityManaged.Movable.Directable) {
-                ((Entity.EntityManaged.Movable.Directable) entity).setDirection(Optional.of(direction));
+            if (entity instanceof EntityManaged.Movable.Directable) {
+                ((EntityManaged.Movable.Directable) entity).setDirection(Optional.of(direction));
             }
         });
         return this.analyzer.getMovables().stream().filter(m -> m.getDirection().isPresent()).filter(m -> m.move())
                 .collect(Collectors.toSet());
     }
 
-    private Set<Entity.EntityManaged.Eater> growAllEater() {
+    private Set<EntityManaged.Eater> growAllEater() {
         return this.analyzer.getEater().stream().filter(e -> e.grow()).collect(Collectors.toSet());
     }
 
     @Override
-    public boolean performMovement(final Map<Entity.EntityManaged.Movable.Directable, Direction> commands) {
+    public boolean performMovement(final Map<EntityManaged.Movable.Directable, Direction> commands) {
         this.eat.clear();
         this.removed.clear();
         this.updated.clear();
@@ -251,7 +249,7 @@ final class InteractionManagerlImpl implements InteractionManager {
         if (this.updated.isEmpty()) {
             return false;
         }
-        Set<Entity.EntityManaged> inter = this.getEntityIntrsecated();
+        Set<EntityManaged> inter = this.getEntityIntrsecated();
         // se non ci sono intersezioni esco con true
         if (inter.isEmpty()) {
             return true;

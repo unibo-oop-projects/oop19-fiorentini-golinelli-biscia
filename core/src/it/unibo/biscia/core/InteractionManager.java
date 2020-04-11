@@ -5,7 +5,7 @@ import java.util.Set;
 
 interface InteractionManager {
 
-    boolean performMovement(Map<Entity.EntityManaged.Movable.Directable, Direction> commands);
+    boolean performMovement(Map<EntityManaged.Movable.Directable, Direction> commands);
 
     /**
      * list of eat on last movement.

@@ -1,6 +1,6 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.Entity.EntityManaged.Movable;
+import it.unibo.biscia.core.EntityManaged.Movable;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -17,7 +17,7 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
     }
 
     @Override
-    public List<Entity.EntityManaged> getIntersecatedEntity() {
+    public List<EntityManaged> getIntersecatedEntity() {
         return this.entitiesOnCells(this.getIntersectionsCells()).stream().collect(Collectors.toList());
     }
 
@@ -40,16 +40,15 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
     }
 
     @Override
-    public List<Entity.EntityManaged> entitiesOnCells(final List<Cell> cells) {
+    public List<EntityManaged> entitiesOnCells(final List<Cell> cells) {
         return Collections.unmodifiableList(
                 cells.stream().flatMap(c -> this.entitiesOnCell(c).stream()).distinct().collect(Collectors.toList()));
     }
 
     @Override
-    public final List<Entity.EntityManaged> entitiesOnCell(final Cell cell) {
-        return Collections.unmodifiableList(this.level.getEntities().stream()
-                .filter(e -> e instanceof Entity.EntityManaged).map(e -> (Entity.EntityManaged) e)
-                .filter(e -> e.getCells().contains(cell)).collect(Collectors.toList()));
+    public final List<EntityManaged> entitiesOnCell(final Cell cell) {
+        return Collections.unmodifiableList(this.level.getEntities().stream().filter(e -> e instanceof EntityManaged)
+                .map(e -> (EntityManaged) e).filter(e -> e.getCells().contains(cell)).collect(Collectors.toList()));
     }
 
     @Override
@@ -66,15 +65,15 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
     }
 
     @Override
-    public final List<Entity.EntityManaged.Eatable> getEatables() {
-        return this.level.getEntities().stream().filter(e -> e instanceof Entity.EntityManaged.Eatable)
-                .map(e -> (Entity.EntityManaged.Eatable) e).collect(Collectors.toList());
+    public final List<EntityManaged.Eatable> getEatables() {
+        return this.level.getEntities().stream().filter(e -> e instanceof EntityManaged.Eatable)
+                .map(e -> (EntityManaged.Eatable) e).collect(Collectors.toList());
     }
 
     @Override
-    public List<Entity.EntityManaged.Eater> getEater() {
-        return this.level.getEntities().stream().filter(e -> e instanceof Entity.EntityManaged.Eater)
-                .map(e -> (Entity.EntityManaged.Eater) e).collect(Collectors.toList());
+    public List<EntityManaged.Eater> getEater() {
+        return this.level.getEntities().stream().filter(e -> e instanceof EntityManaged.Eater)
+                .map(e -> (EntityManaged.Eater) e).collect(Collectors.toList());
     }
 
     @Override
@@ -125,15 +124,15 @@ class LevelAnalyzerImpl implements it.unibo.biscia.core.LevelAnalyzer {
 
     @Override
     public List<Movable> getMovables() {
-        return this.level.getEntities().stream().filter(e -> e instanceof Entity.EntityManaged.Movable)
-                .map(e -> (Entity.EntityManaged.Movable) e).collect(Collectors.toList());
+        return this.level.getEntities().stream().filter(e -> e instanceof EntityManaged.Movable)
+                .map(e -> (EntityManaged.Movable) e).collect(Collectors.toList());
 
     }
 
     @Override
-    public List<Entity.EntityManaged.Movable.Directable> getDirectables() {
-        return this.getMovables().stream().filter(e -> e instanceof Entity.EntityManaged.Movable.Directable)
-                .map(e -> (Entity.EntityManaged.Movable.Directable) e).collect(Collectors.toList());
+    public List<EntityManaged.Movable.Directable> getDirectables() {
+        return this.getMovables().stream().filter(e -> e instanceof EntityManaged.Movable.Directable)
+                .map(e -> (EntityManaged.Movable.Directable) e).collect(Collectors.toList());
     }
 
     @Override

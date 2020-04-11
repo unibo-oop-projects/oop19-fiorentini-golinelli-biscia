@@ -142,7 +142,7 @@ class LevelLoaderImpl implements LevelLoader {
             if (this.getAttrbuteIntegerValue(document.getDocumentElement(), "edge").orElse(0) == 1) {
                 level.addEntity(factory.makeEdge());
             }
-            List<Entity.EntityManaged> walls;
+            List<EntityManaged> walls;
             walls = this.getWallNodes(factory, level, document);
             walls.forEach(w -> level.addEntity(w));
 
@@ -156,10 +156,10 @@ class LevelLoaderImpl implements LevelLoader {
         return Optional.of(level);
     }
 
-    private List<Entity.EntityManaged> getWallNodes(final EntityFactory entityFactory, final Level.LevelManaged level,
+    private List<EntityManaged> getWallNodes(final EntityFactory entityFactory, final Level.LevelManaged level,
             final Document document) {
 
-        final List<Entity.EntityManaged> ret = new LinkedList<>();
+        final List<EntityManaged> ret = new LinkedList<>();
         for (final LevelLoader.WallType wallType : LevelLoader.WallType.values()) {
             final List<Node> walls = this.getChild(document.getDocumentElement(),
                     wallType.name().substring(0, 1).toUpperCase(Locale.getDefault())

@@ -90,15 +90,15 @@ enum MovementType {
      * @param direction
      * @return
      */
-    MovementEffect move(final Entity.EntityManaged.Movable entity, final Direction direction) {
+    MovementEffect move(final EntityManaged.Movable entity, final Direction direction) {
         final List<Cell> newCells = strategy.move(entity.getLevel(), entity.getCells(), direction);
 
         final boolean crash = entity.getLevel().getEntities().stream()
                 // exclude itself
                 .filter(e -> !entity.equals(e))
                 // allow eater eat food
-                .filter(e -> !(entity instanceof Entity.EntityManaged.Eater
-                        && e instanceof Entity.EntityManaged.Eatable))
+                .filter(e -> !(entity instanceof EntityManaged.Eater
+                        && e instanceof EntityManaged.Eatable))
                 // map to list o cells
                 .flatMap(e -> e.getCells().stream()).distinct()
                 // .filter(c -> !entity.getCells().contains(c))
@@ -158,7 +158,7 @@ enum MovementType {
         };
     }
 
-    boolean acceptDirection(final Entity.EntityManaged.Movable entity, final Optional<Direction> direction) {
+    boolean acceptDirection(final EntityManaged.Movable entity, final Optional<Direction> direction) {
         if (!this.move) {
             return false;
         }

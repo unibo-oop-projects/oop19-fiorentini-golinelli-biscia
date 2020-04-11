@@ -9,7 +9,7 @@ class PlayerImpl implements PlayerManaged {
     private final String name;
     private int lives = Player.INITIAL_LIVES;
     private int points;
-    private Optional<Entity.EntityManaged.Movable.Directable> directable = Optional.empty();
+    private Optional<EntityManaged.Movable.Directable> directable = Optional.empty();
 
     /**
      * simple constructor by name.
@@ -63,7 +63,7 @@ class PlayerImpl implements PlayerManaged {
     }
 
     @Override
-    public void setDirectable(final Entity.EntityManaged.Movable.Directable directable) {
+    public void setDirectable(final EntityManaged.Movable.Directable directable) {
         if (this.lives <= 0) {
             throw new IllegalStateException();
         }
@@ -79,7 +79,7 @@ class PlayerImpl implements PlayerManaged {
     }
 
     @Override
-    public Entity.EntityManaged.Movable.Directable getDirectable() {
+    public EntityManaged.Movable.Directable getDirectable() {
         if (this.directable.isEmpty()) {
             return null;
         }

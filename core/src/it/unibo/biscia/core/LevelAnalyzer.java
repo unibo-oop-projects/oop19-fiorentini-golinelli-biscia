@@ -10,23 +10,23 @@ interface LevelAnalyzer {
 
     List<Cell> getIntersectionsCells();
 
-    List<Entity.EntityManaged> getIntersecatedEntity();
+    List<EntityManaged> getIntersecatedEntity();
 
-    List<Entity.EntityManaged.Eatable> getEatables();
+    List<EntityManaged.Eatable> getEatables();
 
-    List<Entity.EntityManaged.Eater> getEater();
+    List<EntityManaged.Eater> getEater();
 
-    List<Entity.EntityManaged.Movable> getMovables();
+    List<EntityManaged.Movable> getMovables();
 
-    List<Entity.EntityManaged.Movable.Directable> getDirectables();
+    List<EntityManaged.Movable.Directable> getDirectables();
 
     List<Entity> getEntityOfType(EntityType entityType);
 
     List<Cell> getOccupiedCells();
 
-    List<Entity.EntityManaged> entitiesOnCell(Cell cell);
+    List<EntityManaged> entitiesOnCell(Cell cell);
 
-    List<Entity.EntityManaged> entitiesOnCells(List<Cell> cells);
+    List<EntityManaged> entitiesOnCells(List<Cell> cells);
 
     List<Cell> getFreeCells();
 
