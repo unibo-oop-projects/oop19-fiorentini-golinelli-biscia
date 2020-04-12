@@ -74,9 +74,8 @@ class LevelLoaderImpl implements LevelLoader {
             return;
         }
         level.addEntity(entityFactory.makeEdge());
-        final var analyzer = level.getAnalyzer();
         final Random random = new Random();
-        int wallsCount = analyzer.getEntityOfType(EntityType.WALL).size();
+        int wallsCount = Levels.getEntityOfType(level, EntityType.WALL).size();
         while (wallsCount < level.getCardinal() * 2) {
             int cols;
             int rows;
@@ -93,7 +92,7 @@ class LevelLoaderImpl implements LevelLoader {
                 break;
             }
 
-            final List<Cell> freeCells = analyzer.getFreeCells();
+            final List<Cell> freeCells = Levels.getFreeCells(level);
             if (freeCells.isEmpty()) {
                 break;
             }
@@ -102,7 +101,7 @@ class LevelLoaderImpl implements LevelLoader {
             List<Cell> area = Arrays.asList(freeCells.get(random.nextInt(freeCells.size())));
             for (int i = 0; i < 10; i++) {
                 area = level.getArea(freeCells.get(random.nextInt(freeCells.size())), cols, rows);
-                if (analyzer.entitiesOnCells(area).isEmpty()) {
+                if (Levels.entitiesOnCells(level, area).isEmpty()) {
                     ok = true;
                     break;
                 }

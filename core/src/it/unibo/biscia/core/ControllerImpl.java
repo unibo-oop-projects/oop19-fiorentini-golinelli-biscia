@@ -221,8 +221,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     private void clickTimer() {
         // perform movement and detect interactions
-        final InteractionManager interactionManager = this.level.getInteractionManager();
-        if (!interactionManager.performMovement(this.actHarv.getCommands())) {
+        final InteractionManager interactionManager = new InteractionManagerlImpl();
+        if (!interactionManager.performMovement(this.level, this.actHarv.getCommands())) {
             // nothing happened
             return;
         }
@@ -387,7 +387,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 playersUpdates.addAll(mod);
             }
             playersUpdates.addAll(this.getPlayerTrimmed(players, trimmed));
-            if (!eated && level.getAnalyzer().getEntityOfType(EntityType.FOOD).isEmpty()) {
+            if (!eated && Levels.getEntityOfType(level, EntityType.FOOD).isEmpty()) {
                 eated = true;
             }
             // non è successo niente (non morto non mangiato)
@@ -402,7 +402,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                 if (!death) {
                     this.removed.addAll(removed);
                     this.updated.addAll(updated);
-                    if (level.getAnalyzer().getEatables().isEmpty()) {
+                    if (Levels.getEatables(level).isEmpty()) {
                         if (maxFoodCreatedEnergy < EntityManaged.Eatable.MAX_ENERGY) {
                             // proseguo
                             this.addFood = true;

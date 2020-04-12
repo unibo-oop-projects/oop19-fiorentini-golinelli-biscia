@@ -52,20 +52,4 @@ interface LevelManaged extends Level {
      * @param entity entity to remove
      */
     void removeEntity(EntityManaged entity);
-
-    /**
-     * the specialized interface that expose method for analyze this level.
-     * 
-     * @return a level analyzer
-     */
-    LevelAnalyzer getAnalyzer();
-
-    /**
-     * the specialized interface that expose method for moveing entity ad manage his
-     * interactions.
-     * 
-     * @return a manager of interactions
-     */
-
-    InteractionManager getInteractionManager();
 }

@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 final class EntityFactoryImpl implements EntityFactory {
 
     private final LevelManaged level;
-    private final LevelAnalyzer analyzer;
 
     private abstract class Entity implements it.unibo.biscia.core.EntityManaged {
         private final List<Cell> cells;
@@ -180,8 +179,7 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     private final class Snake extends EntityFactoryImpl.Directable
-            implements it.unibo.biscia.core.EntityManaged.Eater,
-            it.unibo.biscia.core.EntityManaged.Movable.Directable {
+            implements it.unibo.biscia.core.EntityManaged.Eater, it.unibo.biscia.core.EntityManaged.Movable.Directable {
         private static final int INITIAL_SIZE = 2;
         private int increaseLength;
         private Cell lastCellBeforeMovement;
@@ -249,7 +247,7 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     private Cell getCasualFreeCell() {
-        final List<Cell> occ = level.getAnalyzer().getOccupiedCells();
+        final List<Cell> occ = Levels.getOccupiedCells(level);
         if (occ.size() == this.level.getCols() * this.level.getRows()) {
             throw new IllegalStateException();
         }
@@ -263,14 +261,13 @@ final class EntityFactoryImpl implements EntityFactory {
 
     EntityFactoryImpl(final LevelManaged level) {
         this.level = level;
-        this.analyzer = level.getAnalyzer();
 
     }
 
     @Override
     public it.unibo.biscia.core.EntityManaged.Movable.Directable makeBabySnake(final boolean runEver) {
         Direction direction;
-        switch (this.level.getAnalyzer().getDirectables().size()) {
+        switch (Levels.getDirectables(level).size()) {
         case 0:
             direction = Direction.RIGHT;
             break;
@@ -286,7 +283,7 @@ final class EntityFactoryImpl implements EntityFactory {
         default:
             direction = Direction.values()[new Random().nextInt(Direction.values().length)];
         }
-        return makeAdultSnake(Arrays.asList(this.analyzer.getNewSnakePosition()), 0,
+        return makeAdultSnake(Arrays.asList(Levels.getNewSnakePosition(level)), 0,
                 runEver ? Optional.of(direction) : Optional.empty(), runEver);
     }
 
@@ -325,8 +322,8 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     @Override
-    public it.unibo.biscia.core.EntityManaged.Movable makeMovableWall(final List<Cell> cells,
-            final Direction direction, final MovementType movementType, final int movementInterval) {
+    public it.unibo.biscia.core.EntityManaged.Movable makeMovableWall(final List<Cell> cells, final Direction direction,
+            final MovementType movementType, final int movementInterval) {
         return new WallMobile(cells, Optional.of(direction), movementInterval, movementType);
     }
 
