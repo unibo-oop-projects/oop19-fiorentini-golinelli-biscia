@@ -1,7 +1,6 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.Biscia;
-import it.unibo.biscia.view.actors.UI.ActionOverLabel;
 import it.unibo.biscia.view.managers.AssetManagerDecoratorImpl;
 import it.unibo.biscia.view.managers.SkinManager;
 
@@ -28,7 +27,6 @@ public abstract class AbstractScreenImpl extends ScreenAdapter implements Abstra
     private final Biscia biscia;
     private final AssetManagerDecoratorImpl manager;
     private final Skin skin;
-    private final ActionOverLabel backLabel;
     // a stage made for menu with keyboard handle: if you type the Key ENTER the
     // stage will fire a click event on the button highlithed.
     private final ControllerMenuStage stage;
@@ -77,7 +75,6 @@ public abstract class AbstractScreenImpl extends ScreenAdapter implements Abstra
         multiplexer.addProcessor(stage);
         Gdx.input.setInputProcessor(multiplexer);
         this.skin = this.manager.get(SkinManager.MAIN.getPath(), Skin.class);
-        this.backLabel = new ActionOverLabel("<- Back", skin, null);
     }
 
     @Override
@@ -109,6 +106,9 @@ public abstract class AbstractScreenImpl extends ScreenAdapter implements Abstra
     @Override
     public abstract void show();
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void render(final float delta) {
         // refresh the stage
@@ -122,6 +122,9 @@ public abstract class AbstractScreenImpl extends ScreenAdapter implements Abstra
         this.dispose();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void dispose() {
         // clear the stage and release all his resources.

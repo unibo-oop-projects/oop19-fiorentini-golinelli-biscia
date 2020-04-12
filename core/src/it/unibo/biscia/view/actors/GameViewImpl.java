@@ -19,6 +19,10 @@ public class GameViewImpl implements GameView {
     private final EntityCrew entityCrew;
     private Pair<Float, Float> position;
 
+    /**
+     * It creates a new GameViewImpl.
+     * 
+     */
     public GameViewImpl() {
         OrthographicCamera camera = new OrthographicCamera();
         camera.setToOrtho(true, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());

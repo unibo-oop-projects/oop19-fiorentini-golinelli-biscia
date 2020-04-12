@@ -3,6 +3,7 @@ package it.unibo.biscia.view.utils;
 import it.unibo.biscia.core.Direction;
 import it.unibo.biscia.core.Player;
 import it.unibo.biscia.events.ActionObserver;
+import it.unibo.biscia.events.ActionSubject;
 import it.unibo.biscia.events.GenericEventSubject;
 
 import com.badlogic.gdx.Input.Keys;
@@ -16,6 +17,14 @@ import com.badlogic.gdx.Input.Keys;
  */
 public class PlayerOneProcessor extends PlayerProcessorImpl {
 
+    /**
+     * It creates a new Player Processor for player one.
+     * 
+     * @param player        the player
+     * @param actionSubject the {@link ActionSubject} for notifying events.
+     * 
+     * @see PlayerProcessorImpl
+     */
     public PlayerOneProcessor(final Player player, final GenericEventSubject<ActionObserver> actionSubject) {
         super(player, actionSubject);
     }

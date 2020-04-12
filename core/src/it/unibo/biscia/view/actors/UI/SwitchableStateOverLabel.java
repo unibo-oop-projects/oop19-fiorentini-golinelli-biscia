@@ -23,6 +23,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
  */
 public abstract class SwitchableStateOverLabel<T> extends StateOverLabel<T> implements Switchable {
 
+    /**
+     * SwitchableStateOverLabel default constructor.
+     * 
+     * @param initialData initial state's data
+     * @param skin        the label's skin
+     */
     public SwitchableStateOverLabel(final T initialData, final Skin skin) {
         super(initialData, skin);
         this.addListener(new InputListener() {

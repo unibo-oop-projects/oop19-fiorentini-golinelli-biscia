@@ -17,6 +17,12 @@ public class LeaderboardImpl implements Leaderboard {
 
     private final FileIO fileIO;
 
+    /**
+     * Opens or creates in append mode the "leaderboard" file.
+     * 
+     * @see FileIO
+     * @see FileIOImpl
+     */
     public LeaderboardImpl() {
         this.fileIO = new FileIOImpl("Leaderboard");
     }

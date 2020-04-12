@@ -25,6 +25,9 @@ public class IntOverLabel extends SwitchableStateOverLabel<Integer> {
         this.maxValue = maxValue;
     }
 
+    /**
+     * Increment it's Int state.
+     */
     @Override
     public void setPrevious() {
         if (getCurrentStateValue() > minValue) {
@@ -32,6 +35,9 @@ public class IntOverLabel extends SwitchableStateOverLabel<Integer> {
         }
     }
 
+    /**
+     * Decrement it's Int state.
+     */
     @Override
     public void setNext() {
         if (getCurrentStateValue() < maxValue) {

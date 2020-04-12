@@ -35,6 +35,9 @@ public class MainMenu extends AbstractScreenImpl {
     private Table table;
     private final Label warning;
 
+    /**
+     * It creates the MainMenuScreen.
+     */
     public MainMenu() {
         this.buttons = new ArrayList<>();
         this.logo = new Label("Biscia", new LabelStyle() {
@@ -88,6 +91,7 @@ public class MainMenu extends AbstractScreenImpl {
         String firstPlayer = settingsIO.getNamePlayer1().getSecond();
         String secondPlayer = settingsIO.getNamePlayer2().getSecond();
         if (numberOfPlayers == 2 && firstPlayer.equals(secondPlayer)) {
+            // TODO: questo potrebbe essere spostato nella schermata delle impostazioni
             this.warning.setText("not unique player's names");
         } else {
             it.unibo.biscia.view.screens.Game gameView = new it.unibo.biscia.view.screens.Game(

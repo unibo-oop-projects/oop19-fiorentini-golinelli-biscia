@@ -69,7 +69,7 @@ public class FileIOImpl implements FileIO {
      * Opens in append mode a file named fileName. Files are stored in
      * C:\Users\USERNAME\.prefs folder.
      * 
-     * @param fileName
+     * @param fileName the file's name
      */
     public FileIOImpl(final String fileName) {
         prefs = Gdx.app.getPreferences(fileName);

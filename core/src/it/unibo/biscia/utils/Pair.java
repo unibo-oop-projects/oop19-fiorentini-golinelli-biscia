@@ -11,15 +11,31 @@ public class Pair<X, Y> {
     private X first;
     private Y second;
 
+    /**
+     * It creates a new Pair.
+     * 
+     * @param first  the first value
+     * @param second the second value
+     */
     public Pair(final X first, final Y second) {
         this.first = first;
         this.second = second;
     }
 
+    /**
+     * get the first value.
+     * 
+     * @return the first value
+     */
     public final X getFirst() {
         return first;
     }
 
+    /**
+     * get the second value.
+     * 
+     * @return the second value
+     */
     public final Y getSecond() {
         return second;
     }
@@ -44,7 +60,7 @@ public class Pair<X, Y> {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        Pair other = (Pair) obj;
+        Pair<?, ?> other = (Pair<?, ?>) obj;
         if (first == null) {
             if (other.first != null) {
                 return false;

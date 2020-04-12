@@ -72,6 +72,12 @@ public class Game extends AbstractScreenImpl implements View {
     private final boolean music;
     private final boolean sounds;
 
+    /**
+     * A new Game Instance.
+     * 
+     * @param music  if the music should be turned on or off
+     * @param sounds if the sounds should be turned on or off
+     */
     public Game(final boolean music, final boolean sounds) {
         this.actionSubject = new GenericEventSubjectImpl<>();
         this.players = new HashMap<>();

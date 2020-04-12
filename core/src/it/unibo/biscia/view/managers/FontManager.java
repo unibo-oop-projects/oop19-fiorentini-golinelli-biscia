@@ -27,6 +27,11 @@ public final class FontManager {
             this.size = size;
         }
 
+        /**
+         * get the font's size.
+         * 
+         * @return the size of the font
+         */
         public int getSize() {
             return size;
         }

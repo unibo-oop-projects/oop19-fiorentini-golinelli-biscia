@@ -20,6 +20,12 @@ public class SettingsIOImpl implements SettingsIO {
 
     private final FileIO fileIO;
 
+    /**
+     * Creates or open the "Settings"file.
+     * 
+     * @see FileIO
+     * @see FileIOImpl
+     */
     public SettingsIOImpl() {
         this.fileIO = new FileIOImpl("Settings");
     }
