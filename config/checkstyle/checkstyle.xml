@@ -83,9 +83,6 @@
       <property name="severity" value="info"/>
     </module>
     <module name="UpperEll"/>
-    <module name="MissingJavadocMethod">
-      <property name="scope" value="public"/>
-    </module>
   </module>
   <module name="SuppressionFilter">
     <property name="file" value="${config_loc}/suppressions.xml"/>
