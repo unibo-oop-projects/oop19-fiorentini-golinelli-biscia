@@ -8,7 +8,6 @@ interface MovementStrategy {
     /**
      * perform a movement on list of cells.
      * 
-     * @param level     space available for movement
      * @param cells     list of cells to move
      * @param direction direction of movement
      * @return the new list of cells moved

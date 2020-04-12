@@ -73,7 +73,7 @@ interface EntityFactory {
      * @param direction        direction to move
      * @param movementType     movement type
      * @param movementInterval step interval from a movmemnt and next
-     * @return
+     * @return a wall with move possibility
      */
     Movable makeMovableWall(List<SmartCell> cells, Direction direction, MovementType movementType,
             int movementInterval);

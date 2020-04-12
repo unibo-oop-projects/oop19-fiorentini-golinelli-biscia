@@ -11,6 +11,8 @@ class PlayerImpl implements PlayerManaged {
 
     /**
      * simple constructor by name.
+     * 
+     * @param name name of player
      */
     PlayerImpl(final String name) {
         this.name = name;

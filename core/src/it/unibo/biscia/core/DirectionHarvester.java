@@ -18,6 +18,9 @@ interface DirectionHarvester {
 
     /**
      * called for adding a player direction to command collection.
+     * 
+     * @param directable entity to command
+     * @param direction  direction of command
      */
     void setDirection(EntityManaged.Movable.Directable directable, Direction direction);
 

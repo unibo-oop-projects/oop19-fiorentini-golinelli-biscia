@@ -81,12 +81,11 @@ enum MovementType {
     }
 
     /**
-     * apply the movement to list of cell.
+     * apply the movement to entity.
      * 
-     * @param level
-     * @param cells     list of cells
-     * @param direction
-     * @return
+     * @param entity    entity to move
+     * @param direction direction of movement
+     * @return result of movement
      */
     MovementEffect move(final EntityManaged.Movable entity, final Direction direction) {
         final List<SmartCell> newCells = strategy.move(entity.getSmartCells(), direction);

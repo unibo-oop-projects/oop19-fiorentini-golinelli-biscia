@@ -15,9 +15,8 @@ final class CellImpl implements SmartCell {
     /**
      * basic constructor.
      * 
-     * @param level level over is this cell
-     * @param col   positive column index of cell
-     * @param row   positive row index of cell
+     * @param col positive column index of cell
+     * @param row positive row index of cell
      */
     CellImpl(final int col, final int row) {
         if (col < 0 || row < 0) {
@@ -37,7 +36,7 @@ final class CellImpl implements SmartCell {
     }
 
     /**
-     * basic constructor.
+     * constructor with levelo for better smart implementation.
      * 
      * @param level level over is this cell
      * @param col   positive column index of cell

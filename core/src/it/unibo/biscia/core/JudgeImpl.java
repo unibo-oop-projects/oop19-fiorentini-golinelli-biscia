@@ -7,12 +7,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Map<Entity, Integer> eat, Map<Entity, Integer> trimmed, Set<Entity> removed.
- * Set<Entity> updated;
- * 
- *
- */
 final class JudgeImpl implements Judge {
     private final Set<PlayerManaged> playersUpdates = new HashSet<>();
     private final Set<Entity> removed = new HashSet<>();
@@ -45,6 +39,7 @@ final class JudgeImpl implements Judge {
                 .collect(Collectors.toSet());
     }
 
+    @Override
     public void judges(final int maxFoodCreatedEnergy, final LevelManaged level, final List<PlayerManaged> players,
             final Map<Entity, Integer> eat, final Map<Entity, Integer> trimmed, final Set<Entity> removed,
             final Set<Entity> updated) {
