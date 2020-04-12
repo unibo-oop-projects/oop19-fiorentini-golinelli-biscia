@@ -25,6 +25,15 @@ public class EntityActor extends Actor {
     private final float height;
     private final ShapeRenderer shapeRenderer;
 
+    /**
+     * Creates an Entity, drawing a square for every {@link Entity#getCells()}.
+     * 
+     * @param entity        the Entity to draw
+     * @param width         width of the square
+     * @param height        height of the square
+     * @param color         color of the square
+     * @param shapeRenderer the shape render instance to draw the cells
+     */
     public EntityActor(final Entity entity, final float width, final float height, final Color color,
             final ShapeRenderer shapeRenderer) {
         this.entity = entity;
@@ -39,7 +48,7 @@ public class EntityActor extends Actor {
         this.shapeRenderer.setColor(this.color);
         Vector2 stageCoords = this.getParent().localToStageCoordinates(new Vector2(this.getX(), this.getY()));
         // TODO: questo potrebbe migliorare e usi una copyOnWriteArrayList lato core obv
-        for (Cell c : new ArrayList<>(entity.getCells())) {
+        for (final Cell c : new ArrayList<>(entity.getCells())) {
             this.shapeRenderer.rect(c.getCol() * width + stageCoords.x, c.getRow() * height + stageCoords.y, width,
                     height);
         }

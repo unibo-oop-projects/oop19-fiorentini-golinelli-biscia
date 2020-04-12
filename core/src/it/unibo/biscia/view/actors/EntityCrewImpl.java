@@ -16,8 +16,8 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Group;
 
 /**
- * Implementation of {@link EntityCrew}. Colors
- * {@link EntityCrewImpl#entitiesColors}
+ * Implementation of {@link EntityCrew}. Colors of entities are provided by
+ * {@link EntityCrewImpl#entitiesColors}.
  * 
  */
 public class EntityCrewImpl extends Group implements EntityCrew {
@@ -38,6 +38,9 @@ public class EntityCrewImpl extends Group implements EntityCrew {
         }
     };
 
+    /**
+     * It creates a new EntityCrewImpl.
+     */
     public EntityCrewImpl() {
         this.shapeRenderer = new ShapeRenderer();
         this.entitesActors = new HashMap<>();

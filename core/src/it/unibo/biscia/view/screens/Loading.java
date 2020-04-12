@@ -24,6 +24,10 @@ public final class Loading extends ScreenAdapter {
     private final AssetManagerDecoratorImpl manager;
     private final Stage stage;
 
+    /**
+     * It creates the Loading Screen. It automatically loads a
+     * {@link FontManager#ARCADE} font and then everything else.
+     */
     public Loading() {
         this.biscia = (Biscia) Gdx.app.getApplicationListener();
         this.manager = biscia.getAssetManager();

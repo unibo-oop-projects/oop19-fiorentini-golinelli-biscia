@@ -51,6 +51,9 @@ public final class Biscia extends Game {
 
     private final AssetManagerDecoratorImpl manager;
 
+    /**
+     * It creates a new Biscia instance with its AssetManagerDecorator instance.
+     */
     public Biscia() {
         this.manager = new AssetManagerDecoratorImpl();
     }
@@ -76,6 +79,11 @@ public final class Biscia extends Game {
         this.manager.dispose();
     }
 
+    /**
+     * get an asset manager instance.
+     * 
+     * @return the asset manager
+     */
     public AssetManagerDecoratorImpl getAssetManager() {
         return manager;
     }

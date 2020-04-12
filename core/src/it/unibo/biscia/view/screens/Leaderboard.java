@@ -14,11 +14,14 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
  *
  */
 public class Leaderboard extends AbstractScreenImpl {
-    private final static int PADDING = 6;
+    private static final int PADDING = 6;
     private final Table table;
     private final it.unibo.biscia.utils.fileIO.leaderboard.Leaderboard leaderboard;
     private final ActionOverLabel backLabel;
 
+    /**
+     * A new Leaderboard screen.
+     */
     public Leaderboard() {
         this.table = new Table();
         this.leaderboard = new LeaderboardImpl();

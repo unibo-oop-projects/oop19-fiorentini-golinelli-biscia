@@ -20,6 +20,9 @@ import com.badlogic.gdx.utils.ObjectMap;
  */
 public final class AssetManagerDecoratorImpl extends AssetManager implements AssetManagerDecorator {
 
+    /**
+     * Creates an AssetManagerDecorator.
+     */
     public AssetManagerDecoratorImpl() {
         super();
         // set loaders for .ttf files (True Type fonts)

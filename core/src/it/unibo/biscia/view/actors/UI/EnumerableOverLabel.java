@@ -11,7 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
  * @param <T> the Enum's type.
  */
 public class EnumerableOverLabel<T extends Enum<T>> extends SwitchableStateOverLabel<T> {
-    private List<T> values;
+    private final List<T> values;
     private int iterator;
 
     /**

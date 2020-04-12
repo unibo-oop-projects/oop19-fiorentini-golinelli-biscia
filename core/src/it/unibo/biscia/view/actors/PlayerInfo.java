@@ -9,8 +9,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 
 /**
  * This Actor takes care of displaying {@link Player} informations. Infos are
- * displayed by 3 labels containing respectively {@link Player#getName()}
- * {@link Player#getLives()} and {@link Player#getPoints()}.
+ * displayed by 3 {@link Label}s containing respectively
+ * {@link Player#getName()} {@link Player#getLives()} and
+ * {@link Player#getPoints()}.
  *
  */
 public class PlayerInfo extends Table {
@@ -19,6 +20,12 @@ public class PlayerInfo extends Table {
     private final Label playerLives;
     private final Label playerPoints;
 
+    /**
+     * It cerates a new PlayerInfo.
+     * 
+     * @param player the player
+     * @param skin   the skin of the {@link Label}
+     */
     public PlayerInfo(final Player player, final Skin skin) {
         this.playerName = new Label(player.getName(), skin);
         this.playerLives = new Label(String.valueOf(player.getLives()), skin);

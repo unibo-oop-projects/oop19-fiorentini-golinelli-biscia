@@ -34,6 +34,9 @@ public class Settings extends AbstractScreenImpl {
     private final int padding = 6;
     private final SettingsIO settingsIO;
 
+    /**
+     * Creates the settings screen.
+     */
     public Settings() {
         this.settingsIO = new SettingsIOImpl();
         this.titleLabel = new OverLabel("Settings", getSkin());

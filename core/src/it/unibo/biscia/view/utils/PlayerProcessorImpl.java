@@ -3,6 +3,7 @@ package it.unibo.biscia.view.utils;
 import it.unibo.biscia.core.Direction;
 import it.unibo.biscia.core.Player;
 import it.unibo.biscia.events.ActionObserver;
+import it.unibo.biscia.events.ActionSubject;
 import it.unibo.biscia.events.GenericEventSubject;
 
 import com.badlogic.gdx.InputAdapter;
@@ -21,6 +22,12 @@ public abstract class PlayerProcessorImpl extends InputAdapter implements Player
     private final Player player;
     private final GenericEventSubject<ActionObserver> actionSubject;
 
+    /**
+     * PlayerProcessorImpl default constructor.
+     * 
+     * @param player        the player
+     * @param actionSubject the {@link ActionSubject} for notifying events.
+     */
     public PlayerProcessorImpl(final Player player, final GenericEventSubject<ActionObserver> actionSubject) {
         this.player = player;
         this.actionSubject = actionSubject;

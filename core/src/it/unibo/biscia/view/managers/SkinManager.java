@@ -31,10 +31,20 @@ public final class SkinManager {
             this.resources = resources;
         }
 
+        /**
+         * get all resources linked to the skin asset.
+         * 
+         * @return a {@link List} of {@link Asset}
+         */
         public List<Asset<?>> getResources() {
             return Collections.unmodifiableList(resources);
         }
 
+        /**
+         * get the Atlas file path.
+         * 
+         * @return the atlas file path
+         */
         public String getAtlasPath() {
             return atlasPath;
         }
