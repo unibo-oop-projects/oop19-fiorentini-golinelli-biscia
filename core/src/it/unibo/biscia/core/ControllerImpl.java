@@ -5,15 +5,13 @@ import it.unibo.biscia.events.GenericEventSubject;
 import it.unibo.biscia.events.GenericEventSubjectImpl;
 import it.unibo.biscia.events.StateObserver;
 
-import java.security.InvalidParameterException;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -29,12 +27,14 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private volatile boolean pause = true;
     private boolean started;
     private boolean gameOver;
-    private final Map<PlayerManaged, Optional<Direction>> players = new LinkedHashMap<>();
+    private final List<PlayerManaged> players;
     private Timer timer;
     private final LevelLoader levelLoader;
     private LevelManaged level;
     private EntityFactory entityFactory;
     private int intFodEnergy;
+
+    private final DirectionHarvesterImpl actHarv;
 
     /**
      * make a new controller.
@@ -57,11 +57,11 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (players.stream().filter(s -> s.isEmpty() || s.isBlank()).count() > 0) {
             throw new IllegalArgumentException("absent player name");
         }
-
+        this.players = new ArrayList<PlayerManaged>(players.size());
         for (final String name : players) {
-            this.players.put(new PlayerImpl(name), Optional.empty());
+            this.players.add(new PlayerImpl(name));
         }
-
+        this.actHarv = new DirectionHarvesterImpl();
         this.increaseSpeed = increaseSpeed;
         final String sep = System.getProperty("file.separator");
         this.levelLoader = new LevelLoaderImpl(
@@ -79,19 +79,19 @@ public final class ControllerImpl implements Controller, ActionObserver {
         verifyIsStarted();
         // accept command only out of pause
         if (!this.pause) {
-            final Optional<PlayerManaged> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
-            if (op.isEmpty()) {
-                throw new InvalidParameterException();
+            if (!this.players.contains(player)) {
+                throw new IllegalArgumentException();
             }
-            synchronized (this.players) {
-                this.players.put(op.get(), Optional.of(direction));
-            }
+            var plm = this.players.get(this.players.indexOf(player));
+            this.actHarv.setDirection(plm.getDirectable(), direction);
         }
     }
 
     @Override
     public void pauseAndResume() {
         verifyIsStarted();
+        // reset eventuals commands harvested
+        this.actHarv.getCommands();
         if (this.pause) {
             this.pause = false;
             this.stateSubject.notify(o -> o.gameResume());
@@ -145,13 +145,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     @Override
     public List<Player> getPlayers() {
-        return Collections
-                .unmodifiableList(this.players.keySet().stream().map(p -> (Player) p).collect(Collectors.toList()));
+        return Collections.unmodifiableList(this.players.stream().map(p -> (Player) p).collect(Collectors.toList()));
     }
 
     private Set<EntityManaged> addSnakeAndFood() {
         final Set<EntityManaged> ret = new HashSet<>();
-        this.players.forEach((p, s) -> {
+        this.players.forEach(p -> {
             if (Objects.isNull(p.getEntity()) && p.getLives() > 0) {
 
                 p.setDirectable(this.entityFactory.makeBabySnake(!this.speed.equals(Speed.STATIC)));
@@ -172,7 +171,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.level = level;
         this.intFodEnergy = 0;
         this.entityFactory = new EntityFactoryImpl(this.level);
-        this.players.keySet().forEach(p -> p.setDirectable(null));
+        this.players.forEach(p -> p.setDirectable(null));
         return addSnakeAndFood();
     }
 
@@ -210,22 +209,22 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private void sendNewLevelMessage() {
         this.stopTimer();
         this.stateSubject.notify(o -> o.newLevel((Level) this.level));
-        sendPlayerMessages(this.players.keySet());
+        sendPlayerMessages(this.players.stream().collect(Collectors.toSet()));
     }
 
     private Set<PlayerManaged> getPlayerEat(final Map<Entity, Integer> eat) {
-        return this.players.keySet().stream().filter(p -> eat.keySet().contains(p.getEntity()))
+        return this.players.stream().filter(p -> eat.keySet().contains(p.getEntity()))
                 .peek(p -> p.addPoints(eat.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY))
                 .collect(Collectors.toSet());
     }
 
     private Set<PlayerManaged> getPlayerDead(final Set<Entity> dead) {
-        return this.players.keySet().stream().filter(p -> dead.contains(p.getEntity())).peek(p -> p.dead())
+        return this.players.stream().filter(p -> dead.contains(p.getEntity())).peek(p -> p.dead())
                 .collect(Collectors.toSet());
     }
 
     private Set<PlayerManaged> getPlayerTrimmed(final Map<Entity, Integer> trimmed) {
-        return this.players.keySet().stream().filter(p -> trimmed.keySet().contains(p.getEntity()))
+        return this.players.stream().filter(p -> trimmed.keySet().contains(p.getEntity()))
                 .peek(p -> p.addPoints(trimmed.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY * -1))
                 .collect(Collectors.toSet());
     }
@@ -237,17 +236,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private void clickTimer() {
-        final Map<EntityManaged.Movable.Directable, Direction> commands = new HashMap<>();
-        // make a list of command from players and reset previous command
-        synchronized (this.players) {
-            this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
-                    .filter(e -> !Objects.isNull(e.getKey().getDirectable()))
-                    .peek(e -> commands.put(e.getKey().getDirectable(), e.getValue().get()))
-                    .forEach(e -> e.setValue(Optional.empty()));
-        }
         // perform movement and detect interactions
         final InteractionManager interactionManager = this.level.getInteractionManager();
-        if (!interactionManager.performMovement(commands)) {
+        if (!interactionManager.performMovement(this.actHarv.getCommands())) {
             return;
         }
 
@@ -271,8 +262,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
         // non è successo niente (non morto non mangiato)
         // prosegui (non morto, mangiato ma non finito il cibo)
         // reset livello (morto ma non finite le vite)
-        // nuovo livello (non morto, mangiato e finitoil cibo)
-        // gameover (morto e finite le vite
+        // nuovo livello (non morto, mangiato e finito il cibo)
+        // gameover (morto e finite le vite)
         final Set<Entity> added = new HashSet<>();
         if (!(mangiato || morto)) {
             sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(), added);
@@ -297,7 +288,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     }
                 }
             } else {
-                if (this.players.keySet().stream().filter(p -> p.getLives() == 0).findAny().isPresent()) {
+                if (this.players.stream().filter(p -> p.getLives() == 0).findAny().isPresent()) {
                     // gameover
                     this.gameOver = true;
                     this.stopTimer();
@@ -356,6 +347,71 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     e.printStackTrace();
                 }
             }
+        }
+    }
+
+    private final class DirectionHarvesterImpl {
+        private final Map<EntityManaged.Movable.Directable, Direction> commands = new LinkedHashMap<>();
+
+        public Map<EntityManaged.Movable.Directable, Direction> getCommands() {
+            synchronized (this.commands) {
+                var ret = Collections.unmodifiableMap(this.commands.entrySet().stream()
+                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+                this.commands.clear();
+                return ret;
+            }
+
+        }
+
+        public void setDirection(EntityManaged.Movable.Directable directable, Direction direction) {
+            Objects.requireNonNull(directable);
+            Objects.requireNonNull(direction);
+            synchronized (this.commands) {
+                this.commands.put(directable, direction);
+            }
+        }
+
+    }
+
+    /**
+     * Map<Entity, Integer> eat, Map<Entity, Integer> trimmed, Set<Entity> removed,
+     * Set<Entity> updated;
+     * 
+     *
+     */
+    private final class JudgeImpl {
+
+        void judges(LevelManaged level, Set<PlayerManaged> players, Map<Entity, Integer> eat,
+                Map<Entity, Integer> trimmed, Set<Entity> removed, Set<Entity> updated) {
+
+        }
+
+        public Set<Entity> getRemoved() {
+
+        }
+
+        public Set<Entity> getUpdated() {
+
+        }
+
+        public Set<PlayerManaged> getPlayersUpdates() {
+
+        }
+
+        public boolean isGameOver() {
+
+        }
+
+        public boolean isNextLevel() {
+
+        }
+
+        public boolean isResetLevel() {
+
+        }
+
+        public boolean addFood() {
+
         }
     }
 }
