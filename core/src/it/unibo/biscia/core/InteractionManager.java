@@ -5,7 +5,14 @@ import java.util.Set;
 
 interface InteractionManager {
 
-    boolean performMovement(LevelManaged Level, Map<EntityManaged.Movable.Directable, Direction> commands);
+    /**
+     * apply the movement and commands on level passed
+     * 
+     * @param level    level to move
+     * @param commands command to apply
+     * @return true if any change is performed
+     */
+    boolean performMovement(LevelManaged level, Map<EntityManaged.Movable.Directable, Direction> commands);
 
     /**
      * list of eat on last movement.

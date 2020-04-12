@@ -91,7 +91,7 @@ enum MovementType {
     MovementEffect move(final EntityManaged.Movable entity, final Direction direction) {
         final List<SmartCell> newCells = strategy.move(entity.getSmartCells(), direction);
 
-        final boolean crash = newCells.stream().flatMap(lc -> lc.ContainedEntities().stream())
+        final boolean crash = newCells.stream().flatMap(lc -> lc.getContainedEntities().stream())
                 // exclude itself
                 .filter(e -> !entity.equals(e))
                 // allow eater eat food

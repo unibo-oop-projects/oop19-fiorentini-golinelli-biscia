@@ -57,7 +57,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (players.stream().filter(s -> s.isEmpty() || s.isBlank()).count() > 0) {
             throw new IllegalArgumentException("absent player name");
         }
-        this.players = new ArrayList<PlayerManaged>(players.size());
+        this.players = new ArrayList<>(players.size());
         for (final String name : players) {
             this.players.add(new PlayerImpl(name));
         }
@@ -83,7 +83,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
             if (!this.players.contains(player)) {
                 throw new IllegalArgumentException();
             }
-            var plm = this.players.get(this.players.indexOf(player));
+            final var plm = this.players.get(this.players.indexOf(player));
             this.actHarv.setDirection(plm.getDirectable(), direction);
         }
     }
@@ -238,12 +238,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
             sendEntityMessages(judge.getRemoved(), judge.getUpdated(), added);
             sendPlayerMessages(judge.getPlayersUpdates());
             break;
-        case RESET:
+        case RESTART_LEVEL:
             this.stopTimer();
             this.prepareNewLevel(this.levelLoader.getLevel(this.level.getCardinal()));
             this.sendNewLevelMessage();
             break;
-        case NEXT:
+        case NEXT_LEVEL:
             this.stopTimer();
             this.increaseSpeed();
             sendEntityMessages(judge.getRemoved(), judge.getUpdated(), Collections.emptySet());
@@ -310,7 +310,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
         public Map<EntityManaged.Movable.Directable, Direction> getCommands() {
             synchronized (this.commands) {
-                var ret = Collections.unmodifiableMap(this.commands.entrySet().stream()
+                final var ret = Collections.unmodifiableMap(this.commands.entrySet().stream()
                         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
                 this.commands.clear();
                 return ret;
@@ -318,7 +318,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
         }
 
-        public void setDirection(EntityManaged.Movable.Directable directable, Direction direction) {
+        public void setDirection(final EntityManaged.Movable.Directable directable, final Direction direction) {
             Objects.requireNonNull(directable);
             Objects.requireNonNull(direction);
             synchronized (this.commands) {
@@ -328,17 +328,13 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     }
 
-    private enum GameState {
-        CONTINUE, RESET, NEXT, GAMEOVER;
-    }
-
     /**
      * Map<Entity, Integer> eat, Map<Entity, Integer> trimmed, Set<Entity> removed,
      * Set<Entity> updated;
      * 
      *
      */
-    private final class JudgeImpl {
+    private final class JudgeImpl implements Judge {
         private final Set<PlayerManaged> playersUpdates = new HashSet<>();
         private final Set<Entity> removed = new HashSet<>();
         private final Set<Entity> updated = new HashSet<>();
@@ -371,7 +367,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                     .collect(Collectors.toSet());
         }
 
-        void judges(final int maxFoodCreatedEnergy, final LevelManaged level, final List<PlayerManaged> players,
+        private void judges(final int maxFoodCreatedEnergy, final LevelManaged level, final List<PlayerManaged> players,
                 final Map<Entity, Integer> eat, final Map<Entity, Integer> trimmed, final Set<Entity> removed,
                 final Set<Entity> updated) {
             resetChanges();
@@ -408,7 +404,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                             this.addFood = true;
                         } else {
                             // nuovo livello
-                            this.state = GameState.NEXT;
+                            this.state = GameState.NEXT_LEVEL;
                         }
                     }
                 } else {
@@ -418,7 +414,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
                         this.updated.addAll(updated);
                     } else {
                         // ricomincio il livello
-                        this.state = GameState.RESET;
+                        this.state = GameState.RESTART_LEVEL;
                     }
                 }
             }
@@ -429,6 +425,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
          * 
          * @return removed entity set
          */
+        @Override
         public Set<Entity> getRemoved() {
             return Collections.unmodifiableSet(this.removed);
         }
@@ -438,6 +435,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
          * 
          * @return updated entity set
          */
+        @Override
         public Set<Entity> getUpdated() {
             return Collections.unmodifiableSet(this.updated);
         }
@@ -447,10 +445,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
          * 
          * @return updated playerset
          */
+        @Override
         public Set<PlayerManaged> getPlayersUpdates() {
             return Collections.unmodifiableSet(this.playersUpdates);
         }
 
+        @Override
         public GameState getState() {
             return this.state;
         }
@@ -460,6 +460,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
          * 
          * @return true if level need new food
          */
+        @Override
         public boolean addFood() {
             if (this.getState().equals(GameState.CONTINUE)) {
                 return this.addFood;

@@ -86,7 +86,7 @@ final class CellImpl implements SmartCell {
     }
 
     @Override
-    public SmartCell geSideCell(Direction direction) {
+    public SmartCell geSideCell(final Direction direction) {
         if (Objects.isNull(this.level)) {
             int col = this.getCol() + direction.getStepCol();
             int row = this.getRow() + direction.getStepRow();
@@ -102,7 +102,7 @@ final class CellImpl implements SmartCell {
     }
 
     @Override
-    public Set<EntityManaged> ContainedEntities() {
+    public Set<EntityManaged> getContainedEntities() {
         if (Objects.isNull(this.level)) {
             return Collections.emptySet();
         }
