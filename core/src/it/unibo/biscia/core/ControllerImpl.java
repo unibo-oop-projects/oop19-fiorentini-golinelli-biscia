@@ -33,8 +33,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private LevelManaged level;
     private EntityFactory entityFactory;
     private int intFodEnergy;
-
     private final DirectionHarvesterImpl actHarv;
+    private final JudgeImpl judge;
 
     /**
      * make a new controller.
@@ -62,6 +62,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
             this.players.add(new PlayerImpl(name));
         }
         this.actHarv = new DirectionHarvesterImpl();
+        this.judge = new JudgeImpl();
         this.increaseSpeed = increaseSpeed;
         final String sep = System.getProperty("file.separator");
         this.levelLoader = new LevelLoaderImpl(
@@ -212,23 +213,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         sendPlayerMessages(this.players.stream().collect(Collectors.toSet()));
     }
 
-    private Set<PlayerManaged> getPlayerEat(final Map<Entity, Integer> eat) {
-        return this.players.stream().filter(p -> eat.keySet().contains(p.getEntity()))
-                .peek(p -> p.addPoints(eat.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY))
-                .collect(Collectors.toSet());
-    }
-
-    private Set<PlayerManaged> getPlayerDead(final Set<Entity> dead) {
-        return this.players.stream().filter(p -> dead.contains(p.getEntity())).peek(p -> p.dead())
-                .collect(Collectors.toSet());
-    }
-
-    private Set<PlayerManaged> getPlayerTrimmed(final Map<Entity, Integer> trimmed) {
-        return this.players.stream().filter(p -> trimmed.keySet().contains(p.getEntity()))
-                .peek(p -> p.addPoints(trimmed.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY * -1))
-                .collect(Collectors.toSet());
-    }
-
     private void increaseSpeed() {
         if (this.increaseSpeed && this.speed != Controller.Speed.MAX) {
             this.speed = Controller.Speed.values()[this.speed.ordinal() + 1];
@@ -239,69 +223,40 @@ public final class ControllerImpl implements Controller, ActionObserver {
         // perform movement and detect interactions
         final InteractionManager interactionManager = this.level.getInteractionManager();
         if (!interactionManager.performMovement(this.actHarv.getCommands())) {
+            // nothing happened
             return;
         }
-
         // analyze interaction and progress of game
-        final Set<PlayerManaged> playersUpdates = new HashSet<>();
-        Set<PlayerManaged> mod;
-        mod = this.getPlayerEat(interactionManager.getEat());
-        boolean mangiato = !mod.isEmpty();
-        if (mangiato) {
-            playersUpdates.addAll(mod);
-        }
-        mod = this.getPlayerDead(interactionManager.getRemoved());
-        final boolean morto = !mod.isEmpty();
-        if (morto) {
-            playersUpdates.addAll(mod);
-        }
-        playersUpdates.addAll(this.getPlayerTrimmed(interactionManager.getTrimmed()));
-        if (!mangiato && this.level.getAnalyzer().getEntityOfType(EntityType.FOOD).isEmpty()) {
-            mangiato = true;
-        }
-        // non è successo niente (non morto non mangiato)
-        // prosegui (non morto, mangiato ma non finito il cibo)
-        // reset livello (morto ma non finite le vite)
-        // nuovo livello (non morto, mangiato e finito il cibo)
-        // gameover (morto e finite le vite)
-        final Set<Entity> added = new HashSet<>();
-        if (!(mangiato || morto)) {
-            sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(), added);
-            sendPlayerMessages(playersUpdates);
-        } else {
-            if (!morto) {
-                if (this.level.getAnalyzer().getEatables().isEmpty()) {
-                    if (this.intFodEnergy < EntityManaged.Eatable.MAX_ENERGY) {
-                        // proseguo
-                        addSnakeAndFood().forEach(e -> added.add(e));
-                        sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(), added);
-                        sendPlayerMessages(playersUpdates);
-                    } else {
-                        // nuovo livello
-                        this.stopTimer();
-                        this.increaseSpeed();
-                        sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(),
-                                Collections.emptySet());
-                        this.prepareNewLevel(this.levelLoader.getNextLevel(this.level));
-                        this.sendNewLevelMessage();
-
-                    }
-                }
-            } else {
-                if (this.players.stream().filter(p -> p.getLives() == 0).findAny().isPresent()) {
-                    // gameover
-                    this.gameOver = true;
-                    this.stopTimer();
-                    sendEntityMessages(Collections.emptySet(), interactionManager.getUpdated(), Collections.emptySet());
-                    sendPlayerMessages(playersUpdates);
-                    this.stateSubject.notify(o -> o.gameOver());
-                } else {
-                    // reset livello
-                    this.stopTimer();
-                    this.prepareNewLevel(this.levelLoader.getLevel(this.level.getCardinal()));
-                    this.sendNewLevelMessage();
-                }
+        this.judge.judges(this.intFodEnergy, this.level, this.players, interactionManager.getEat(),
+                interactionManager.getTrimmed(), interactionManager.getRemoved(), interactionManager.getUpdated());
+        switch (judge.getState()) {
+        case CONTINUE:
+            final Set<Entity> added = new HashSet<>();
+            if (judge.addFood()) {
+                addSnakeAndFood().forEach(e -> added.add(e));
             }
+            sendEntityMessages(judge.getRemoved(), judge.getUpdated(), added);
+            sendPlayerMessages(judge.getPlayersUpdates());
+            break;
+        case RESET:
+            this.stopTimer();
+            this.prepareNewLevel(this.levelLoader.getLevel(this.level.getCardinal()));
+            this.sendNewLevelMessage();
+            break;
+        case NEXT:
+            this.stopTimer();
+            this.increaseSpeed();
+            sendEntityMessages(judge.getRemoved(), judge.getUpdated(), Collections.emptySet());
+            this.prepareNewLevel(this.levelLoader.getNextLevel(this.level));
+            this.sendNewLevelMessage();
+            break;
+        case GAMEOVER:
+            this.gameOver = true;
+            this.stopTimer();
+            sendEntityMessages(Collections.emptySet(), judge.getUpdated(), Collections.emptySet());
+            sendPlayerMessages(judge.getPlayersUpdates());
+            this.stateSubject.notify(o -> o.gameOver());
+            break;
         }
     }
 
@@ -373,4 +328,143 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     }
 
+    private enum GameState {
+        CONTINUE, RESET, NEXT, GAMEOVER;
+    }
+
+    /**
+     * Map<Entity, Integer> eat, Map<Entity, Integer> trimmed, Set<Entity> removed,
+     * Set<Entity> updated;
+     * 
+     *
+     */
+    private final class JudgeImpl {
+        private final Set<PlayerManaged> playersUpdates = new HashSet<>();
+        private final Set<Entity> removed = new HashSet<>();
+        private final Set<Entity> updated = new HashSet<>();
+        private GameState state = GameState.CONTINUE;
+        private boolean addFood;
+
+        private void resetChanges() {
+            this.removed.clear();
+            this.updated.clear();
+            this.playersUpdates.clear();
+            this.state = GameState.CONTINUE;
+            addFood = false;
+        }
+
+        private Set<PlayerManaged> getPlayerEat(final List<PlayerManaged> players, final Map<Entity, Integer> eat) {
+            return players.stream().filter(p -> eat.keySet().contains(p.getEntity()))
+                    .peek(p -> p.addPoints(eat.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY))
+                    .collect(Collectors.toSet());
+        }
+
+        private Set<PlayerManaged> getPlayerDead(final List<PlayerManaged> players, final Set<Entity> dead) {
+            return players.stream().filter(p -> dead.contains(p.getEntity())).peek(p -> p.dead())
+                    .collect(Collectors.toSet());
+        }
+
+        private Set<PlayerManaged> getPlayerTrimmed(final List<PlayerManaged> players,
+                final Map<Entity, Integer> trimmed) {
+            return players.stream().filter(p -> trimmed.keySet().contains(p.getEntity()))
+                    .peek(p -> p.addPoints(trimmed.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY * -1))
+                    .collect(Collectors.toSet());
+        }
+
+        void judges(final int maxFoodCreatedEnergy, final LevelManaged level, final List<PlayerManaged> players,
+                final Map<Entity, Integer> eat, final Map<Entity, Integer> trimmed, final Set<Entity> removed,
+                final Set<Entity> updated) {
+            resetChanges();
+            Set<PlayerManaged> mod;
+            mod = this.getPlayerEat(players, eat);
+            boolean eated = !mod.isEmpty();
+            if (eated) {
+                playersUpdates.addAll(mod);
+            }
+            mod = this.getPlayerDead(players, removed);
+            final boolean death = !mod.isEmpty();
+            if (death) {
+                playersUpdates.addAll(mod);
+            }
+            playersUpdates.addAll(this.getPlayerTrimmed(players, trimmed));
+            if (!eated && level.getAnalyzer().getEntityOfType(EntityType.FOOD).isEmpty()) {
+                eated = true;
+            }
+            // non è successo niente (non morto non mangiato)
+            // prosegui (non morto, mangiato ma non finito il cibo)
+            // reset livello (morto ma non finite le vite)
+            // nuovo livello (non morto, mangiato e finito il cibo)
+            // gameover (morto e finite le vite)
+            if (!(eated || death)) {
+                this.removed.addAll(removed);
+                this.updated.addAll(updated);
+            } else {
+                if (!death) {
+                    this.removed.addAll(removed);
+                    this.updated.addAll(updated);
+                    if (level.getAnalyzer().getEatables().isEmpty()) {
+                        if (maxFoodCreatedEnergy < EntityManaged.Eatable.MAX_ENERGY) {
+                            // proseguo
+                            this.addFood = true;
+                        } else {
+                            // nuovo livello
+                            this.state = GameState.NEXT;
+                        }
+                    }
+                } else {
+                    if (players.stream().filter(p -> p.getLives() == 0).findAny().isPresent()) {
+                        // gameover
+                        this.state = GameState.GAMEOVER;
+                        this.updated.addAll(updated);
+                    } else {
+                        // ricomincio il livello
+                        this.state = GameState.RESET;
+                    }
+                }
+            }
+        }
+
+        /**
+         * all entities removed at last judgement
+         * 
+         * @return removed entity set
+         */
+        public Set<Entity> getRemoved() {
+            return Collections.unmodifiableSet(this.removed);
+        }
+
+        /**
+         * all entities at updated last judgement
+         * 
+         * @return updated entity set
+         */
+        public Set<Entity> getUpdated() {
+            return Collections.unmodifiableSet(this.updated);
+        }
+
+        /**
+         * all players updated at last judgement
+         * 
+         * @return updated playerset
+         */
+        public Set<PlayerManaged> getPlayersUpdates() {
+            return Collections.unmodifiableSet(this.playersUpdates);
+        }
+
+        public GameState getState() {
+            return this.state;
+        }
+
+        /**
+         * true if the level continues and does not contain food
+         * 
+         * @return true if level need new food
+         */
+        public boolean addFood() {
+            if (this.getState().equals(GameState.CONTINUE)) {
+                return this.addFood;
+            }
+            return false;
+        }
+    }
 }
