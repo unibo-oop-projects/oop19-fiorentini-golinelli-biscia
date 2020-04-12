@@ -371,5 +371,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
             }
         }
 
-    }    }
+    }
+
 }
