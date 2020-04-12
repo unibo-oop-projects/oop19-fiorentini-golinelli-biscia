@@ -29,6 +29,11 @@ interface Judge {
      */
     Set<PlayerManaged> getPlayersUpdates();
 
+    /**
+     * the state of game after last judgment, for progress or back or gameover
+     * 
+     * @return the state of game
+     */
     GameState getState();
 
     /**
