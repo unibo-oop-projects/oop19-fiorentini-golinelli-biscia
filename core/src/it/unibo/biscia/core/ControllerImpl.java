@@ -371,47 +371,5 @@ public final class ControllerImpl implements Controller, ActionObserver {
             }
         }
 
-    }
-
-    /**
-     * Map<Entity, Integer> eat, Map<Entity, Integer> trimmed, Set<Entity> removed,
-     * Set<Entity> updated;
-     * 
-     *
-     */
-    private final class JudgeImpl {
-
-        void judges(LevelManaged level, Set<PlayerManaged> players, Map<Entity, Integer> eat,
-                Map<Entity, Integer> trimmed, Set<Entity> removed, Set<Entity> updated) {
-
-        }
-
-        public Set<Entity> getRemoved() {
-
-        }
-
-        public Set<Entity> getUpdated() {
-
-        }
-
-        public Set<PlayerManaged> getPlayersUpdates() {
-
-        }
-
-        public boolean isGameOver() {
-
-        }
-
-        public boolean isNextLevel() {
-
-        }
-
-        public boolean isResetLevel() {
-
-        }
-
-        public boolean addFood() {
-
-        }
-    }
+    }    }
 }
