@@ -1,7 +1,5 @@
 package it.unibo.biscia.core;
 
-import it.unibo.biscia.core.EntityManaged.Movable.Directable;
-
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
