@@ -13,5 +13,5 @@ interface MovementStrategy {
      * @param direction direction of movement
      * @return the new list of cells moved
      */
-    List<Cell> move(Level level, List<Cell> cells, Direction direction);
+    List<SmartCell> move(List<SmartCell> cells, Direction direction);
 }

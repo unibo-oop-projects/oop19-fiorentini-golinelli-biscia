@@ -68,17 +68,15 @@ enum MovementType {
         this.stopAfterMove = stopAfter;
         if (this.move) {
             if (slither) {
-                this.strategy = (Level level, List<Cell> cells, Direction direction) -> IntStream.range(0, cells.size())
-                        .mapToObj(i -> (Cell) (i == 0 ? level.getCell(cells.get(0).getCol() + direction.getStepCol(),
-                                cells.get(0).getRow() + direction.getStepRow()) : cells.get(i - 1)))
+                this.strategy = (List<SmartCell> cells, Direction direction) -> IntStream.range(0, cells.size())
+                        .mapToObj(i -> (SmartCell) (i == 0 ? cells.get(0).geSideCell(direction) : cells.get(i - 1)))
                         .collect(Collectors.toList());
             } else {
-                this.strategy = (Level level, List<Cell> cells, Direction direction) -> cells.stream().map(cell -> level
-                        .getCell(cell.getCol() + direction.getStepCol(), cell.getRow() + direction.getStepRow()))
-                        .collect(Collectors.toList());
+                this.strategy = (List<SmartCell> cells, Direction direction) -> cells.stream()
+                        .map(cell -> cell.geSideCell(direction)).collect(Collectors.toList());
             }
         } else {
-            this.strategy = (Level level, List<Cell> cells, Direction direction) -> cells;
+            this.strategy = (List<SmartCell> cells, Direction direction) -> cells;
         }
     }
 
@@ -91,14 +89,13 @@ enum MovementType {
      * @return
      */
     MovementEffect move(final EntityManaged.Movable entity, final Direction direction) {
-        final List<Cell> newCells = strategy.move(entity.getLevel(), entity.getCells(), direction);
+        final List<SmartCell> newCells = strategy.move(entity.getSmartCells(), direction);
 
-        final boolean crash = entity.getLevel().getEntities().stream()
+        final boolean crash = newCells.stream().flatMap(lc -> lc.ContainedEntities().stream())
                 // exclude itself
                 .filter(e -> !entity.equals(e))
                 // allow eater eat food
-                .filter(e -> !(entity instanceof EntityManaged.Eater
-                        && e instanceof EntityManaged.Eatable))
+                .filter(e -> !(entity instanceof EntityManaged.Eater && e instanceof EntityManaged.Eatable))
                 // map to list o cells
                 .flatMap(e -> e.getCells().stream()).distinct()
                 // .filter(c -> !entity.getCells().contains(c))
@@ -149,9 +146,9 @@ enum MovementType {
             }
 
             @Override
-            public List<Cell> getCells() {
+            public List<SmartCell> getCells() {
                 if (crash & !crashPreventer.equals(MovementType.CrashPreventerMode.NONE)) {
-                    return entity.getCells();
+                    return entity.getSmartCells();
                 }
                 return newCells;
             }

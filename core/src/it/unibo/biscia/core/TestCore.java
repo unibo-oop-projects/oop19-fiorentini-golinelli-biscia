@@ -36,26 +36,26 @@ public class TestCore {
         assertEquals("full free cell count", cl.getCols() * cl.getRows(), Levels.getFreeCells(cl).size());
         assertEquals("full free cell count", 0, Levels.getOccupiedCells(cl).size());
         // test for cell relations
-        assertEquals("Right side", l.getCell(1, 0), l.getSideCell(0, 0, Direction.RIGHT));
-        assertEquals("Right side", l.getCell(0, 1), l.getSideCell(0, 0, Direction.DOWN));
-        assertEquals("Left side", l.getCell(0, 0), l.getSideCell(1, 0, Direction.LEFT));
-        assertEquals("Up fail", l.getCell(0, 0), l.getSideCell(0, 1, Direction.UP));
-        assertEquals("Left to border side", l.getCell(l.getCols() - 1, 0), l.getSideCell(0, 0, Direction.LEFT));
-        assertEquals("Up to border side", l.getCell(0, l.getRows() - 1), l.getSideCell(0, 0, Direction.UP));
-        assertEquals("Right to border side", l.getCell(0, 0), l.getSideCell(l.getCols() - 1, 0, Direction.RIGHT));
-        assertEquals("Down to border side", l.getCell(0, 0), l.getSideCell(0, l.getRows() - 1, Direction.DOWN));
-        final Cell c = l.getCell(0, 0);
-        Cell c1 = c;
+        assertEquals("Right side", cl.getCell(1, 0), cl.getSideCell(0, 0, Direction.RIGHT));
+        assertEquals("Right side", cl.getCell(0, 1), cl.getSideCell(0, 0, Direction.DOWN));
+        assertEquals("Left side", cl.getCell(0, 0), cl.getSideCell(1, 0, Direction.LEFT));
+        assertEquals("Up fail", cl.getCell(0, 0), cl.getSideCell(0, 1, Direction.UP));
+        assertEquals("Left to border side", cl.getCell(l.getCols() - 1, 0), cl.getSideCell(0, 0, Direction.LEFT));
+        assertEquals("Up to border side", cl.getCell(0, l.getRows() - 1), cl.getSideCell(0, 0, Direction.UP));
+        assertEquals("Right to border side", cl.getCell(0, 0), cl.getSideCell(l.getCols() - 1, 0, Direction.RIGHT));
+        assertEquals("Down to border side", cl.getCell(0, 0), cl.getSideCell(0, l.getRows() - 1, Direction.DOWN));
+        final SmartCell c = cl.getCell(0, 0);
+        SmartCell c1 = c;
         for (final var d : Direction.values()) {
-            c1 = l.getSideCell(c1, d);
+            c1 = cl.getSideCell(c1, d);
         }
         assertEquals("Turn around side", c, c1);
         for (int i = 0; i < l.getCols(); i++) {
-            c1 = l.getSideCell(c1, Direction.LEFT);
+            c1 = cl.getSideCell(c1, Direction.LEFT);
         }
         assertEquals("Side all columns", c, c1);
         for (int i = 0; i < l.getRows(); i++) {
-            c1 = l.getSideCell(c1, Direction.DOWN);
+            c1 = cl.getSideCell(c1, Direction.DOWN);
         }
         assertEquals("Side all rows", c, c1);
 

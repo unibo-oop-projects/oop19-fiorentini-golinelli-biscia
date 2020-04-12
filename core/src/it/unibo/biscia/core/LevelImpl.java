@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 class LevelImpl implements LevelManaged {
 
     private int level;
-    private final List<List<Cell>> cells;
+    private final List<List<SmartCell>> cells;
 
     private final int cols;
     private final int rows;
@@ -38,8 +38,9 @@ class LevelImpl implements LevelManaged {
         this.cols = cols;
         this.rows = rows;
         this.level = 0;
-        this.cells = IntStream.range(0, cols).mapToObj(
-                c -> IntStream.range(0, rows).mapToObj(r -> (Cell) new CellImpl(c, r)).collect(Collectors.toList()))
+        this.cells = IntStream
+                .range(0, cols).mapToObj(c -> IntStream.range(0, rows)
+                        .mapToObj(r -> (SmartCell) new CellImpl(this, c, r)).collect(Collectors.toList()))
                 .collect(Collectors.toList());
     }
 
@@ -134,12 +135,12 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
-    public final List<Cell> getCells() {
+    public final List<SmartCell> getCells() {
         return Collections.unmodifiableList(this.cells.stream().flatMap(l -> l.stream()).collect(Collectors.toList()));
     }
 
     @Override
-    public Cell getCell(final int col, final int row) {
+    public SmartCell getCell(final int col, final int row) {
         return this.cells.get(this.rotateCol(col)).get(this.rotateRow(row));
     }
 
@@ -149,17 +150,17 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
-    public final Cell getSideCell(final int col, final int row, final Direction direction) {
+    public final SmartCell getSideCell(final int col, final int row, final Direction direction) {
         return this.getCell(col + direction.getStepCol(), row + direction.getStepRow());
     }
 
     @Override
-    public final Cell getSideCell(final Cell cell, final Direction direction) {
+    public final SmartCell getSideCell(final SmartCell cell, final Direction direction) {
         return this.getSideCell(cell.getCol(), cell.getRow(), direction);
     }
 
     @Override
-    public List<Cell> getArea(final Cell cell, final int width, final int height) {
+    public List<SmartCell> getArea(final SmartCell cell, final int width, final int height) {
         final int w = Math.abs(width);
         final int h = Math.abs(height);
         if (w > this.getCols() || h > this.getRows()) {
@@ -172,7 +173,7 @@ class LevelImpl implements LevelManaged {
     }
 
     @Override
-    public List<Cell> getArea(final Cell cell1, final Cell cell2) {
+    public List<SmartCell> getArea(final SmartCell cell1, final SmartCell cell2) {
         return this.getArea(cell1, cell2.getCol() - cell1.getCol() + 1, cell2.getRow() - cell1.getRow() + 1);
     }
 

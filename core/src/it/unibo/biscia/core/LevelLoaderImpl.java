@@ -92,13 +92,13 @@ class LevelLoaderImpl implements LevelLoader {
                 break;
             }
 
-            final List<Cell> freeCells = Levels.getFreeCells(level);
+            final List<SmartCell> freeCells = Levels.getFreeCells(level);
             if (freeCells.isEmpty()) {
                 break;
             }
 
             boolean ok = false;
-            List<Cell> area = Arrays.asList(freeCells.get(random.nextInt(freeCells.size())));
+            List<SmartCell> area = Arrays.asList(freeCells.get(random.nextInt(freeCells.size())));
             for (int i = 0; i < 10; i++) {
                 area = level.getArea(freeCells.get(random.nextInt(freeCells.size())), cols, rows);
                 if (Levels.entitiesOnCells(level, area).isEmpty()) {
@@ -109,13 +109,7 @@ class LevelLoaderImpl implements LevelLoader {
             if (!ok) {
                 area = Arrays.asList(freeCells.get(random.nextInt(freeCells.size())));
             }
-            // List<Cell> areas = analyzer.getFreeAreas(cols, rows);
-            // if (areas.isEmpty()) {
-            // return;
-            // }
 
-            // level.addEntity(entityFactory.makeWall(level.getArea(areas.get(random.nextInt(areas.size())),
-            // cols, rows)));
             level.addEntity(entityFactory.makeMovableWall(area,
                     Direction.values()[random.nextInt(Direction.values().length)],
                     MovementType.values()[random.nextInt(MovementType.values().length)], random.nextInt(3) + 1));
@@ -165,7 +159,7 @@ class LevelLoaderImpl implements LevelLoader {
                             + wallType.name().substring(1).toLowerCase(Locale.getDefault()));
 
             for (final var wall : walls) {
-                List<Cell> cells = this.getCellsNodes(level, wall);
+                List<SmartCell> cells = this.getCellsNodes(level, wall);
                 if (wallType.equals(LevelLoader.WallType.AREA)) {
                     if (cells.size() != 2) {
                         throw new IllegalArgumentException("area need only 2 cells");
@@ -233,9 +227,9 @@ class LevelLoaderImpl implements LevelLoader {
         return ret;
     }
 
-    private List<Cell> getCellsNodes(final LevelManaged level, final Node wall) {
+    private List<SmartCell> getCellsNodes(final LevelManaged level, final Node wall) {
         final List<Node> cells = this.getChild(wall, "Cell");
-        final List<Cell> ret = new ArrayList<>(cells.size());
+        final List<SmartCell> ret = new ArrayList<>(cells.size());
         for (final var cell : cells) {
             final int col = this.getAttrbuteIntegerValue(cell, "col").get();
             final int row = this.getAttrbuteIntegerValue(cell, "row").get();

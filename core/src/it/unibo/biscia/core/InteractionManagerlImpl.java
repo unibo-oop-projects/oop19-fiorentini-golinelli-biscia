@@ -125,7 +125,7 @@ final class InteractionManagerlImpl implements InteractionManager {
             }
             if (!crash) {
                 // determino lo scontro con altre entità
-                crash = Levels.entitiesOnCell(this.level, snake.getCells().get(0)).size() > 1;
+                crash = Levels.entitiesOnCell(this.level, snake.getSmartCells().get(0)).size() > 1;
             }
             if (crash) {
                 removed.add(snake);
