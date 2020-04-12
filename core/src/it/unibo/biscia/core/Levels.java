@@ -20,14 +20,6 @@ class Levels {
         return Levels.entitiesOnCells(level, Levels.getIntersectionsCells(level)).stream().collect(Collectors.toList());
     }
 
-    public SmartCell getSmartCellFromCell(final LevelManaged level, final Cell cell) {
-        return level.getCell(cell.getCol(), cell.getRow());
-    }
-
-    public List<SmartCell> getSmartCellListFromCellList(final LevelManaged level, final List<Cell> cells) {
-        return cells.stream().map(c -> level.getCell(c.getCol(), c.getRow())).collect(Collectors.toList());
-    }
-
     public static List<SmartCell> getIntersectionsCells(final LevelManaged level) {
         // tutte le celle con più di una entità dentro più tutte le celle presenti più
         // volte in una entità
