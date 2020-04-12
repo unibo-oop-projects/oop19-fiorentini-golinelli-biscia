@@ -10,7 +10,7 @@ import java.util.Optional;
 interface EntityManaged extends Entity {
 
     /**
-     * FOr obtain List of cell with smart capacity
+     * FOr obtain List of cell with smart capacity.
      * 
      * @return Listof smart cells on body
      */

@@ -228,14 +228,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.judge.judges(this.intFodEnergy, this.level, this.players, interactionManager.getEat(),
                 interactionManager.getTrimmed(), interactionManager.getRemoved(), interactionManager.getUpdated());
         switch (judge.getState()) {
-        case CONTINUE:
-            final Set<Entity> added = new HashSet<>();
-            if (judge.addFood()) {
-                addSnakeAndFood().forEach(e -> added.add(e));
-            }
-            sendEntityMessages(judge.getRemoved(), judge.getUpdated(), added);
-            sendPlayerMessages(judge.getPlayersUpdates());
-            break;
         case RESTART_LEVEL:
             this.stopTimer();
             this.prepareNewLevel(this.levelLoader.getLevel(this.level.getCardinal()));
@@ -255,6 +247,15 @@ public final class ControllerImpl implements Controller, ActionObserver {
             sendPlayerMessages(judge.getPlayersUpdates());
             this.stateSubject.notify(o -> o.gameOver());
             break;
+        default:
+            final Set<Entity> added = new HashSet<>();
+            if (judge.addFood()) {
+                addSnakeAndFood().forEach(e -> added.add(e));
+            }
+            sendEntityMessages(judge.getRemoved(), judge.getUpdated(), added);
+            sendPlayerMessages(judge.getPlayersUpdates());
+            break;
+
         }
     }
 

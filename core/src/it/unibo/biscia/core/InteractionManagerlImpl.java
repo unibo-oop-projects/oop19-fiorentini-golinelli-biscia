@@ -51,14 +51,6 @@ final class InteractionManagerlImpl implements InteractionManager {
         return entities.filter(e -> e.getType().equals(type));
     }
 
-    private Stream<EntityManaged> filterForType(final Stream<EntityManaged> entities, final List<EntityType> types) {
-        var ret = entities;
-        for (final var t : types) {
-            ret = filterForType(ret, t);
-        }
-        return ret;
-    }
-
     private boolean detectEat(final Set<EntityManaged> inter) {
         final int removed = this.removed.size();
         // determino le intersezioni col cibo di:

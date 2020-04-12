@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Map<Entity, Integer> eat, Map<Entity, Integer> trimmed, Set<Entity> removed,
+ * Map<Entity, Integer> eat, Map<Entity, Integer> trimmed, Set<Entity> removed.
  * Set<Entity> updated;
  * 
  *
@@ -39,14 +39,13 @@ final class JudgeImpl implements Judge {
                 .collect(Collectors.toSet());
     }
 
-    private Set<PlayerManaged> getPlayerTrimmed(final List<PlayerManaged> players,
-            final Map<Entity, Integer> trimmed) {
+    private Set<PlayerManaged> getPlayerTrimmed(final List<PlayerManaged> players, final Map<Entity, Integer> trimmed) {
         return players.stream().filter(p -> trimmed.keySet().contains(p.getEntity()))
                 .peek(p -> p.addPoints(trimmed.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY * -1))
                 .collect(Collectors.toSet());
     }
 
-    void judges(final int maxFoodCreatedEnergy, final LevelManaged level, final List<PlayerManaged> players,
+    public void judges(final int maxFoodCreatedEnergy, final LevelManaged level, final List<PlayerManaged> players,
             final Map<Entity, Integer> eat, final Map<Entity, Integer> trimmed, final Set<Entity> removed,
             final Set<Entity> updated) {
         resetChanges();
@@ -99,31 +98,16 @@ final class JudgeImpl implements Judge {
         }
     }
 
-    /**
-     * all entities removed at last judgement
-     * 
-     * @return removed entity set
-     */
     @Override
     public Set<Entity> getRemoved() {
         return Collections.unmodifiableSet(this.removed);
     }
 
-    /**
-     * all entities at updated last judgement
-     * 
-     * @return updated entity set
-     */
     @Override
     public Set<Entity> getUpdated() {
         return Collections.unmodifiableSet(this.updated);
     }
 
-    /**
-     * all players updated at last judgement
-     * 
-     * @return updated playerset
-     */
     @Override
     public Set<PlayerManaged> getPlayersUpdates() {
         return Collections.unmodifiableSet(this.playersUpdates);
@@ -135,7 +119,7 @@ final class JudgeImpl implements Judge {
     }
 
     /**
-     * true if the level continues and does not contain food
+     * true if the level continues and does not contain food.
      * 
      * @return true if level need new food
      */

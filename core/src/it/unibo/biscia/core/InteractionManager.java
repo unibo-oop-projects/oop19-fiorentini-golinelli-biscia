@@ -6,7 +6,7 @@ import java.util.Set;
 interface InteractionManager {
 
     /**
-     * apply the movement and commands on level passed
+     * apply the movement and commands on level passed.
      * 
      * @param level    level to move
      * @param commands command to apply

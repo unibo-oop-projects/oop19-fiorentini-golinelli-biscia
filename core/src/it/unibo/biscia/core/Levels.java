@@ -9,13 +9,15 @@ import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-class Levels {
+final class Levels {
+
+    private Levels() {
+    }
 
     /**
      * read various information from level.
      *
      */
-
     public static List<EntityManaged> getIntersecatedEntity(final LevelManaged level) {
         return Levels.entitiesOnCells(level, Levels.getIntersectionsCells(level)).stream().collect(Collectors.toList());
     }
@@ -42,23 +44,23 @@ class Levels {
                 .distinct().collect(Collectors.toList()));
     }
 
-    public static final List<EntityManaged> entitiesOnCell(final LevelManaged level, final SmartCell cell) {
+    public static List<EntityManaged> entitiesOnCell(final LevelManaged level, final SmartCell cell) {
         return Collections.unmodifiableList(level.getEntities().stream().filter(e -> e instanceof EntityManaged)
                 .map(e -> (EntityManaged) e).filter(e -> e.getCells().contains(cell)).collect(Collectors.toList()));
     }
 
-    public static final List<SmartCell> getOccupiedCells(final LevelManaged level) {
+    public static List<SmartCell> getOccupiedCells(final LevelManaged level) {
         return Collections.unmodifiableList(level.getEntitiesManaged().stream().flatMap(e -> e.getSmartCells().stream())
                 .distinct().collect(Collectors.toList()));
     }
 
-    public static final List<SmartCell> getFreeCells(final LevelManaged level) {
+    public static List<SmartCell> getFreeCells(final LevelManaged level) {
         final var occ = Levels.getOccupiedCells(level);
         return Collections.unmodifiableList(
                 level.getCells().stream().filter(c -> !(occ.contains(c))).collect(Collectors.toList()));
     }
 
-    public static final List<EntityManaged.Eatable> getEatables(final LevelManaged level) {
+    public static List<EntityManaged.Eatable> getEatables(final LevelManaged level) {
         return level.getEntities().stream().filter(e -> e instanceof EntityManaged.Eatable)
                 .map(e -> (EntityManaged.Eatable) e).collect(Collectors.toList());
     }
@@ -68,7 +70,7 @@ class Levels {
                 .map(e -> (EntityManaged.Eater) e).collect(Collectors.toList());
     }
 
-    public static final List<Entity> getEntityOfType(final LevelManaged level, final EntityType entityType) {
+    public static List<Entity> getEntityOfType(final LevelManaged level, final EntityType entityType) {
 
         return level.getEntities().stream().filter(e -> e.getType().equals(entityType)).collect(Collectors.toList());
 
@@ -87,7 +89,7 @@ class Levels {
         return true;
     }
 
-    public static final SmartCell getNewSnakePosition(final LevelManaged level) {
+    public static SmartCell getNewSnakePosition(final LevelManaged level) {
         final SmartCell cell;
         if (Levels.getDirectables(level).isEmpty()) {
             cell = level.getCell(level.getCols() / 3 * 2, level.getRows() / 2);
