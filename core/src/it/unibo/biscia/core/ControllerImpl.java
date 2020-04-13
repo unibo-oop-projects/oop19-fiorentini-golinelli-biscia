@@ -32,7 +32,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private EntityFactory entityFactory;
     private int intFodEnergy;
     private final DirectionHarvester actHarv;
-    private final JudgeImpl judge;
+    private final Judge judge;
+    private final InteractionManager interactionManager;
 
     /**
      * make a new controller.
@@ -60,6 +61,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
             this.players.add(new PlayerImpl(name));
         }
         this.actHarv = new DirectionHarvesterImpl();
+        this.interactionManager = new InteractionManagerlImpl();
         this.judge = new JudgeImpl();
         this.increaseSpeed = increaseSpeed;
         final String sep = System.getProperty("file.separator");
@@ -219,7 +221,6 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     private void clickTimer() {
         // perform movement and detect interactions
-        final InteractionManager interactionManager = new InteractionManagerlImpl();
         if (!interactionManager.performMovement(this.level, this.actHarv.getCommands())) {
             // nothing happened
             return;
