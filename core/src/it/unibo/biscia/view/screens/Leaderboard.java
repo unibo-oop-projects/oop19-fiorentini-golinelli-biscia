@@ -1,6 +1,6 @@
 package it.unibo.biscia.view.screens;
 
-import it.unibo.biscia.utils.fileIO.leaderboard.LeaderboardImpl;
+import it.unibo.biscia.utils.fileio.leaderboard.LeaderboardImpl;
 import it.unibo.biscia.view.actors.ui.ActionOverLabel;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -16,7 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 public class Leaderboard extends AbstractScreenImpl {
     private static final int PADDING = 6;
     private final Table table;
-    private final it.unibo.biscia.utils.fileIO.leaderboard.Leaderboard leaderboard;
+    private final it.unibo.biscia.utils.fileio.leaderboard.Leaderboard leaderboard;
     private final ActionOverLabel backLabel;
 
     /**

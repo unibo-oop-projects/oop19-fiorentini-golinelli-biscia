@@ -10,8 +10,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import it.unibo.biscia.core.Controller;
-import it.unibo.biscia.utils.fileIO.FileIO;
-import it.unibo.biscia.utils.fileIO.FileIOImpl;
+import it.unibo.biscia.utils.fileio.FileIO;
+import it.unibo.biscia.utils.fileio.FileIOImpl;
 
 /**
  * Automated tests for the View package

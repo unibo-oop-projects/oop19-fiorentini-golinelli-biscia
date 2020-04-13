@@ -1,4 +1,4 @@
-package it.unibo.biscia.utils.fileIO.Settings;
+package it.unibo.biscia.utils.fileio.settings;
 
 import it.unibo.biscia.core.Controller;
 import it.unibo.biscia.utils.Pair;

@@ -2,8 +2,8 @@ package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.core.Controller;
 import it.unibo.biscia.utils.Pair;
-import it.unibo.biscia.utils.fileIO.Settings.SettingsIO;
-import it.unibo.biscia.utils.fileIO.Settings.SettingsIOImpl;
+import it.unibo.biscia.utils.fileio.settings.SettingsIO;
+import it.unibo.biscia.utils.fileio.settings.SettingsIOImpl;
 import it.unibo.biscia.view.actors.ui.ActionOverLabel;
 import it.unibo.biscia.view.actors.ui.BooleanOverLabel;
 import it.unibo.biscia.view.actors.ui.EnumerableOverLabel;

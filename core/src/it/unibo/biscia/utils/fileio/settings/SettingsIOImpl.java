@@ -1,10 +1,10 @@
-package it.unibo.biscia.utils.fileIO.Settings;
+package it.unibo.biscia.utils.fileio.settings;
 
 import it.unibo.biscia.core.Controller;
 import it.unibo.biscia.core.Controller.Speed;
 import it.unibo.biscia.utils.Pair;
-import it.unibo.biscia.utils.fileIO.FileIO;
-import it.unibo.biscia.utils.fileIO.FileIOImpl;
+import it.unibo.biscia.utils.fileio.FileIO;
+import it.unibo.biscia.utils.fileio.FileIOImpl;
 
 import java.util.ArrayList;
 import java.util.Collections;

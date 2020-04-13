@@ -1,7 +1,7 @@
-package it.unibo.biscia.utils.fileIO.leaderboard;
+package it.unibo.biscia.utils.fileio.leaderboard;
 
 import it.unibo.biscia.core.Player;
-import it.unibo.biscia.utils.fileIO.FileIO;
+import it.unibo.biscia.utils.fileio.FileIO;
 
 import java.util.Map;
 

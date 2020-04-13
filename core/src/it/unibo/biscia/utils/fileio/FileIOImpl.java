@@ -1,4 +1,4 @@
-package it.unibo.biscia.utils.fileIO;
+package it.unibo.biscia.utils.fileio;
 
 import it.unibo.biscia.utils.Pair;
 
