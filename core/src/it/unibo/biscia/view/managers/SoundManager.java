@@ -9,12 +9,12 @@ public final class SoundManager {
     /**
      * Sound played when a Snake eats.
      */
-    public static final Asset<Sound> EAT = new AssetImpl<SoundManager.Sound>("sounds/Eat.wav", "eat", new Sound());
+    public static final Asset<Sound> EAT = new AssetImpl<>("sounds/Eat.wav", "eat", new Sound());
 
     /**
      * Sound played when a Snake dies.
      */
-    public static final Asset<Sound> DIE = new AssetImpl<SoundManager.Sound>("sounds/Die.wav", "die", new Sound());
+    public static final Asset<Sound> DIE = new AssetImpl<>("sounds/Die.wav", "die", new Sound());
 
     /**
      * A sound asset info.

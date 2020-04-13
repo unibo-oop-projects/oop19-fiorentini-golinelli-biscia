@@ -47,7 +47,7 @@ public final class AssetManagerDecoratorImpl extends AssetManager implements Ass
     public void loadSkin(final Asset<SkinManager.Skin> skinAsset) {
         // creating the resources map to load with the skin .json file
         // it maps resource name with its istance
-        final ObjectMap<String, Object> resources = new ObjectMap<String, Object>();
+        final ObjectMap<String, Object> resources = new ObjectMap<>();
         // for every resource's name in the skin's info, get its instance inside the
         // manager (via this.get()) and put it inside the ObjectMap
         skinAsset.getInfo().getResources().stream().map(a -> a.getName()).forEach(n -> resources.put(n, this.get(n)));

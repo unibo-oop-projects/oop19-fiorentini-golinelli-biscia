@@ -1,7 +1,7 @@
 package it.unibo.biscia.view.screens;
 
 import it.unibo.biscia.utils.fileIO.leaderboard.LeaderboardImpl;
-import it.unibo.biscia.view.actors.UI.ActionOverLabel;
+import it.unibo.biscia.view.actors.ui.ActionOverLabel;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;

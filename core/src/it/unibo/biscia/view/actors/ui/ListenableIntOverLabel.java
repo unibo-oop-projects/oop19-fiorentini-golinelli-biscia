@@ -1,4 +1,4 @@
-package it.unibo.biscia.view.actors.UI;
+package it.unibo.biscia.view.actors.ui;
 
 import it.unibo.biscia.view.utils.Listenable;
 import it.unibo.biscia.view.utils.Listener;

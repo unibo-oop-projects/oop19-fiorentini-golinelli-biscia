@@ -9,7 +9,7 @@ import it.unibo.biscia.events.StateObserver;
 import it.unibo.biscia.utils.fileIO.Settings.SettingsIO;
 import it.unibo.biscia.utils.fileIO.Settings.SettingsIOImpl;
 import it.unibo.biscia.view.View;
-import it.unibo.biscia.view.actors.UI.ActionOverLabel;
+import it.unibo.biscia.view.actors.ui.ActionOverLabel;
 import it.unibo.biscia.view.managers.FontManager;
 import it.unibo.biscia.view.utils.RandomColor;
 

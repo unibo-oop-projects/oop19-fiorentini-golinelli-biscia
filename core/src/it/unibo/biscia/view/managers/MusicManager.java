@@ -9,8 +9,7 @@ public final class MusicManager {
     /**
      * Biscia's main theme.
      */
-    public static final Asset<Music> MAIN_THEME = new AssetImpl<MusicManager.Music>("musics/Main_Theme.mp3",
-            "main_theme", new Music());
+    public static final Asset<Music> MAIN_THEME = new AssetImpl<>("musics/Main_Theme.mp3", "main_theme", new Music());
 
     /**
      * A sound asset info.
