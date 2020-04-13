@@ -31,18 +31,19 @@ public class PlayerOneProcessor extends PlayerProcessorImpl {
 
     @Override
     public final boolean keyDown(final int keycode) {
+        final GenericEventSubject<ActionObserver> subject = getSubject();
         switch (keycode) {
         case Keys.UP:
-            getSubject().notify(a -> a.move(getPlayer(), Direction.UP));
+            subject.notify(a -> a.move(getPlayer(), Direction.UP));
             break;
         case Keys.DOWN:
-            getSubject().notify(a -> a.move(getPlayer(), Direction.DOWN));
+            subject.notify(a -> a.move(getPlayer(), Direction.DOWN));
             break;
         case Keys.LEFT:
-            getSubject().notify(a -> a.move(getPlayer(), Direction.LEFT));
+            subject.notify(a -> a.move(getPlayer(), Direction.LEFT));
             break;
         case Keys.RIGHT:
-            getSubject().notify(a -> a.move(getPlayer(), Direction.RIGHT));
+            subject.notify(a -> a.move(getPlayer(), Direction.RIGHT));
             break;
         default:
             break;

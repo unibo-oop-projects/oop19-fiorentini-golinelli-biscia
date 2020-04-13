@@ -57,8 +57,7 @@ public class Game extends AbstractScreenImpl implements View {
             case Keys.ESCAPE:
                 if (isPaused) {
                     actionSubject.notify(a -> a.end());
-                    musicMainTheme.stop();
-                    getBiscia().setScreen(new MainMenu());
+                    exit();
                 }
                 break;
             default:
@@ -92,6 +91,11 @@ public class Game extends AbstractScreenImpl implements View {
         this.sounds = sounds;
     }
 
+    private void exit() {
+        musicMainTheme.stop();
+        Gdx.app.postRunnable(() -> this.getBiscia().setScreen(new MainMenu()));
+    }
+
     @Override
     public final void show() {
         this.table.debugAll();
@@ -121,12 +125,10 @@ public class Game extends AbstractScreenImpl implements View {
         this.actionSubject.detach(observer);
     }
 
-    // TODO: fare una unica funzione per uscire che accomuna questa e il fatto
-    // quando esci da solo
     @Override
     public final void gameOver() {
         players.keySet().stream().forEach(p -> leaderboard.update(p));
-        Gdx.app.postRunnable(() -> this.getBiscia().setScreen(new MainMenu()));
+        exit();
     }
 
     @Override
