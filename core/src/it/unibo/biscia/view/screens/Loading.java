@@ -19,7 +19,6 @@ import com.badlogic.gdx.utils.Align;
  *
  */
 public final class Loading extends ScreenAdapter {
-    private Label loadingText;
     private final Biscia biscia;
     private final AssetManagerDecoratorImpl manager;
     private final Stage stage;
@@ -51,7 +50,7 @@ public final class Loading extends ScreenAdapter {
         this.manager.loadMusic(MusicManager.MAIN_THEME);
         this.manager.loadSound(SoundManager.EAT);
 
-        loadingText = new Label("Loading..",
+        final Label loadingText = new Label("Loading..",
                 new Label.LabelStyle(this.manager.get(FontManager.ARCADE.getName()), Color.WHITE));
         loadingText.setFontScale(0.5f);
         loadingText.setFillParent(true);
