@@ -21,7 +21,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.utils.Align;;
+import com.badlogic.gdx.utils.Align;
 
 /**
  * The Main Menu Screen. It has an utility method {@link MainMenu#gameSetup()}
@@ -31,8 +31,8 @@ import com.badlogic.gdx.utils.Align;;
 public class MainMenu extends AbstractScreenImpl {
     private final Label logo;
     private final List<ActionOverLabel> buttons;
-    private final int padding = 6;
-    private Table table;
+    private static final int PADDING = 6;
+    private final Table table;
     private final Label warning;
 
     /**
@@ -61,16 +61,16 @@ public class MainMenu extends AbstractScreenImpl {
     @Override
     public final void show() {
         this.table.setFillParent(true);
-        this.table.add(this.logo).fill().pad(padding);
+        this.table.add(this.logo).fill().pad(PADDING);
         this.table.row();
         for (int i = 0; i < buttons.size(); i++) {
-            this.table.add(buttons.get(i)).pad(padding);
+            this.table.add(buttons.get(i)).pad(PADDING);
             this.table.row();
             if (i == 0 || i == 2 || i == 3 || i == 5) {
                 this.getStage().addFocusableActor(buttons.get(i));
             }
         }
-        this.table.add(warning).pad(padding);
+        this.table.add(warning).pad(PADDING);
         this.getStage().addActor(this.table);
         this.table.validate();
         this.getStage().setFocusedActor(buttons.get(0));
@@ -86,22 +86,22 @@ public class MainMenu extends AbstractScreenImpl {
      * 
      */
     private void gameSetup() {
-        SettingsIO settingsIO = new SettingsIOImpl();
-        int numberOfPlayers = settingsIO.getNumberOfPlayers().getSecond();
-        String firstPlayer = settingsIO.getNamePlayer1().getSecond();
-        String secondPlayer = settingsIO.getNamePlayer2().getSecond();
+        final SettingsIO settingsIO = new SettingsIOImpl();
+        final int numberOfPlayers = settingsIO.getNumberOfPlayers().getSecond();
+        final String firstPlayer = settingsIO.getNamePlayer1().getSecond();
+        final String secondPlayer = settingsIO.getNamePlayer2().getSecond();
         if (numberOfPlayers == 2 && firstPlayer.equals(secondPlayer)) {
             // TODO: questo potrebbe essere spostato nella schermata delle impostazioni
             this.warning.setText("not unique player's names");
         } else {
-            it.unibo.biscia.view.screens.Game gameView = new it.unibo.biscia.view.screens.Game(
+            final it.unibo.biscia.view.screens.Game gameView = new it.unibo.biscia.view.screens.Game(
                     settingsIO.getMusic().getSecond(), settingsIO.getSounds().getSecond());
-            List<String> players = new ArrayList<>();
+            final List<String> players = new ArrayList<>();
             players.add(firstPlayer);
             if (numberOfPlayers == 2) {
                 players.add(secondPlayer);
             }
-            Controller controller = new ControllerImpl(players, settingsIO.getInitialSpeed().getSecond(),
+            final Controller controller = new ControllerImpl(players, settingsIO.getInitialSpeed().getSecond(),
                     settingsIO.getIncreasingSpeed().getSecond());
             controller.attachStateObserver(gameView);
             gameView.attachActionObserver(controller);

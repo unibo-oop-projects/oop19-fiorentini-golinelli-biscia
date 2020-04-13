@@ -29,7 +29,7 @@ public class LeaderboardImpl implements Leaderboard {
 
     @Override
     public final void update(final Player player) {
-        int currentScore = fileIO.getOrDefaultValue(player.getName(), Integer.class, 0).getSecond();
+        final int currentScore = fileIO.getOrDefaultValue(player.getName(), Integer.class, 0).getSecond();
         if (currentScore <= player.getPoints()) {
             fileIO.add(player.getName(), player.getPoints());
         }

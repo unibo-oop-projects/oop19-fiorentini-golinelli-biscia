@@ -31,7 +31,7 @@ public class Settings extends AbstractScreenImpl {
     private final List<Pair<OverLabel, StateOverLabel<?>>> entries;
     private final ActionOverLabel saveLabel;
     private final Table table;
-    private final int padding = 6;
+    private static final int PADDING = 6;
     private final SettingsIO settingsIO;
 
     /**
@@ -88,16 +88,16 @@ public class Settings extends AbstractScreenImpl {
         this.table.reset();
         this.table.add(titleLabel).colspan(2);
         this.table.row();
-        for (Pair<OverLabel, StateOverLabel<?>> p : this.entries) {
+        for (final Pair<OverLabel, StateOverLabel<?>> p : this.entries) {
             if (playerLabel.getCurrentStateValue() == 2 || !p.equals(entries.get(2))) {
-                this.table.add(p.getFirst()).left().pad(padding).fill().uniform();
+                this.table.add(p.getFirst()).left().pad(PADDING).fill().uniform();
                 this.table.add(p.getSecond()).right().fill().uniform();
                 p.getSecond().setAlignment(Align.right);
                 this.getStage().addFocusableActor(p.getSecond());
                 this.table.row();
             }
         }
-        this.table.add(saveLabel).colspan(2).fill().pad(padding);
+        this.table.add(saveLabel).colspan(2).fill().pad(PADDING);
         this.table.validate();
     }
 }

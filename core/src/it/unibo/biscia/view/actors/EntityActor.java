@@ -46,7 +46,7 @@ public class EntityActor extends Actor {
     @Override
     public final void draw(final Batch batch, final float parentAlpha) {
         this.shapeRenderer.setColor(this.color);
-        Vector2 stageCoords = this.getParent().localToStageCoordinates(new Vector2(this.getX(), this.getY()));
+        final Vector2 stageCoords = this.getParent().localToStageCoordinates(new Vector2(this.getX(), this.getY()));
         // TODO: questo potrebbe migliorare e usi una copyOnWriteArrayList lato core obv
         for (final Cell c : new ArrayList<>(entity.getCells())) {
             this.shapeRenderer.rect(c.getCol() * width + stageCoords.x, c.getRow() * height + stageCoords.y, width,

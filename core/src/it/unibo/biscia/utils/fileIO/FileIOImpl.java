@@ -35,7 +35,7 @@ public class FileIOImpl implements FileIO {
      * their respective wrappers, enums and {@link LocalDate}.
      * 
      */
-    private final HashMap<Class<?>, Function<String, ?>> parser = new HashMap<>() {
+    private final Map<Class<?>, Function<String, ?>> parser = new HashMap<>() {
         private static final long serialVersionUID = 1694870678496279326L;
         {
             this.put(boolean.class, Boolean::parseBoolean);
@@ -55,7 +55,7 @@ public class FileIOImpl implements FileIO {
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     private Object parse(final String argString, final Class param) {
-        Function<String, ?> func = this.parser.get(param);
+        final Function<String, ?> func = this.parser.get(param);
         if (func != null) {
             return func.apply(argString);
         }

@@ -48,6 +48,7 @@ public class Game extends AbstractScreenImpl implements View {
     private boolean isPaused;
     private final GameView gameView;
     private final InputAdapter stateProcessor = new InputAdapter() {
+        @Override
         public boolean keyDown(final int keycode) {
             switch (keycode) {
             case Keys.SPACE:

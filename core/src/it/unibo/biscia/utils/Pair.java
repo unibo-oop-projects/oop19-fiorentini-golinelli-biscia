@@ -8,8 +8,8 @@ package it.unibo.biscia.utils;
  */
 public class Pair<X, Y> {
 
-    private X first;
-    private Y second;
+    private final X first;
+    private final Y second;
 
     /**
      * It creates a new Pair.
@@ -60,7 +60,7 @@ public class Pair<X, Y> {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        Pair<?, ?> other = (Pair<?, ?>) obj;
+        final Pair<?, ?> other = (Pair<?, ?>) obj;
         if (first == null) {
             if (other.first != null) {
                 return false;

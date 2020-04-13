@@ -24,6 +24,8 @@ import com.badlogic.gdx.graphics.GL20;
 //      semplicemente devi togliere lo spostamente con vicinanza, farlo monodirezionale e sequenziale!
 // 2 -  far sie che il keydown dell escape actor non triggeri ma sposti solo il focus
 public final class Biscia extends Game {
+    private final AssetManagerDecoratorImpl manager;
+
     /**
      * Utility class containing costants for the game.
      * 
@@ -48,8 +50,6 @@ public final class Biscia extends Game {
         private Constants() {
         }
     }
-
-    private final AssetManagerDecoratorImpl manager;
 
     /**
      * It creates a new Biscia instance with its AssetManagerDecorator instance.

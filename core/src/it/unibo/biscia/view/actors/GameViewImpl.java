@@ -24,7 +24,7 @@ public class GameViewImpl implements GameView {
      * 
      */
     public GameViewImpl() {
-        OrthographicCamera camera = new OrthographicCamera();
+        final OrthographicCamera camera = new OrthographicCamera();
         camera.setToOrtho(true, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         this.gameStage = new Stage(
                 new ScalingViewport(Scaling.stretch, Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), camera));

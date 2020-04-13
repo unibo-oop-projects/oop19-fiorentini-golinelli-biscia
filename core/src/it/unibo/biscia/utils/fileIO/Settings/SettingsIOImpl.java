@@ -20,6 +20,8 @@ public class SettingsIOImpl implements SettingsIO {
 
     private final FileIO fileIO;
 
+    private final String defaultPlayerName;
+
     /**
      * Creates or open the "Settings"file.
      * 
@@ -28,6 +30,7 @@ public class SettingsIOImpl implements SettingsIO {
      */
     public SettingsIOImpl() {
         this.fileIO = new FileIOImpl("Settings");
+        this.defaultPlayerName = "AAA";
     }
 
     @Override
@@ -36,8 +39,8 @@ public class SettingsIOImpl implements SettingsIO {
             private static final long serialVersionUID = -8222397824425405332L;
             {
                 this.add(fileIO.getOrDefaultValue("Players", Integer.class, 1));
-                this.add(fileIO.getOrDefaultValue("Name player1", String.class, "AAA"));
-                this.add(fileIO.getOrDefaultValue("Name player2", String.class, "AAA"));
+                this.add(fileIO.getOrDefaultValue("Name player1", String.class, defaultPlayerName));
+                this.add(fileIO.getOrDefaultValue("Name player2", String.class, defaultPlayerName));
                 this.add(fileIO.getOrDefaultValue("Initial speed", Controller.Speed.class, Controller.Speed.SPEED1));
                 this.add(fileIO.getOrDefaultValue("Increasing speed", Boolean.class, false));
                 this.add(fileIO.getOrDefaultValue("Music", Boolean.class, true));
@@ -59,12 +62,12 @@ public class SettingsIOImpl implements SettingsIO {
 
     @Override
     public final Pair<String, String> getNamePlayer1() {
-        return fileIO.getOrDefaultValue("Name player1", String.class, "AAA");
+        return fileIO.getOrDefaultValue("Name player1", String.class, defaultPlayerName);
     }
 
     @Override
     public final Pair<String, String> getNamePlayer2() {
-        return fileIO.getOrDefaultValue("Name player2", String.class, "AAA");
+        return fileIO.getOrDefaultValue("Name player2", String.class, defaultPlayerName);
     }
 
     @Override

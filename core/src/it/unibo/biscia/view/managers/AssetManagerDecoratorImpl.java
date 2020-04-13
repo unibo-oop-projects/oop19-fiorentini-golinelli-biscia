@@ -26,7 +26,7 @@ public final class AssetManagerDecoratorImpl extends AssetManager implements Ass
     public AssetManagerDecoratorImpl() {
         super();
         // set loaders for .ttf files (True Type fonts)
-        FileHandleResolver resolver = new InternalFileHandleResolver();
+        final FileHandleResolver resolver = new InternalFileHandleResolver();
         this.setLoader(FreeTypeFontGenerator.class, new FreeTypeFontGeneratorLoader(resolver));
         this.setLoader(BitmapFont.class, ".ttf", new FreetypeFontLoader(resolver));
     }
@@ -35,7 +35,7 @@ public final class AssetManagerDecoratorImpl extends AssetManager implements Ass
     public void loadFont(final Asset<FontManager.Font> fontAsset) {
         // TODO: maybe i can improve this code generating the font my self
         // generates font's parameters
-        FreeTypeFontLoaderParameter params = new FreeTypeFontLoaderParameter();
+        final FreeTypeFontLoaderParameter params = new FreeTypeFontLoaderParameter();
         params.fontFileName = fontAsset.getPath();
         params.fontParameters.size = fontAsset.getInfo().getSize();
         // generating the BitmapFont from the TrueTypeFont provided and loading it in

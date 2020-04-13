@@ -68,8 +68,8 @@ public class EntityCrewImpl extends Group implements EntityCrew {
 
     @Override
     public final void addEntity(final Entity entity) {
-        EntityActor entityActor = new EntityActor(entity, cellWidth, cellHeight, entitiesColors.get(entity.getType()),
-                shapeRenderer);
+        final EntityActor entityActor = new EntityActor(entity, cellWidth, cellHeight,
+                entitiesColors.get(entity.getType()), shapeRenderer);
         this.entitesActors.put(entity, entityActor);
         Gdx.app.postRunnable(() -> this.addActor(entityActor));
     }
@@ -81,7 +81,7 @@ public class EntityCrewImpl extends Group implements EntityCrew {
 
     @Override
     public final void removeEntity(final Entity entity) {
-        EntityActor eA = this.entitesActors.remove(entity);
+        final EntityActor eA = this.entitesActors.remove(entity);
         Gdx.app.postRunnable(() -> this.removeActor(eA));
     }
 
