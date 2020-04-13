@@ -61,6 +61,9 @@ public abstract class AbstractScreenImpl extends ScreenAdapter implements Abstra
         }
     };
 
+    /**
+     * Default constructor of AbstractScreenIMpl.
+     */
     protected AbstractScreenImpl() {
         this.biscia = (Biscia) Gdx.app.getApplicationListener();
         this.manager = (AssetManagerDecoratorImpl) this.biscia.getAssetManager();
