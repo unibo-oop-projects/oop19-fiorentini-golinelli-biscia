@@ -33,7 +33,6 @@ public class MainMenu extends AbstractScreenImpl {
     private final List<ActionOverLabel> buttons;
     private static final int PADDING = 6;
     private final Table table;
-    private final Label warning;
 
     /**
      * It creates the MainMenuScreen.
@@ -54,7 +53,6 @@ public class MainMenu extends AbstractScreenImpl {
         buttons.add(new ActionOverLabel("Leaderboard", this.getSkin(), () -> getBiscia().setScreen(new Leaderboard())));
         buttons.add(new ActionOverLabel("Credits", this.getSkin(), null));
         buttons.add(new ActionOverLabel("Quit", this.getSkin(), () -> Gdx.app.exit()));
-        this.warning = new Label("", this.getSkin());
         this.table = new Table();
     }
 
@@ -70,7 +68,6 @@ public class MainMenu extends AbstractScreenImpl {
                 this.getStage().addFocusableActor(buttons.get(i));
             }
         }
-        this.table.add(warning).pad(PADDING);
         this.getStage().addActor(this.table);
         this.table.validate();
         this.getStage().setFocusedActor(buttons.get(0));
@@ -90,24 +87,19 @@ public class MainMenu extends AbstractScreenImpl {
         final int numberOfPlayers = settingsIO.getNumberOfPlayers().getSecond();
         final String firstPlayer = settingsIO.getNamePlayer1().getSecond();
         final String secondPlayer = settingsIO.getNamePlayer2().getSecond();
-        if (numberOfPlayers == 2 && firstPlayer.equals(secondPlayer)) {
-            // TODO: questo potrebbe essere spostato nella schermata delle impostazioni
-            this.warning.setText("not unique player's names");
-        } else {
-            final it.unibo.biscia.view.screens.Game gameView = new it.unibo.biscia.view.screens.Game(
-                    settingsIO.getMusic().getSecond(), settingsIO.getSounds().getSecond());
-            final List<String> players = new ArrayList<>();
-            players.add(firstPlayer);
-            if (numberOfPlayers == 2) {
-                players.add(secondPlayer);
-            }
-            final Controller controller = new ControllerImpl(players, settingsIO.getInitialSpeed().getSecond(),
-                    settingsIO.getIncreasingSpeed().getSecond());
-            controller.attachStateObserver(gameView);
-            gameView.attachActionObserver(controller);
-            gameView.setPlayers(controller.getPlayers());
-            getBiscia().setScreen(gameView);
-            controller.start();
+        final it.unibo.biscia.view.screens.Game gameView = new it.unibo.biscia.view.screens.Game(
+                settingsIO.getMusic().getSecond(), settingsIO.getSounds().getSecond());
+        final List<String> players = new ArrayList<>();
+        players.add(firstPlayer);
+        if (numberOfPlayers == 2) {
+            players.add(secondPlayer);
         }
+        final Controller controller = new ControllerImpl(players, settingsIO.getInitialSpeed().getSecond(),
+                settingsIO.getIncreasingSpeed().getSecond());
+        controller.attachStateObserver(gameView);
+        gameView.attachActionObserver(controller);
+        gameView.setPlayers(controller.getPlayers());
+        getBiscia().setScreen(gameView);
+        controller.start();
     }
 }

@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 
@@ -30,6 +31,7 @@ public class Settings extends AbstractScreenImpl {
     private final ListenableIntOverLabel playerLabel;
     private final List<Pair<OverLabel, StateOverLabel<?>>> entries;
     private final ActionOverLabel saveLabel;
+    private final Label warningLabel;
     private final Table table;
     private static final int PADDING = 6;
     private final SettingsIO settingsIO;
@@ -66,10 +68,16 @@ public class Settings extends AbstractScreenImpl {
             }
         };
         this.table = new Table();
+        this.warningLabel = new Label("", this.getSkin());
         this.saveLabel = new ActionOverLabel("<- save and go back", getSkin(), () -> {
-            this.settingsIO.addSettings(entries.stream().collect(Collectors
-                    .toMap(p -> p.getFirst().getText().toString(), p -> p.getSecond().getCurrentStateValue())));
-            getBiscia().setScreen(new MainMenu());
+            if (entries.get(0).getSecond().getText().toString().equals("2")
+                    && entries.get(1).getSecond().getText().equals(entries.get(2).getSecond().getText())) {
+                this.warningLabel.setText("not unique player's names");
+            } else {
+                this.settingsIO.addSettings(entries.stream().collect(Collectors
+                        .toMap(p -> p.getFirst().getText().toString(), p -> p.getSecond().getCurrentStateValue())));
+                getBiscia().setScreen(new MainMenu());
+            }
         });
     }
 
@@ -98,6 +106,8 @@ public class Settings extends AbstractScreenImpl {
             }
         }
         this.table.add(saveLabel).colspan(2).fill().pad(PADDING);
+        this.table.row();
+        this.table.add(warningLabel).colspan(2).fill().pad(PADDING);
         this.table.validate();
     }
 }
