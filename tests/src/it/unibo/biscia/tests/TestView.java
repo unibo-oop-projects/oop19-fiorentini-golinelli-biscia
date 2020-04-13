@@ -1,18 +1,13 @@
 package it.unibo.biscia.tests;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
-
-import com.badlogic.gdx.Gdx;
 
 import it.unibo.biscia.core.Controller;
 import it.unibo.biscia.utils.fileIO.FileIO;
