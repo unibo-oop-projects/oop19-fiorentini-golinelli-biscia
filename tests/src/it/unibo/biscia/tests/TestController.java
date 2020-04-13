@@ -20,8 +20,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import javax.naming.NameAlreadyBoundException;
-
 import org.junit.Test;
 
 /**
