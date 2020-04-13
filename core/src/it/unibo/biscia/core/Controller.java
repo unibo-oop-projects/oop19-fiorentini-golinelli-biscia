@@ -27,7 +27,8 @@ public interface Controller extends ActionObserver, StateSubject {
     List<Player> getPlayers();
 
     /**
-     * start the game, first action notify pause and newlevel to StateObservers.
+     * start the game, at this action is notify newlevel to StateObservers and the
+     * game is on pause.
      */
     void start();
 }

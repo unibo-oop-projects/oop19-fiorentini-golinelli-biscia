@@ -13,7 +13,8 @@ import java.util.List;
 public interface StateObserver {
 
     /**
-     * fired when the game is over.
+     * fired when the game is over. Before this event game go in pause without
+     * notification.
      */
     void gameOver();
 
@@ -23,34 +24,34 @@ public interface StateObserver {
     void gamePause();
 
     /**
-     * fired when the game is resumed.
+     * fired when the game is resumed from pause.
      */
     void gameResume();
 
     /**
-     * fired when starts new level. before of this events is fired every time a
-     * pause. this event is fired also on start of first level
+     * fired when starts new level. Before this events the game go in pause without
+     * notification. This event is fired also on start of first level
      * 
      * @param level the new level
      */
     void newLevel(Level level);
 
     /**
-     * fired when some entities moved.
+     * fired when some entities moved or changed cells during game.
      * 
      * @param entities the subject of event
      */
     void update(List<Entity> entities);
 
     /**
-     * fired when some entities removed.
+     * fired when some entities removed during game.
      * 
      * @param entities list of entities removed
      */
     void remove(List<Entity> entities);
 
     /**
-     * fired when some entities added.
+     * fired when some entities added during game.
      * 
      * @param entities list of entities added
      */
