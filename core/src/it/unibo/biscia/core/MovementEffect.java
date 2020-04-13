@@ -5,7 +5,7 @@ import java.util.Optional;
 
 interface MovementEffect {
 
-    List<Cell> getCells();
+    List<SmartCell> getCells();
 
     Optional<Direction> getDirection();
 }

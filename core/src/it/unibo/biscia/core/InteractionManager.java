@@ -5,7 +5,14 @@ import java.util.Set;
 
 interface InteractionManager {
 
-    boolean performMovement(Map<EntityManaged.Movable.Directable, Direction> commands);
+    /**
+     * apply the movement and commands on level passed.
+     * 
+     * @param level    level to move
+     * @param commands command to apply
+     * @return true if any change is performed
+     */
+    boolean performMovement(LevelManaged level, Map<EntityManaged.Movable.Directable, Direction> commands);
 
     /**
      * list of eat on last movement.
@@ -17,21 +24,21 @@ interface InteractionManager {
     /**
      * list of entity trimmed on last movement..
      * 
-     * @return Map of entity to eat and length removed
+     * @return entity that eat eatable
      */
     Map<Entity, Integer> getTrimmed();
 
     /**
      * list of removed entity on last movement (eat or crush).
      * 
-     * @return list of entity
+     * @return entities removed from level
      */
     Set<Entity> getRemoved();
 
     /**
      * list of entity moved.
      * 
-     * @return
+     * @return entities update after movement
      */
     Set<Entity> getUpdated();
 

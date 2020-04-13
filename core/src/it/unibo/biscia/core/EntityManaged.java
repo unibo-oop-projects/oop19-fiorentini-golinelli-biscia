@@ -1,5 +1,6 @@
 package it.unibo.biscia.core;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -9,11 +10,11 @@ import java.util.Optional;
 interface EntityManaged extends Entity {
 
     /**
-     * get the level contains entity.
+     * FOr obtain List of cell with smart capacity.
      * 
-     * @return the level on which the entity is located
+     * @return Listof smart cells on body
      */
-    LevelManaged getLevel();
+    List<SmartCell> getSmartCells();
 
     /**
      * remove a single cell from entity.

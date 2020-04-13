@@ -5,15 +5,11 @@ import it.unibo.biscia.events.GenericEventSubject;
 import it.unibo.biscia.events.GenericEventSubjectImpl;
 import it.unibo.biscia.events.StateObserver;
 
-import java.security.InvalidParameterException;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -29,12 +25,14 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private volatile boolean pause = true;
     private boolean started;
     private boolean gameOver;
-    private final Map<PlayerManaged, Optional<Direction>> players = new LinkedHashMap<>();
+    private final List<PlayerManaged> players;
     private Timer timer;
     private final LevelLoader levelLoader;
     private LevelManaged level;
     private EntityFactory entityFactory;
     private int intFodEnergy;
+    private final DirectionHarvester actHarv;
+    private final JudgeImpl judge;
 
     /**
      * make a new controller.
@@ -57,11 +55,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
         if (players.stream().filter(s -> s.isEmpty() || s.isBlank()).count() > 0) {
             throw new IllegalArgumentException("absent player name");
         }
-
+        this.players = new ArrayList<>(players.size());
         for (final String name : players) {
-            this.players.put(new PlayerImpl(name), Optional.empty());
+            this.players.add(new PlayerImpl(name));
         }
-
+        this.actHarv = new DirectionHarvesterImpl();
+        this.judge = new JudgeImpl();
         this.increaseSpeed = increaseSpeed;
         final String sep = System.getProperty("file.separator");
         this.levelLoader = new LevelLoaderImpl(
@@ -79,19 +78,19 @@ public final class ControllerImpl implements Controller, ActionObserver {
         verifyIsStarted();
         // accept command only out of pause
         if (!this.pause) {
-            final Optional<PlayerManaged> op = this.players.keySet().stream().filter(p -> p.equals(player)).findAny();
-            if (op.isEmpty()) {
-                throw new InvalidParameterException();
+            if (!this.players.contains(player)) {
+                throw new IllegalArgumentException();
             }
-            synchronized (this.players) {
-                this.players.put(op.get(), Optional.of(direction));
-            }
+            final var plm = this.players.get(this.players.indexOf(player));
+            this.actHarv.setDirection(plm.getDirectable(), direction);
         }
     }
 
     @Override
     public void pauseAndResume() {
         verifyIsStarted();
+        // reset eventuals commands harvested
+        this.actHarv.getCommands();
         if (this.pause) {
             this.pause = false;
             this.stateSubject.notify(o -> o.gameResume());
@@ -145,13 +144,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     @Override
     public List<Player> getPlayers() {
-        return Collections
-                .unmodifiableList(this.players.keySet().stream().map(p -> (Player) p).collect(Collectors.toList()));
+        return Collections.unmodifiableList(this.players.stream().map(p -> (Player) p).collect(Collectors.toList()));
     }
 
     private Set<EntityManaged> addSnakeAndFood() {
         final Set<EntityManaged> ret = new HashSet<>();
-        this.players.forEach((p, s) -> {
+        this.players.forEach(p -> {
             if (Objects.isNull(p.getEntity()) && p.getLives() > 0) {
 
                 p.setDirectable(this.entityFactory.makeBabySnake(!this.speed.equals(Speed.STATIC)));
@@ -172,7 +170,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.level = level;
         this.intFodEnergy = 0;
         this.entityFactory = new EntityFactoryImpl(this.level);
-        this.players.keySet().forEach(p -> p.setDirectable(null));
+        this.players.forEach(p -> p.setDirectable(null));
         return addSnakeAndFood();
     }
 
@@ -210,24 +208,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private void sendNewLevelMessage() {
         this.stopTimer();
         this.stateSubject.notify(o -> o.newLevel((Level) this.level));
-        sendPlayerMessages(this.players.keySet());
-    }
-
-    private Set<PlayerManaged> getPlayerEat(final Map<Entity, Integer> eat) {
-        return this.players.keySet().stream().filter(p -> eat.keySet().contains(p.getEntity()))
-                .peek(p -> p.addPoints(eat.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY))
-                .collect(Collectors.toSet());
-    }
-
-    private Set<PlayerManaged> getPlayerDead(final Set<Entity> dead) {
-        return this.players.keySet().stream().filter(p -> dead.contains(p.getEntity())).peek(p -> p.dead())
-                .collect(Collectors.toSet());
-    }
-
-    private Set<PlayerManaged> getPlayerTrimmed(final Map<Entity, Integer> trimmed) {
-        return this.players.keySet().stream().filter(p -> trimmed.keySet().contains(p.getEntity()))
-                .peek(p -> p.addPoints(trimmed.get(p.getEntity()) * Player.POINTS_FOR_FOOD_ENERGY * -1))
-                .collect(Collectors.toSet());
+        sendPlayerMessages(this.players.stream().collect(Collectors.toSet()));
     }
 
     private void increaseSpeed() {
@@ -237,80 +218,44 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private void clickTimer() {
-        final Map<EntityManaged.Movable.Directable, Direction> commands = new HashMap<>();
-        // make a list of command from players and reset previous command
-        synchronized (this.players) {
-            this.players.entrySet().stream().filter(e -> e.getValue().isPresent())
-                    .filter(e -> !Objects.isNull(e.getKey().getDirectable()))
-                    .peek(e -> commands.put(e.getKey().getDirectable(), e.getValue().get()))
-                    .forEach(e -> e.setValue(Optional.empty()));
-        }
         // perform movement and detect interactions
-        final InteractionManager interactionManager = this.level.getInteractionManager();
-        if (!interactionManager.performMovement(commands)) {
+        final InteractionManager interactionManager = new InteractionManagerlImpl();
+        if (!interactionManager.performMovement(this.level, this.actHarv.getCommands())) {
+            // nothing happened
             return;
         }
-
         // analyze interaction and progress of game
-        final Set<PlayerManaged> playersUpdates = new HashSet<>();
-        Set<PlayerManaged> mod;
-        mod = this.getPlayerEat(interactionManager.getEat());
-        boolean mangiato = !mod.isEmpty();
-        if (mangiato) {
-            playersUpdates.addAll(mod);
-        }
-        mod = this.getPlayerDead(interactionManager.getRemoved());
-        final boolean morto = !mod.isEmpty();
-        if (morto) {
-            playersUpdates.addAll(mod);
-        }
-        playersUpdates.addAll(this.getPlayerTrimmed(interactionManager.getTrimmed()));
-        if (!mangiato && this.level.getAnalyzer().getEntityOfType(EntityType.FOOD).isEmpty()) {
-            mangiato = true;
-        }
-        // non è successo niente (non morto non mangiato)
-        // prosegui (non morto, mangiato ma non finito il cibo)
-        // reset livello (morto ma non finite le vite)
-        // nuovo livello (non morto, mangiato e finitoil cibo)
-        // gameover (morto e finite le vite
-        final Set<Entity> added = new HashSet<>();
-        if (!(mangiato || morto)) {
-            sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(), added);
-            sendPlayerMessages(playersUpdates);
-        } else {
-            if (!morto) {
-                if (this.level.getAnalyzer().getEatables().isEmpty()) {
-                    if (this.intFodEnergy < EntityManaged.Eatable.MAX_ENERGY) {
-                        // proseguo
-                        addSnakeAndFood().forEach(e -> added.add(e));
-                        sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(), added);
-                        sendPlayerMessages(playersUpdates);
-                    } else {
-                        // nuovo livello
-                        this.stopTimer();
-                        this.increaseSpeed();
-                        sendEntityMessages(interactionManager.getRemoved(), interactionManager.getUpdated(),
-                                Collections.emptySet());
-                        this.prepareNewLevel(this.levelLoader.getNextLevel(this.level));
-                        this.sendNewLevelMessage();
-
-                    }
-                }
-            } else {
-                if (this.players.keySet().stream().filter(p -> p.getLives() == 0).findAny().isPresent()) {
-                    // gameover
-                    this.gameOver = true;
-                    this.stopTimer();
-                    sendEntityMessages(Collections.emptySet(), interactionManager.getUpdated(), Collections.emptySet());
-                    sendPlayerMessages(playersUpdates);
-                    this.stateSubject.notify(o -> o.gameOver());
-                } else {
-                    // reset livello
-                    this.stopTimer();
-                    this.prepareNewLevel(this.levelLoader.getLevel(this.level.getCardinal()));
-                    this.sendNewLevelMessage();
-                }
+        this.judge.judges(this.intFodEnergy, this.level, this.players, interactionManager.getEat(),
+                interactionManager.getTrimmed(), interactionManager.getRemoved(), interactionManager.getUpdated());
+        switch (judge.getState()) {
+        case RESTART_LEVEL:
+            this.stopTimer();
+            this.prepareNewLevel(this.levelLoader.getLevel(this.level.getCardinal()));
+            this.sendNewLevelMessage();
+            break;
+        case NEXT_LEVEL:
+            this.stopTimer();
+            this.increaseSpeed();
+            sendEntityMessages(judge.getRemoved(), judge.getUpdated(), Collections.emptySet());
+            this.prepareNewLevel(this.levelLoader.getNextLevel(this.level));
+            this.sendNewLevelMessage();
+            break;
+        case GAMEOVER:
+            this.gameOver = true;
+            this.stopTimer();
+            sendEntityMessages(Collections.emptySet(), judge.getUpdated(), Collections.emptySet());
+            sendPlayerMessages(judge.getPlayersUpdates());
+            this.stateSubject.notify(o -> o.gameOver());
+            break;
+        default:
+            final Set<Entity> added = new HashSet<>();
+            if (judge.addFood()) {
+                addSnakeAndFood().forEach(e -> added.add(e));
             }
+            sendEntityMessages(judge.getRemoved(), judge.getUpdated(), added);
+            sendPlayerMessages(judge.getPlayersUpdates());
+            break;
+
         }
     }
 

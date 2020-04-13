@@ -12,10 +12,9 @@ import java.util.stream.Stream;
 final class EntityFactoryImpl implements EntityFactory {
 
     private final LevelManaged level;
-    private final LevelAnalyzer analyzer;
 
     private abstract class Entity implements it.unibo.biscia.core.EntityManaged {
-        private final List<Cell> cells;
+        private final List<SmartCell> cells;
         private final EntityType type;
 
         /**
@@ -24,12 +23,12 @@ final class EntityFactoryImpl implements EntityFactory {
          * 
          * @param cells list of cell that compose entity
          */
-        private Entity(final List<Cell> cells, final EntityType type) {
+        private Entity(final List<SmartCell> cells, final EntityType type) {
             this.cells = validateCells(cells);
             this.type = type;
         }
 
-        private List<Cell> validateCells(final List<Cell> cells) {
+        private List<SmartCell> validateCells(final List<SmartCell> cells) {
             Objects.requireNonNull(cells);
             if (cells.isEmpty()) {
                 throw new IllegalArgumentException("cells needed");
@@ -43,6 +42,11 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public List<Cell> getCells() {
+            return Collections.unmodifiableList(this.cells.stream().map(c -> (Cell) c).collect(Collectors.toList()));
+        }
+
+        @Override
+        public List<SmartCell> getSmartCells() {
             return Collections.unmodifiableList(this.cells);
         }
 
@@ -51,12 +55,7 @@ final class EntityFactoryImpl implements EntityFactory {
             return this.type;
         }
 
-        @Override
-        public LevelManaged getLevel() {
-            return EntityFactoryImpl.this.level;
-        }
-
-        protected boolean addCell(final Cell cell) {
+        protected boolean addCell(final SmartCell cell) {
             if (!this.cells.contains(cell)) {
                 this.cells.add(cell);
                 return true;
@@ -102,7 +101,7 @@ final class EntityFactoryImpl implements EntityFactory {
          * @param direction
          * @param movementInterval
          */
-        private Movable(final List<Cell> cells, final EntityType type, final Optional<Direction> direction,
+        private Movable(final List<SmartCell> cells, final EntityType type, final Optional<Direction> direction,
                 final int movementInterval, final MovementType movement) {
             super(cells, type);
             this.direction = direction;
@@ -122,7 +121,7 @@ final class EntityFactoryImpl implements EntityFactory {
             }
             skipped = 0;
             final var movRes = this.movement.move(this, this.direction.get());
-            final List<Cell> newCells = movRes.getCells();
+            final List<SmartCell> newCells = movRes.getCells();
             this.direction = movRes.getDirection();
             if (newCells.size() == this.getCells().size()) {
                 boolean changed = false;
@@ -149,7 +148,7 @@ final class EntityFactoryImpl implements EntityFactory {
 
     private abstract class Directable extends EntityFactoryImpl.Movable
             implements it.unibo.biscia.core.EntityManaged.Movable.Directable {
-        private Directable(final List<Cell> cells, final EntityType type, final Optional<Direction> direction,
+        private Directable(final List<SmartCell> cells, final EntityType type, final Optional<Direction> direction,
                 final int movementInterval, final MovementType movementType) {
             super(cells, type, direction, movementInterval, movementType);
         }
@@ -168,7 +167,7 @@ final class EntityFactoryImpl implements EntityFactory {
     private abstract class Eatable extends Entity implements it.unibo.biscia.core.EntityManaged.Eatable {
         private final int energy;
 
-        private Eatable(final List<Cell> cells, final EntityType type, final int energy) {
+        private Eatable(final List<SmartCell> cells, final EntityType type, final int energy) {
             super(cells, type);
             this.energy = energy;
         }
@@ -180,13 +179,12 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     private final class Snake extends EntityFactoryImpl.Directable
-            implements it.unibo.biscia.core.EntityManaged.Eater,
-            it.unibo.biscia.core.EntityManaged.Movable.Directable {
+            implements it.unibo.biscia.core.EntityManaged.Eater, it.unibo.biscia.core.EntityManaged.Movable.Directable {
         private static final int INITIAL_SIZE = 2;
         private int increaseLength;
-        private Cell lastCellBeforeMovement;
+        private SmartCell lastCellBeforeMovement;
 
-        private Snake(final List<Cell> cells, final Optional<Direction> direction, final MovementType movementType,
+        private Snake(final List<SmartCell> cells, final Optional<Direction> direction, final MovementType movementType,
                 final int startEnergy) {
             super(cells, EntityType.SNAKE, direction, 1, movementType);
             this.increaseLength = startEnergy * INCREMENT_FOR_ENERGY;
@@ -196,8 +194,8 @@ final class EntityFactoryImpl implements EntityFactory {
             lastCellBeforeMovement = this.lastCell();
         }
 
-        private Cell lastCell() {
-            return this.getCells().get(this.getCells().size() - 1);
+        private SmartCell lastCell() {
+            return this.getSmartCells().get(this.getSmartCells().size() - 1);
         }
 
         @Override
@@ -230,31 +228,31 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     private final class Food extends Eatable {
-        private Food(final List<Cell> cells, final int energy) {
+        private Food(final List<SmartCell> cells, final int energy) {
             super(cells, EntityType.FOOD, energy);
         }
     }
 
     private final class Wall extends Entity {
-        Wall(final List<Cell> cells) {
+        Wall(final List<SmartCell> cells) {
             super(cells, EntityType.WALL);
         }
     }
 
     private final class WallMobile extends Movable {
-        WallMobile(final List<Cell> cells, final Optional<Direction> direction, final int movementInterval,
+        WallMobile(final List<SmartCell> cells, final Optional<Direction> direction, final int movementInterval,
                 final MovementType movementType) {
             super(cells, EntityType.WALL, direction, movementInterval, movementType);
         }
     }
 
-    private Cell getCasualFreeCell() {
-        final List<Cell> occ = level.getAnalyzer().getOccupiedCells();
+    private SmartCell getCasualFreeCell() {
+        final List<SmartCell> occ = Levels.getOccupiedCells(level);
         if (occ.size() == this.level.getCols() * this.level.getRows()) {
             throw new IllegalStateException();
         }
         final Random random = new Random();
-        Cell cell = this.level.getCell(0, 0);
+        SmartCell cell = this.level.getCell(0, 0);
         do {
             cell = this.level.getCell(random.nextInt(level.getCols()), random.nextInt(level.getRows()));
         } while (occ.contains(cell));
@@ -263,14 +261,13 @@ final class EntityFactoryImpl implements EntityFactory {
 
     EntityFactoryImpl(final LevelManaged level) {
         this.level = level;
-        this.analyzer = level.getAnalyzer();
 
     }
 
     @Override
     public it.unibo.biscia.core.EntityManaged.Movable.Directable makeBabySnake(final boolean runEver) {
         Direction direction;
-        switch (this.level.getAnalyzer().getDirectables().size()) {
+        switch (Levels.getDirectables(level).size()) {
         case 0:
             direction = Direction.RIGHT;
             break;
@@ -286,12 +283,12 @@ final class EntityFactoryImpl implements EntityFactory {
         default:
             direction = Direction.values()[new Random().nextInt(Direction.values().length)];
         }
-        return makeAdultSnake(Arrays.asList(this.analyzer.getNewSnakePosition()), 0,
+        return makeAdultSnake(Arrays.asList(Levels.getNewSnakePosition(level)), 0,
                 runEver ? Optional.of(direction) : Optional.empty(), runEver);
     }
 
     @Override
-    public it.unibo.biscia.core.EntityManaged.Movable.Directable makeAdultSnake(final List<Cell> cells,
+    public it.unibo.biscia.core.EntityManaged.Movable.Directable makeAdultSnake(final List<SmartCell> cells,
             final int energy, final Optional<Direction> direction, final boolean runEver) {
         return new Snake(cells, direction, runEver ? MovementType.SLITHER : MovementType.SLITHER_ONE_STEP, 0);
     }
@@ -299,7 +296,7 @@ final class EntityFactoryImpl implements EntityFactory {
     @Override
     public it.unibo.biscia.core.EntityManaged.Eatable makeCasualFood(final int energy) {
 
-        final List<Cell> cells = Arrays.asList(this.getCasualFreeCell());
+        final List<SmartCell> cells = Arrays.asList(this.getCasualFreeCell());
         return new Food(cells, energy);
     }
 
@@ -313,19 +310,19 @@ final class EntityFactoryImpl implements EntityFactory {
     }
 
     @Override
-    public it.unibo.biscia.core.EntityManaged makeLinearWall(final Cell start, final int length,
+    public it.unibo.biscia.core.EntityManaged makeLinearWall(final SmartCell start, final int length,
             final Direction direction) {
         return makeWall(Stream.iterate(start, cell -> this.level.getSideCell(cell, direction)).limit(length)
                 .collect(Collectors.toList()));
     }
 
     @Override
-    public it.unibo.biscia.core.EntityManaged makeWall(final List<Cell> cells) {
+    public it.unibo.biscia.core.EntityManaged makeWall(final List<SmartCell> cells) {
         return new Wall(cells);
     }
 
     @Override
-    public it.unibo.biscia.core.EntityManaged.Movable makeMovableWall(final List<Cell> cells,
+    public it.unibo.biscia.core.EntityManaged.Movable makeMovableWall(final List<SmartCell> cells,
             final Direction direction, final MovementType movementType, final int movementInterval) {
         return new WallMobile(cells, Optional.of(direction), movementInterval, movementType);
     }

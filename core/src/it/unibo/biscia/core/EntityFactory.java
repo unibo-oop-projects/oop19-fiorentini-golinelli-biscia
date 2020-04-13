@@ -30,7 +30,7 @@ interface EntityFactory {
      *                  command
      * @return a Directable entity
      */
-    EntityManaged.Movable.Directable makeAdultSnake(List<Cell> cells, int energy, Optional<Direction> direction,
+    EntityManaged.Movable.Directable makeAdultSnake(List<SmartCell> cells, int energy, Optional<Direction> direction,
             boolean runEver);
 
     /**
@@ -56,7 +56,7 @@ interface EntityFactory {
      * @param direction direction of wall
      * @return wall
      */
-    EntityManaged makeLinearWall(Cell start, int length, Direction direction);
+    EntityManaged makeLinearWall(SmartCell start, int length, Direction direction);
 
     /**
      * make a wall on cells passed.
@@ -64,7 +64,7 @@ interface EntityFactory {
      * @param cells list of cell to compose wall
      * @return wall
      */
-    EntityManaged makeWall(List<Cell> cells);
+    EntityManaged makeWall(List<SmartCell> cells);
 
     /**
      * make a mobile wall on cells passed.
@@ -73,8 +73,9 @@ interface EntityFactory {
      * @param direction        direction to move
      * @param movementType     movement type
      * @param movementInterval step interval from a movmemnt and next
-     * @return
+     * @return a wall with move possibility
      */
-    Movable makeMovableWall(List<Cell> cells, Direction direction, MovementType movementType, int movementInterval);
+    Movable makeMovableWall(List<SmartCell> cells, Direction direction, MovementType movementType,
+            int movementInterval);
 
 }

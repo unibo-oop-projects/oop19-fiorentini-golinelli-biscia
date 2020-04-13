@@ -45,32 +45,4 @@ public interface Level {
      */
     int getRows();
 
-    /**
-     * Get a single cell on board.
-     * 
-     * @param col index of column
-     * @param row index of row
-     * @return a single cell at coordinate indicated
-     */
-    Cell getCell(int col, int row);
-
-    /**
-     * return the cell to the side of passed cell.
-     * 
-     * @param col       column index of cell to start
-     * @param row       row index of cell to start
-     * @param direction side to request
-     * @return cell at side indicated
-     */
-    Cell getSideCell(int col, int row, Direction direction);
-
-    /**
-     * return the cell to the side of passed cell.
-     * 
-     * @param cell      cell to start
-     * @param direction side to request
-     * @return cell at side indicated
-     */
-    Cell getSideCell(Cell cell, Direction direction);
-
 }
