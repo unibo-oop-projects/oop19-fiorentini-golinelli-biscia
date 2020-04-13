@@ -1,4 +1,4 @@
-package it.unibo.biscia.test;
+package it.unibo.biscia.tests;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
