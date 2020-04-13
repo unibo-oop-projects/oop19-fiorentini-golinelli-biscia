@@ -18,11 +18,11 @@ final class Levels {
     private Levels() {
     }
 
-    static List<EntityManaged> getIntersecatedEntity(final LevelManaged level) {
+    public static List<EntityManaged> getIntersecatedEntity(final LevelManaged level) {
         return Levels.entitiesOnCells(level, Levels.getIntersectionsCells(level)).stream().collect(Collectors.toList());
     }
 
-    static List<SmartCell> getIntersectionsCells(final LevelManaged level) {
+    public static List<SmartCell> getIntersectionsCells(final LevelManaged level) {
         // tutte le celle con più di una entità dentro più tutte le celle presenti più
         // volte in una entità
         final List<SmartCell> cells = new LinkedList<>(Levels.getOccupiedCells(level).stream()
@@ -39,38 +39,38 @@ final class Levels {
         return cells;
     }
 
-    static List<EntityManaged> entitiesOnCells(final LevelManaged level, final List<SmartCell> cells) {
+    public static List<EntityManaged> entitiesOnCells(final LevelManaged level, final List<SmartCell> cells) {
         return Collections.unmodifiableList(cells.stream().flatMap(c -> Levels.entitiesOnCell(level, c).stream())
                 .distinct().collect(Collectors.toList()));
     }
 
-    static List<EntityManaged> entitiesOnCell(final LevelManaged level, final SmartCell cell) {
+    public static List<EntityManaged> entitiesOnCell(final LevelManaged level, final SmartCell cell) {
         return Collections.unmodifiableList(level.getEntities().stream().filter(e -> e instanceof EntityManaged)
                 .map(e -> (EntityManaged) e).filter(e -> e.getCells().contains(cell)).collect(Collectors.toList()));
     }
 
-    static List<SmartCell> getOccupiedCells(final LevelManaged level) {
+    public static List<SmartCell> getOccupiedCells(final LevelManaged level) {
         return Collections.unmodifiableList(level.getEntitiesManaged().stream().flatMap(e -> e.getSmartCells().stream())
                 .distinct().collect(Collectors.toList()));
     }
 
-    static List<SmartCell> getFreeCells(final LevelManaged level) {
+    public static List<SmartCell> getFreeCells(final LevelManaged level) {
         final var occ = Levels.getOccupiedCells(level);
         return Collections.unmodifiableList(
                 level.getCells().stream().filter(c -> !(occ.contains(c))).collect(Collectors.toList()));
     }
 
-    static List<EntityManaged.Eatable> getEatables(final LevelManaged level) {
+    public static List<EntityManaged.Eatable> getEatables(final LevelManaged level) {
         return level.getEntities().stream().filter(e -> e instanceof EntityManaged.Eatable)
                 .map(e -> (EntityManaged.Eatable) e).collect(Collectors.toList());
     }
 
-    static List<EntityManaged.Eater> getEater(final LevelManaged level) {
+    public static List<EntityManaged.Eater> getEater(final LevelManaged level) {
         return level.getEntities().stream().filter(e -> e instanceof EntityManaged.Eater)
                 .map(e -> (EntityManaged.Eater) e).collect(Collectors.toList());
     }
 
-    static List<Entity> getEntityOfType(final LevelManaged level, final EntityType entityType) {
+    public static List<Entity> getEntityOfType(final LevelManaged level, final EntityType entityType) {
 
         return level.getEntities().stream().filter(e -> e.getType().equals(entityType)).collect(Collectors.toList());
 
@@ -89,7 +89,7 @@ final class Levels {
         return true;
     }
 
-    static SmartCell getNewSnakePosition(final LevelManaged level) {
+    public static SmartCell getNewSnakePosition(final LevelManaged level) {
         final SmartCell cell;
         if (Levels.getDirectables(level).isEmpty()) {
             cell = level.getCell(level.getCols() / 3 * 2, level.getRows() / 2);
@@ -112,27 +112,28 @@ final class Levels {
         return cells.get(new Random().nextInt(cells.size()));
     }
 
-    static List<Movable> getMovables(final LevelManaged level) {
+    public static List<Movable> getMovables(final LevelManaged level) {
         return level.getEntities().stream().filter(e -> e instanceof EntityManaged.Movable)
                 .map(e -> (EntityManaged.Movable) e).collect(Collectors.toList());
 
     }
 
-    static List<EntityManaged.Movable.Directable> getDirectables(final LevelManaged level) {
+    public static List<EntityManaged.Movable.Directable> getDirectables(final LevelManaged level) {
         return Levels.getMovables(level).stream().filter(e -> e instanceof EntityManaged.Movable.Directable)
                 .map(e -> (EntityManaged.Movable.Directable) e).collect(Collectors.toList());
     }
 
-    static List<SmartCell> getFreeAreas(final LevelManaged level, final int width, final int height) {
+    public static List<SmartCell> getFreeAreas(final LevelManaged level, final int width, final int height) {
         return level.getCells().stream().filter(c -> Levels.isFreeArea(level, c, width, height))
                 .collect(Collectors.toList());
     }
 
-    static List<SmartCell> getFreeSquares(final LevelManaged level, final int side) {
+    public static List<SmartCell> getFreeSquares(final LevelManaged level, final int side) {
         return Levels.getFreeAreas(level, side, side);
     }
 
-    static boolean isFreeArea(final LevelManaged level, final SmartCell cell, final int width, final int height) {
+    public static boolean isFreeArea(final LevelManaged level, final SmartCell cell, final int width,
+            final int height) {
         if (!Levels.isFreeCell(level, cell)) {
             return false;
         }
@@ -146,7 +147,7 @@ final class Levels {
         return true;
     }
 
-    static boolean isFreeSide(final LevelManaged level, final SmartCell cell, final Direction direction,
+    public static boolean isFreeSide(final LevelManaged level, final SmartCell cell, final Direction direction,
             final int length) {
 
         if (direction.getStepCol() != 0 && length >= level.getCols()) {
@@ -169,7 +170,7 @@ final class Levels {
         return Levels.isFreeSide(level, level.getSideCell(cell, direction), direction, length - 1);
     }
 
-    static boolean isFreeCell(final LevelManaged level, final SmartCell cell) {
+    public static boolean isFreeCell(final LevelManaged level, final SmartCell cell) {
         return level.getEntities().stream().flatMap(e -> e.getCells().stream()).filter(c -> c.equals(cell)).findAny()
                 .isEmpty();
     }
