@@ -23,7 +23,7 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * global test.
+ * Test for public interfaces and classes of package it.unibo.biscia.core.
  *
  */
 public class TestController {
