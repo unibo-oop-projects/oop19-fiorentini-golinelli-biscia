@@ -30,6 +30,7 @@ import it.unibo.biscia.view.utils.PlayerTwoProcessor;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 
 /**
  * Automated tests for the View package
@@ -50,14 +51,20 @@ public class TestView {
         //Instantiate the actionSubject and bind the actionObserver to it
         GenericEventSubjectImpl<ActionObserver> actionSubject = new GenericEventSubjectImpl<>();  
         actionSubject.attach(actionObserver);
-        //instantiate the player processor and simulate a right arrow key press
+        //instantiate the player processor and simulate a right arrow key press on player1 and left arrow key press on player2
         PlayerOneProcessor player1Processor = new PlayerOneProcessor(controller.getPlayers().get(0), actionSubject);
         PlayerTwoProcessor player2Processor = new PlayerTwoProcessor(controller.getPlayers().get(1), actionSubject);
         player1Processor.keyDown(Keys.RIGHT);
         player2Processor.keyDown(Keys.A);
         //verify that the method move of the ActionObserver is being called one time with the right Player and the Right Direction as arguments
-        verify(actionObserver).move(controller.getPlayers().get(0), Direction.RIGHT);
-        verify(actionObserver).move(controller.getPlayers().get(1), Direction.LEFT);
+        verify(actionObserver, times(1)).move(controller.getPlayers().get(0), Direction.RIGHT);
+        verify(actionObserver, times(1)).move(controller.getPlayers().get(1), Direction.LEFT);
+        //press the specular and so, not valid, key for the same move
+        player1Processor.keyDown(Keys.D);
+        player2Processor.keyDown(Keys.RIGHT);
+        //verify that previous invalid keys were ignored and move methods have only been called once
+        verify(actionObserver, times(1)).move(controller.getPlayers().get(0), Direction.RIGHT);
+        verify(actionObserver, times(1)).move(controller.getPlayers().get(1), Direction.LEFT);
     }
     
     /**
