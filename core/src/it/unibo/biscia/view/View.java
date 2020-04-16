@@ -1,5 +1,6 @@
 package it.unibo.biscia.view;
 
+import it.unibo.biscia.core.Controller;
 import it.unibo.biscia.core.Player;
 import it.unibo.biscia.events.ActionSubject;
 import it.unibo.biscia.events.StateObserver;

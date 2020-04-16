@@ -8,7 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 /**
  * A {@link StateOverLabel} that set her text based on what the user types.
  * 
- * @see InputListener.
+ * @see InputListener
  *
  */
 public class WritableOverLabel extends StateOverLabel<String> {
@@ -16,7 +16,7 @@ public class WritableOverLabel extends StateOverLabel<String> {
     /**
      * @param initialData Initial Text of the String
      * @param maxSize     The max lenght of the text
-     * @param skin        {@link skin} of the label
+     * @param skin        {@link Skin} of the label
      */
     public WritableOverLabel(final String initialData, final int maxSize, final Skin skin) {
         super(initialData, skin);

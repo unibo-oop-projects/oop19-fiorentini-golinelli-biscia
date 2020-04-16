@@ -19,7 +19,7 @@ public class StateOverLabel<T> extends OverLabel implements State<T> {
      * Creates a Label with {@code initialData.toStirng()} as initial text.
      * 
      * @param initialData Initial data of the string
-     * @param skin        {@link skin} of the label
+     * @param skin        {@link Skin} of the label
      */
     public StateOverLabel(final T initialData, final Skin skin) {
         super(initialData.toString(), skin);

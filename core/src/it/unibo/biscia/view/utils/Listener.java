@@ -5,14 +5,14 @@ package it.unibo.biscia.view.utils;
  * called.
  * 
  * @see Listenable
- * @see StateListenable
+ * @see State
  *
  */
 public interface Listener {
 
     /**
-     * This method is called when the Listenable calls {@link Listenable#update()}
-     * and it should be implemented Consequently.
+     * This method is called when the {@link Listenable} calls
+     * {@link Listenable#update()} and it should be implemented Consequently.
      * 
      */
     void stateChanged();

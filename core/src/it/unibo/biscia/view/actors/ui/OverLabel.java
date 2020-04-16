@@ -7,7 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
 /**
- * A {@link label} that changes her style based on the "over" {@code skin}'s
+ * A {@link Label} that changes her style based on the "over" {@code skin}'s
  * style provided when the mouse enter or exit from her.
  * 
  * @see LabelStyle
@@ -19,7 +19,7 @@ public class OverLabel extends Label {
 
     /**
      * @param text initial text
-     * @param skin {@link skin} of the label
+     * @param skin {@link Skin} of the label
      */
     public OverLabel(final CharSequence text, final Skin skin) {
         super(text, skin);

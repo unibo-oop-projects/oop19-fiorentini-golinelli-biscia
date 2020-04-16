@@ -2,6 +2,7 @@ package it.unibo.biscia.view.actors;
 
 import it.unibo.biscia.core.Entity;
 import it.unibo.biscia.events.StateObserver;
+import it.unibo.biscia.view.screens.Game;
 
 import java.util.Collection;
 

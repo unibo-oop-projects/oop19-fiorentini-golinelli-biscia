@@ -24,7 +24,7 @@ public interface Leaderboard {
     /**
      * Get top 10 leaderboard's player's score in descending order.
      * 
-     * @return A Map Player's name -> Player's score
+     * @return A Map Player's name -&gt; Player's score
      */
     Map<String, Integer> getScores();
 }

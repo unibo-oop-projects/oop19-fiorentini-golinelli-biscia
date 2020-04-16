@@ -1,7 +1,7 @@
 package it.unibo.biscia.view.utils;
 
 /**
- * Been able to be listened by a {@link listener}.
+ * Been able to be listened by a {@link Listener}.
  *
  */
 public interface Listenable {

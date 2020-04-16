@@ -26,7 +26,8 @@ public interface PlayerProcessor {
     Player getPlayer();
 
     /**
-     * The subject used to notify moves via {@link GenericEventSubject#notify()}.
+     * The subject used to notify moves via
+     * {@link GenericEventSubject#notify(java.util.function.Consumer)}.
      * 
      * @return A {@link GenericEventSubject}
      */

@@ -75,7 +75,7 @@ public interface SettingsIO {
     /**
      * Adds all the settings as a Map.
      * 
-     * @param settings the Map {@code setting's name -> setting's value}
+     * @param settings the Map {@code setting's name -&gt; setting's value}
      */
     void addSettings(Map<String, ?> settings);
 
