@@ -135,12 +135,12 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     @Override
-    public void attachStateObserver(final StateObserver observer) {
+    public void attach(final StateObserver observer) {
         stateSubject.attach(observer);
     }
 
     @Override
-    public void detachStateObserver(final StateObserver observer) {
+    public void detach(final StateObserver observer) {
         stateSubject.detach(observer);
     }
 
