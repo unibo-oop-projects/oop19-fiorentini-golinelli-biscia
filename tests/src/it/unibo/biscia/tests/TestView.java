@@ -4,19 +4,32 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.awt.AWTException;
 import java.io.File;
+import java.util.Arrays;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.audio.Sound;
 
 import it.unibo.biscia.core.Controller;
+import it.unibo.biscia.core.ControllerImpl;
+import it.unibo.biscia.core.Direction;
+import it.unibo.biscia.events.ActionObserver;
+import it.unibo.biscia.events.GenericEventSubjectImpl;
 import it.unibo.biscia.utils.fileio.FileIO;
 import it.unibo.biscia.utils.fileio.FileIOImpl;
 import it.unibo.biscia.view.managers.AssetManagerDecoratorImpl;
 import it.unibo.biscia.view.managers.SoundManager;
+import it.unibo.biscia.view.utils.PlayerOneProcessor;
+import it.unibo.biscia.view.utils.PlayerProcessorImpl;
+import it.unibo.biscia.view.utils.PlayerTwoProcessor;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
 
 /**
  * Automated tests for the View package
@@ -25,6 +38,31 @@ import it.unibo.biscia.view.managers.SoundManager;
 @RunWith(GdxTestRunner.class)
 public class TestView {
     
+    /**
+     * {@link PlayerProcessorImpl} test. It tests the typical scenario of successfully handling the right player's keys and firing them.
+     */
+    @Test
+    public void testPlayerProcessor() {
+        //Creates a Mock object of the actionObserver
+        ActionObserver actionObserver = mock(ActionObserver.class);
+        //create the Controller to instantiate the players
+        Controller controller = new ControllerImpl(Arrays.asList("player1", "player2"), Controller.Speed.SPEED5, false);
+        //Instantiate the actionSubject and bind the actionObserver to it
+        GenericEventSubjectImpl<ActionObserver> actionSubject = new GenericEventSubjectImpl<>();  
+        actionSubject.attach(actionObserver);
+        //instantiate the player processor and simulate a right arrow key press
+        PlayerOneProcessor player1Processor = new PlayerOneProcessor(controller.getPlayers().get(0), actionSubject);
+        PlayerTwoProcessor player2Processor = new PlayerTwoProcessor(controller.getPlayers().get(1), actionSubject);
+        player1Processor.keyDown(Keys.RIGHT);
+        player2Processor.keyDown(Keys.A);
+        //verify that the method move of the ActionObserver is being called one time with the right Player and the Right Direction as arguments
+        verify(actionObserver).move(controller.getPlayers().get(0), Direction.RIGHT);
+        verify(actionObserver).move(controller.getPlayers().get(1), Direction.LEFT);
+    }
+    
+    /**
+     * {@link AssetManagerDecoratorImpl} test method. It tries to pull up a possible asset, loads it and then retrieve the asset from the manager.
+     */
     @Test
     public void testAssets() {
         //test if the assets exist
