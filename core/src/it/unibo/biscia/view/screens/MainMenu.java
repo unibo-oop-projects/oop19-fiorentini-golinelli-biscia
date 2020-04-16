@@ -96,8 +96,8 @@ public class MainMenu extends AbstractScreenImpl {
         }
         final Controller controller = new ControllerImpl(players, settingsIO.getInitialSpeed().getSecond(),
                 settingsIO.getIncreasingSpeed().getSecond());
-        controller.attachStateObserver(gameView);
-        gameView.attachActionObserver(controller);
+        controller.attach(gameView);
+        gameView.attach(controller);
         gameView.setPlayers(controller.getPlayers());
         getBiscia().setScreen(gameView);
         controller.start();

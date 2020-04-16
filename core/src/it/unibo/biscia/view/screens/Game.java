@@ -115,12 +115,12 @@ public class Game extends AbstractScreenImpl implements View {
     }
 
     @Override
-    public final void attachActionObserver(final ActionObserver observer) {
+    public final void attach(final ActionObserver observer) {
         this.actionSubject.attach(observer);
     }
 
     @Override
-    public final void detachActionObserver(final ActionObserver observer) {
+    public final void detach(final ActionObserver observer) {
         this.actionSubject.detach(observer);
     }
 
