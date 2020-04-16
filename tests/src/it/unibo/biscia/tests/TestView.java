@@ -9,9 +9,14 @@ import java.io.File;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Sound;
+
 import it.unibo.biscia.core.Controller;
 import it.unibo.biscia.utils.fileio.FileIO;
 import it.unibo.biscia.utils.fileio.FileIOImpl;
+import it.unibo.biscia.view.managers.AssetManagerDecoratorImpl;
+import it.unibo.biscia.view.managers.SoundManager;
 
 /**
  * Automated tests for the View package
@@ -19,13 +24,27 @@ import it.unibo.biscia.utils.fileio.FileIOImpl;
  */
 @RunWith(GdxTestRunner.class)
 public class TestView {
-    private final FileIO fileIO = new FileIOImpl("test");
+    
+    @Test
+    public void testAssets() {
+        //test if the assets exist
+        assertTrue(Gdx.files.internal(".."+File.separator+"core"+File.separator+"assets"+File.separator+SoundManager.EAT.getPath()).exists());
+        AssetManagerDecoratorImpl assetManager = new AssetManagerDecoratorImpl();
+        //loads the assets to the manager
+        assetManager.loadSound(SoundManager.EAT);
+        assetManager.finishLoading();
+        //the manager successfully loads the assets
+        assertTrue(assetManager.isFinished());
+        //the manager successfully provide the loaded assets
+        assetManager.get(SoundManager.EAT.getPath(), Sound.class);
+    }
     
     /**
      * {@link FileIO} test method. It tests all primary functionalities of FileIO API.
      */
     @Test
     public void testFileIO() {
+        FileIO fileIO = new FileIOImpl("test");
         //Adding the pair key -> value: "boolean" -> true
         fileIO.add("boolean", true);
         //I get the value of key "boolean" and I actually get a true boolean value
