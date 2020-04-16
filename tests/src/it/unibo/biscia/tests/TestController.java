@@ -226,7 +226,7 @@ public class TestController {
             stateObs.setNames(names);
             stateObs.setPLayers(players);
             stateObs.setController(controller);
-            controller.attachStateObserver(stateObs);
+            controller.attach(stateObs);
             controller.start();
             controller.pauseAndResume();
             assertFalse("Resume fail", stateObs.inPause());
