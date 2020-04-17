@@ -73,7 +73,7 @@ class LevelImpl implements LevelManaged {
      * 
      * @param coord just coordinate
      * @param max   upper bound (not included)
-     * @return
+     * @return the correct coord under limit of level
      */
     private int rotateCoord(final int coord, final int max) {
         int c = coord;

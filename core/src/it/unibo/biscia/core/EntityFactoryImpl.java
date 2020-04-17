@@ -21,7 +21,8 @@ final class EntityFactoryImpl implements EntityFactory {
          * the list of cells (required not empty) do not contains duplicate, else throw
          * IllegalArgumentException.
          * 
-         * @param cells list of cell that compose entity
+         * @param cells  list of cell that compose entity
+         * @param entity type to create
          */
         private Entity(final List<SmartCell> cells, final EntityType type) {
             this.cells = validateCells(cells);
@@ -96,10 +97,11 @@ final class EntityFactoryImpl implements EntityFactory {
         private int skipped;
 
         /**
-         * 
-         * @param entity
-         * @param direction
-         * @param movementInterval
+         * @param cells            for body of entity
+         * @param type             type of entity
+         * @param direction        initial direction of movement
+         * @param movementInterval speed relative to snake
+         * @param movement         strategy for movement
          */
         private Movable(final List<SmartCell> cells, final EntityType type, final Optional<Direction> direction,
                 final int movementInterval, final MovementType movement) {
