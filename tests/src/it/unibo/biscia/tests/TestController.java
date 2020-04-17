@@ -97,11 +97,13 @@ public class TestController {
                 	boolean resume = false;
                 	if (!this.inPause()) {
                 		controller.pauseAndResume();
+                        while (!pause) {
+                        }
                 		resume = true;
                 	}
                     int col = player.getEntity().getCells().get(0).getCol();
                     int row = player.getEntity().getCells().get(0).getRow();
-                    //System.out.println("Move " + player + " head col " + col + " row " + row + " direction " + direction);
+                    System.out.println("Move " + player + " head col " + col + " row " + row + " direction " + direction);
                     moved=false;
                     int col2 = col;
                     int row2 = row;
@@ -126,11 +128,17 @@ public class TestController {
                     if (col2<0) col2=level.getCols()-1;
                     if (col2>=level.getCols()) col2=0;
                		controller.pauseAndResume();
+                    while (pause) {
+                    }
+               		
                		controller.move(player, direction);
                     while (!moved) {
                     	
                     }
                     controller.pauseAndResume();
+                    while (!pause) {
+                    }
+                    
                     //verify movement of head  of snake
                     //System.out.println("New col expected " + col2 + " received " + player.getEntity().getCells().get(0).getCol());
                     //System.out.println("New row expected " + row2 + " received " + player.getEntity().getCells().get(0).getRow());
@@ -234,6 +242,30 @@ public class TestController {
             assertTrue("Pause fail", stateObs.inPause());
             controller.pauseAndResume();
             //test for 4 direction
+            stateObs.move(players.get(0), Direction.UP);
+            stateObs.move(players.get(0), Direction.LEFT);
+            stateObs.move(players.get(0), Direction.DOWN);
+            stateObs.move(players.get(0), Direction.RIGHT);
+            stateObs.move(players.get(1), Direction.DOWN);
+            stateObs.move(players.get(1), Direction.RIGHT);
+            stateObs.move(players.get(1), Direction.UP);
+            stateObs.move(players.get(1), Direction.LEFT);
+            stateObs.move(players.get(0), Direction.UP);
+            stateObs.move(players.get(0), Direction.LEFT);
+            stateObs.move(players.get(0), Direction.DOWN);
+            stateObs.move(players.get(0), Direction.RIGHT);
+            stateObs.move(players.get(1), Direction.DOWN);
+            stateObs.move(players.get(1), Direction.RIGHT);
+            stateObs.move(players.get(1), Direction.UP);
+            stateObs.move(players.get(1), Direction.LEFT);
+            stateObs.move(players.get(0), Direction.UP);
+            stateObs.move(players.get(0), Direction.LEFT);
+            stateObs.move(players.get(0), Direction.DOWN);
+            stateObs.move(players.get(0), Direction.RIGHT);
+            stateObs.move(players.get(1), Direction.DOWN);
+            stateObs.move(players.get(1), Direction.RIGHT);
+            stateObs.move(players.get(1), Direction.UP);
+            stateObs.move(players.get(1), Direction.LEFT);
             stateObs.move(players.get(0), Direction.UP);
             stateObs.move(players.get(0), Direction.LEFT);
             stateObs.move(players.get(0), Direction.DOWN);
