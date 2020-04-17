@@ -10,20 +10,6 @@ import java.util.function.Consumer;
 public interface GenericEventSubject<T> extends GenericObserverCollector<T> {
 
     /**
-     * add observer.
-     * 
-     * @param observer the target of notifies
-     */
-    void attach(T observer);
-
-    /**
-     * remove observer.
-     * 
-     * @param observer the observer to remove from listeners
-     */
-    void detach(T observer);
-
-    /**
      * perform an action to any listener registered.
      * 
      * @param event the action to perform
