@@ -21,8 +21,8 @@ final class EntityFactoryImpl implements EntityFactory {
          * the list of cells (required not empty) do not contains duplicate, else throw
          * IllegalArgumentException.
          * 
-         * @param cells  list of cell that compose entity
-         * @param entity type to create
+         * @param cells list of cell that compose entity
+         * @param type  entity type to create
          */
         private Entity(final List<SmartCell> cells, final EntityType type) {
             this.cells = validateCells(cells);
