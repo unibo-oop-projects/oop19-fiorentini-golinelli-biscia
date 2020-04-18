@@ -13,7 +13,7 @@ final class EntityFactoryImpl implements EntityFactory {
 
     private final LevelManaged level;
 
-    private abstract class Entity implements it.unibo.biscia.core.EntityManaged {
+    private abstract class EntityManaged implements it.unibo.biscia.core.EntityManaged {
         private final List<SmartCell> cells;
         private final EntityType type;
 
@@ -24,7 +24,7 @@ final class EntityFactoryImpl implements EntityFactory {
          * @param cells list of cell that compose entity
          * @param type  entity type to create
          */
-        private Entity(final List<SmartCell> cells, final EntityType type) {
+        private EntityManaged(final List<SmartCell> cells, final EntityType type) {
             this.cells = validateCells(cells);
             this.type = type;
         }
@@ -89,7 +89,7 @@ final class EntityFactoryImpl implements EntityFactory {
      * extends entity for add movements.
      *
      */
-    private abstract class Movable extends EntityFactoryImpl.Entity
+    private abstract class Movable extends EntityFactoryImpl.EntityManaged
             implements it.unibo.biscia.core.EntityManaged.Movable {
         private Optional<Direction> direction;
         private final int interval;
@@ -166,7 +166,7 @@ final class EntityFactoryImpl implements EntityFactory {
         }
     }
 
-    private abstract class Eatable extends Entity implements it.unibo.biscia.core.EntityManaged.Eatable {
+    private abstract class Eatable extends EntityManaged implements it.unibo.biscia.core.EntityManaged.Eatable {
         private final int energy;
 
         private Eatable(final List<SmartCell> cells, final EntityType type, final int energy) {
@@ -180,8 +180,7 @@ final class EntityFactoryImpl implements EntityFactory {
         }
     }
 
-    private final class Snake extends EntityFactoryImpl.Directable
-            implements it.unibo.biscia.core.EntityManaged.Eater, it.unibo.biscia.core.EntityManaged.Movable.Directable {
+    private final class Snake extends EntityFactoryImpl.Directable implements it.unibo.biscia.core.EntityManaged.Eater {
         private static final int INITIAL_SIZE = 2;
         private int increaseLength;
         private SmartCell lastCellBeforeMovement;
@@ -235,7 +234,7 @@ final class EntityFactoryImpl implements EntityFactory {
         }
     }
 
-    private final class Wall extends Entity {
+    private final class Wall extends EntityManaged {
         Wall(final List<SmartCell> cells) {
             super(cells, EntityType.WALL);
         }
