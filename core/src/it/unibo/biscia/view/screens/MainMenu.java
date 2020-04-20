@@ -30,7 +30,7 @@ import com.badlogic.gdx.utils.Align;
  */
 public class MainMenu extends AbstractScreenImpl {
     private final Label logo;
-    private final List<ActionOverLabel> buttons;
+    private final List<Label> buttons;
     private static final int PADDING = 6;
     private final Table table;
 
@@ -48,10 +48,10 @@ public class MainMenu extends AbstractScreenImpl {
         this.logo.setAlignment(Align.center);
 
         buttons.add(new ActionOverLabel("New Game", this.getSkin(), () -> this.gameSetup()));
-        buttons.add(new ActionOverLabel("Continue", this.getSkin(), null));
+        buttons.add(new Label("Continue", this.getSkin().get("disabled", LabelStyle.class)));
         buttons.add(new ActionOverLabel("Settings", this.getSkin(), () -> getBiscia().setScreen(new Settings())));
         buttons.add(new ActionOverLabel("Leaderboard", this.getSkin(), () -> getBiscia().setScreen(new Leaderboard())));
-        buttons.add(new ActionOverLabel("Credits", this.getSkin(), null));
+        buttons.add(new Label("Credits", this.getSkin().get("disabled", LabelStyle.class)));
         buttons.add(new ActionOverLabel("Quit", this.getSkin(), () -> Gdx.app.exit()));
         this.table = new Table();
     }

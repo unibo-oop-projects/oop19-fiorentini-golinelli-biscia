@@ -2,6 +2,8 @@ package it.unibo.biscia.view.actors.ui;
 
 import it.unibo.biscia.view.utils.Actionable;
 
+import java.util.Objects;
+
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -10,8 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 /**
  * An {@link OverLabel} with an action executed when the user press Enter or
- * Space key or Touches this {@link Label} with the mouse. If {@code action} set
- * was null it is replaced by an empty Runnable.
+ * Space key or Touches this {@link Label} with the mouse.
  * 
  * @see OverLabel
  * @see Actionable
@@ -20,17 +21,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
  */
 public class ActionOverLabel extends OverLabel implements Actionable {
     private Runnable action;
-    private final Skin skin;
-
-    private void runnableFIlter(final Runnable action) {
-        if (action != null) {
-            this.action = action;
-        } else {
-            setStyle(skin.get("disabled", LabelStyle.class));
-            this.action = () -> {
-            };
-        }
-    }
 
     /**
      * @param text   the initial label's text
@@ -39,13 +29,12 @@ public class ActionOverLabel extends OverLabel implements Actionable {
      */
     public ActionOverLabel(final CharSequence text, final Skin skin, final Runnable action) {
         super(text, skin);
-        this.skin = skin;
-        runnableFIlter(action);
+        this.setAction(action);
         this.addListener(new InputListener() {
             @Override
             public boolean keyDown(final InputEvent event, final int keycode) {
                 if (keycode == Keys.SPACE || keycode == Keys.ENTER) {
-                    exec();
+                    action.run();
                 }
                 return super.keyDown(event, keycode);
             }
@@ -53,15 +42,10 @@ public class ActionOverLabel extends OverLabel implements Actionable {
             @Override
             public boolean touchDown(final InputEvent event, final float x, final float y, final int pointer,
                     final int button) {
-                exec();
+                action.run();
                 return super.touchDown(event, x, y, pointer, button);
             }
         });
-    }
-
-    @Override
-    public final void exec() {
-        this.action.run();
     }
 
     @Override
@@ -71,6 +55,6 @@ public class ActionOverLabel extends OverLabel implements Actionable {
 
     @Override
     public final void setAction(final Runnable action) {
-        runnableFIlter(action);
+        this.action = Objects.requireNonNull(action);
     }
 }

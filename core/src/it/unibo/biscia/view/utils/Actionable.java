@@ -16,11 +16,6 @@ public interface Actionable {
     Runnable getAction();
 
     /**
-     * Execute the current action.
-     */
-    void exec();
-
-    /**
      * Set the current action to {@code action}.
      * 
      * @param action the new action.
