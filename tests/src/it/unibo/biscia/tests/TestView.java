@@ -1,5 +1,6 @@
 package it.unibo.biscia.tests;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
@@ -75,7 +76,11 @@ public class TestView {
         assetManager.finishLoading();
         //the manager successfully loads the assets
         assertTrue(assetManager.isFinished());
+        assertTrue(assetManager.isLoaded(SoundManager.EAT.getPath(), Sound.class));
         //the manager successfully provide the loaded assets
         assetManager.get(SoundManager.EAT.getPath(), Sound.class);
+        // the asset is unloaded
+        assetManager.unload(SoundManager.EAT.getPath());
+        assertFalse(assetManager.isLoaded(SoundManager.EAT.getPath(), Sound.class));
     }
 }
