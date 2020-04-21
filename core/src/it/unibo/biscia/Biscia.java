@@ -55,6 +55,7 @@ public final class Biscia extends Game {
 
     @Override
     public void create() {
+        Gdx.graphics.setContinuousRendering(false);
         // switch to loading screeen
         this.setScreen(new Loading());
     }

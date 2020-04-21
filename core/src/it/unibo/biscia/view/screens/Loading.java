@@ -60,12 +60,11 @@ public final class Loading extends ScreenAdapter {
 
     @Override
     public void render(final float delta) {
-        // if the manager done loading assets
-        if (this.manager.update()) {
+        this.stage.act();
+        this.stage.draw();
+        this.manager.finishLoading();
+        if (this.manager.isFinished()) {
             this.biscia.setScreen(new MainMenu());
-        } else {
-            this.stage.act();
-            this.stage.draw();
         }
     }
 }
