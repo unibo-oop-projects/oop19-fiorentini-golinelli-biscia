@@ -53,6 +53,8 @@ public class FileIOImpl implements FileIO {
         }
     };
 
+    // credit:
+    // https://stackoverflow.com/questions/36368235/java-get-valueof-for-generic-subclass-of-java-lang-number-or-primitive/36368474#36368474
     @SuppressWarnings({ "rawtypes", "unchecked" })
     private Object parse(final String argString, final Class param) {
         final Function<String, ?> func = this.parser.get(param);
