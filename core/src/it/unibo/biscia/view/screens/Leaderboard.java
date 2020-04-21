@@ -44,7 +44,5 @@ public class Leaderboard extends AbstractScreenImpl {
         this.getStage().addActor(table);
         this.table.validate();
         this.getStage().setFocusedActor(backLabel);
-
     }
-
 }
