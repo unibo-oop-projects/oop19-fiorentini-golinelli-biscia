@@ -34,6 +34,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private final DirectionHarvester actHarv;
     private final Judge judge;
     private final InteractionManager interactionManager;
+    private Object sync = new Object();
 
     /**
      * make a new controller.
@@ -71,36 +72,42 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     @Override
     public void end() {
-        this.pause = true;
-        this.stopTimer();
+        synchronized (this.sync) {
+            this.pause = true;
+            this.stopTimer();
+        }
     }
 
     @Override
     public void move(final Player player, final Direction direction) {
-        verifyIsStarted();
-        // accept command only out of pause
-        if (!this.pause) {
-            if (!this.players.contains(player)) {
-                throw new IllegalArgumentException();
+        synchronized (this.sync) {
+            verifyIsStarted();
+            // accept command only out of pause
+            if (!this.pause) {
+                if (!this.players.contains(player)) {
+                    throw new IllegalArgumentException();
+                }
+                final var plm = this.players.get(this.players.indexOf(player));
+                this.actHarv.setDirection(plm.getDirectable(), direction);
             }
-            final var plm = this.players.get(this.players.indexOf(player));
-            this.actHarv.setDirection(plm.getDirectable(), direction);
         }
     }
 
     @Override
     public void pauseAndResume() {
-        verifyIsStarted();
-        // reset eventuals commands harvested
-        this.actHarv.getCommands();
-        if (this.pause) {
-            this.pause = false;
-            this.stateSubject.notify(o -> o.gameResume());
-            this.startTimer();
-        } else {
-            this.pause = true;
-            this.stopTimer();
-            this.stateSubject.notify(o -> o.gamePause());
+        synchronized (this.sync) {
+            verifyIsStarted();
+            // reset eventuals commands harvested
+            this.actHarv.getCommands();
+            if (this.pause) {
+                this.pause = false;
+                this.stateSubject.notify(o -> o.gameResume());
+                this.startTimer();
+            } else {
+                this.pause = true;
+                this.stopTimer();
+                this.stateSubject.notify(o -> o.gamePause());
+            }
         }
     }
 
@@ -178,13 +185,15 @@ public final class ControllerImpl implements Controller, ActionObserver {
 
     @Override
     public void start() {
-        if (this.started) {
-            throw new IllegalStateException();
+        synchronized (this.sync) {
+            if (this.started) {
+                throw new IllegalStateException();
+            }
+            this.pause = true;
+            this.started = true;
+            this.prepareNewLevel(this.levelLoader.getFirstLevel());
+            this.sendNewLevelMessage();
         }
-        this.pause = true;
-        this.started = true;
-        this.prepareNewLevel(this.levelLoader.getFirstLevel());
-        this.sendNewLevelMessage();
     }
 
     private void sendEntityMessage(final Consumer<List<Entity>> event, final Set<Entity> entities) {
@@ -220,43 +229,45 @@ public final class ControllerImpl implements Controller, ActionObserver {
     }
 
     private void clickTimer() {
-        // perform movement and detect interactions
-        if (!interactionManager.performMovement(this.level, this.actHarv.getCommands())) {
-            // nothing happened
-            return;
-        }
-        // analyze interaction and progress of game
-        this.judge.judges(this.intFodEnergy, this.level, this.players, interactionManager.getEat(),
-                interactionManager.getTrimmed(), interactionManager.getRemoved(), interactionManager.getUpdated());
-        switch (judge.getState()) {
-        case RESTART_LEVEL:
-            this.stopTimer();
-            this.prepareNewLevel(this.levelLoader.getLevel(this.level.getCardinal()));
-            this.sendNewLevelMessage();
-            break;
-        case NEXT_LEVEL:
-            this.stopTimer();
-            this.increaseSpeed();
-            sendEntityMessages(judge.getRemoved(), judge.getUpdated(), Collections.emptySet());
-            this.prepareNewLevel(this.levelLoader.getNextLevel(this.level));
-            this.sendNewLevelMessage();
-            break;
-        case GAMEOVER:
-            this.gameOver = true;
-            this.stopTimer();
-            sendEntityMessages(Collections.emptySet(), judge.getUpdated(), Collections.emptySet());
-            sendPlayerMessages(judge.getPlayersUpdates());
-            this.stateSubject.notify(o -> o.gameOver());
-            break;
-        default:
-            final Set<Entity> added = new HashSet<>();
-            if (judge.addFood()) {
-                addSnakeAndFood().forEach(e -> added.add(e));
+        synchronized (this.sync) {
+            // perform movement and detect interactions
+            if (!interactionManager.performMovement(this.level, this.actHarv.getCommands())) {
+                // nothing happened
+                return;
             }
-            sendEntityMessages(judge.getRemoved(), judge.getUpdated(), added);
-            sendPlayerMessages(judge.getPlayersUpdates());
-            break;
+            // analyze interaction and progress of game
+            this.judge.judges(this.intFodEnergy, this.level, this.players, interactionManager.getEat(),
+                    interactionManager.getTrimmed(), interactionManager.getRemoved(), interactionManager.getUpdated());
+            switch (judge.getState()) {
+            case RESTART_LEVEL:
+                this.stopTimer();
+                this.prepareNewLevel(this.levelLoader.getLevel(this.level.getCardinal()));
+                this.sendNewLevelMessage();
+                break;
+            case NEXT_LEVEL:
+                this.stopTimer();
+                this.increaseSpeed();
+                sendEntityMessages(judge.getRemoved(), judge.getUpdated(), Collections.emptySet());
+                this.prepareNewLevel(this.levelLoader.getNextLevel(this.level));
+                this.sendNewLevelMessage();
+                break;
+            case GAMEOVER:
+                this.gameOver = true;
+                this.stopTimer();
+                sendEntityMessages(Collections.emptySet(), judge.getUpdated(), Collections.emptySet());
+                sendPlayerMessages(judge.getPlayersUpdates());
+                this.stateSubject.notify(o -> o.gameOver());
+                break;
+            default:
+                final Set<Entity> added = new HashSet<>();
+                if (judge.addFood()) {
+                    addSnakeAndFood().forEach(e -> added.add(e));
+                }
+                sendEntityMessages(judge.getRemoved(), judge.getUpdated(), added);
+                sendPlayerMessages(judge.getPlayersUpdates());
+                break;
 
+            }
         }
     }
 

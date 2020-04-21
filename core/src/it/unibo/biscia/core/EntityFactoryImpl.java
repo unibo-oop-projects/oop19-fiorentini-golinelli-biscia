@@ -43,13 +43,18 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public List<Cell> getCells() {
-            var ret = Collections.unmodifiableList(this.cells.stream().map(c -> (Cell) c).collect(Collectors.toList()));
+            List<Cell> ret = Collections
+                    .unmodifiableList(this.getSmartCells().stream().map(c -> (Cell) c).collect(Collectors.toList()));
             return ret;
         }
 
         @Override
         public List<SmartCell> getSmartCells() {
-            return Collections.unmodifiableList(this.cells);
+            List<SmartCell> ret;
+            synchronized (this.cells) {
+                ret = Collections.unmodifiableList(this.cells.stream().collect(Collectors.toList()));
+            }
+            return ret;
         }
 
         @Override
@@ -59,7 +64,9 @@ final class EntityFactoryImpl implements EntityFactory {
 
         protected boolean addCell(final SmartCell cell) {
             if (!this.cells.contains(cell)) {
-                this.cells.add(cell);
+                synchronized (this.cells) {
+                    this.cells.add(cell);
+                }
                 return true;
             }
             return false;
@@ -68,7 +75,9 @@ final class EntityFactoryImpl implements EntityFactory {
         @Override
         public boolean removeCell(final int index) {
             if (index >= 0 && index < this.getCells().size()) {
-                this.cells.remove(index);
+                synchronized (this.cells) {
+                    this.cells.remove(index);
+                }
                 return true;
             }
             return false;
@@ -77,9 +86,11 @@ final class EntityFactoryImpl implements EntityFactory {
         @Override
         public int removeFromCell(final int index) {
             int ret = 0;
-            while (this.getCells().size() > index) {
-                this.removeCell(this.getCells().size() - 1);
-                ret++;
+            synchronized (this.cells) {
+                while (this.getCells().size() > index) {
+                    this.removeCell(this.getCells().size() - 1);
+                    ret++;
+                }
             }
             return ret;
         }
