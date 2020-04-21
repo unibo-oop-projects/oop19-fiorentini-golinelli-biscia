@@ -34,7 +34,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
     private final DirectionHarvester actHarv;
     private final Judge judge;
     private final InteractionManager interactionManager;
-    private Object sync = new Object();
+    private final Object sync = new Object();
 
     /**
      * make a new controller.

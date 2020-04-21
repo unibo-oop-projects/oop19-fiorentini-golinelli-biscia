@@ -231,7 +231,7 @@ public class TestController {
                     CheckLevel("updatePlayer");
                 }
             };
-            final int sleepXSec = 50;
+            //final int sleepXSec = 50;
             stateObs.setNames(names);
             stateObs.setPLayers(players);
             stateObs.setController(controller);
@@ -243,24 +243,22 @@ public class TestController {
             assertTrue("Pause fail", stateObs.inPause());
             controller.pauseAndResume();
             //test for 4 direction
-            for(int loopcount=0;loopcount<2;loopcount++ ) {
-	            //Thread.sleep(sleepXSec);
-	            stateObs.move(players.get(0), Direction.UP);
-	            //Thread.sleep(sleepXSec);
-	            stateObs.move(players.get(0), Direction.LEFT);
-	            //Thread.sleep(sleepXSec);
-	            stateObs.move(players.get(0), Direction.DOWN);
-	            //Thread.sleep(sleepXSec);
-	            stateObs.move(players.get(0), Direction.RIGHT);
-	            //Thread.sleep(sleepXSec);
-	            stateObs.move(players.get(1), Direction.DOWN);
-	            //Thread.sleep(sleepXSec);
-	            stateObs.move(players.get(1), Direction.RIGHT);
-	            //Thread.sleep(sleepXSec);
-	            stateObs.move(players.get(1), Direction.UP);
-	            //Thread.sleep(sleepXSec);
-	            stateObs.move(players.get(1), Direction.LEFT);
-            }
+	        //Thread.sleep(sleepXSec);
+	        stateObs.move(players.get(0), Direction.UP);
+	        //Thread.sleep(sleepXSec);
+	        stateObs.move(players.get(0), Direction.LEFT);
+	        //Thread.sleep(sleepXSec);
+	        stateObs.move(players.get(0), Direction.DOWN);
+	        //Thread.sleep(sleepXSec);
+	        stateObs.move(players.get(0), Direction.RIGHT);
+	        //Thread.sleep(sleepXSec);
+	        stateObs.move(players.get(1), Direction.DOWN);
+	        //Thread.sleep(sleepXSec);
+	        stateObs.move(players.get(1), Direction.RIGHT);
+	        //Thread.sleep(sleepXSec);
+	        stateObs.move(players.get(1), Direction.UP);
+	        //Thread.sleep(sleepXSec);
+            stateObs.move(players.get(1), Direction.LEFT);
             //final int sleepXSec = 10_000;
             //Thread.sleep(sleepXSec);
         } catch (Exception e) {

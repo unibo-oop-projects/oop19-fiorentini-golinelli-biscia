@@ -9,7 +9,7 @@ final class SmartCellImpl implements SmartCell {
     private final int col;
     private final int row;
     private String toStringCache;
-    private int hashCodeCache;
+    private final int hashCodeCache;
     private LevelManaged level;
 
     /**
@@ -73,14 +73,11 @@ final class SmartCellImpl implements SmartCell {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        SmartCellImpl other = (SmartCellImpl) obj;
+        final SmartCellImpl other = (SmartCellImpl) obj;
         if (col != other.col) {
             return false;
         }
-        if (row != other.row) {
-            return false;
-        }
-        return true;
+        return row == other.row;
     }
 
     @Override

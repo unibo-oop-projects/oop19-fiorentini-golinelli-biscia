@@ -103,7 +103,9 @@ class LevelImpl implements LevelManaged {
 
     @Override
     public List<EntityManaged> getEntitiesManaged() {
-        return Collections.unmodifiableList(this.entities.stream().collect(Collectors.toList()));
+        synchronized (this.entities) {
+            return Collections.unmodifiableList(this.entities.stream().collect(Collectors.toList()));
+        }
     }
 
     @Override
@@ -124,8 +126,9 @@ class LevelImpl implements LevelManaged {
                 throw new IllegalArgumentException();
             }
         });
-
-        this.entities.add(entity);
+        synchronized (this.entities) {
+            this.entities.add(entity);
+        }
     }
 
     @Override
@@ -136,7 +139,10 @@ class LevelImpl implements LevelManaged {
 
     @Override
     public final List<SmartCell> getCells() {
-        return Collections.unmodifiableList(this.cells.stream().flatMap(l -> l.stream()).collect(Collectors.toList()));
+        synchronized (this.cells) {
+            return Collections
+                    .unmodifiableList(this.cells.stream().flatMap(l -> l.stream()).collect(Collectors.toList()));
+        }
     }
 
     @Override
@@ -146,7 +152,9 @@ class LevelImpl implements LevelManaged {
 
     @Override
     public final void removeEntity(final EntityManaged entity) {
-        this.entities.remove(entity);
+        synchronized (this.entities) {
+            this.entities.remove(entity);
+        }
     }
 
     @Override

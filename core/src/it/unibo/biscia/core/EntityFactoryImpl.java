@@ -44,16 +44,19 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public List<Cell> getCells() {
-            List<Cell> ret = Collections.unmodifiableList(this.getSmartCells().stream()
-                    .map(c -> (Cell) new SmartCellImpl(c.getCol(), c.getRow())).collect(Collectors.toList()));
+
+            final List<Cell> ret = new ArrayList<>(this.cells.size());
+            for (final var c : this.getSmartCells()) {
+                ret.add(c);
+            }
             return ret;
         }
 
         @Override
         public List<SmartCell> getSmartCells() {
-            List<SmartCell> ret;
+            final List<SmartCell> ret;
             synchronized (this.cells) {
-                ret = Collections.unmodifiableList(new ArrayList<SmartCell>(this.cells));
+                ret = Collections.unmodifiableList(new ArrayList<>(this.cells));
             }
             return ret;
         }
@@ -64,24 +67,27 @@ final class EntityFactoryImpl implements EntityFactory {
         }
 
         protected boolean addCell(final SmartCell cell) {
-            if (!this.cells.contains(cell)) {
-                synchronized (this.cells) {
+            synchronized (this.cells) {
+                if (!this.cells.contains(cell)) {
                     this.cells.add(cell);
+                    return true;
                 }
-                return true;
+
+                return false;
             }
-            return false;
         }
 
         @Override
         public boolean removeCell(final int index) {
-            if (index >= 0 && index < this.getCells().size()) {
-                synchronized (this.cells) {
+            synchronized (this.cells) {
+                if (index >= 0 && index < this.getCells().size()) {
+
                     this.cells.remove(index);
+                    return true;
                 }
-                return true;
+                return false;
             }
-            return false;
+
         }
 
         @Override

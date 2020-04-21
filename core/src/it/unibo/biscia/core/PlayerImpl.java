@@ -35,19 +35,23 @@ class PlayerImpl implements PlayerManaged {
 
     @Override
     public Entity getEntity() {
-        if (this.directable.isEmpty()) {
-            return null;
+        synchronized (this.directable) {
+            if (this.directable.isEmpty()) {
+                return null;
+            }
+            return (Entity) this.directable.get();
         }
-        return (Entity) this.directable.get();
     }
 
     @Override
     public void dead() {
-        if (this.directable.isEmpty()) {
-            throw new IllegalStateException();
+        synchronized (this.directable) {
+            if (this.directable.isEmpty()) {
+                throw new IllegalStateException();
+            }
+            this.lives--;
+            this.directable = Optional.empty();
         }
-        this.lives--;
-        this.directable = Optional.empty();
         this.points += Player.POINTS_FOR_DEAD;
     }
 
@@ -67,23 +71,26 @@ class PlayerImpl implements PlayerManaged {
         if (this.lives <= 0) {
             throw new IllegalStateException();
         }
-        if (Objects.isNull(directable)) {
-            this.directable = Optional.empty();
-        } else {
-            if (this.directable.isPresent()) {
-                throw new IllegalStateException();
+        synchronized (this.directable) {
+            if (Objects.isNull(directable)) {
+                this.directable = Optional.empty();
+            } else {
+                if (this.directable.isPresent()) {
+                    throw new IllegalStateException();
+                }
+                this.directable = Optional.of(directable);
             }
-            this.directable = Optional.of(directable);
-
         }
     }
 
     @Override
     public EntityManaged.Movable.Directable getDirectable() {
-        if (this.directable.isEmpty()) {
-            return null;
+        synchronized (this.directable) {
+            if (this.directable.isEmpty()) {
+                return null;
+            }
+            return this.directable.get();
         }
-        return this.directable.get();
     }
 
     @Override
@@ -93,7 +100,10 @@ class PlayerImpl implements PlayerManaged {
 
     @Override
     public void removeDirectable() {
-        this.directable = Optional.empty();
+        synchronized (this.directable) {
+            this.directable = Optional.empty();
+        }
+
     }
 
 }
