@@ -105,7 +105,7 @@ public class Game extends AbstractScreenImpl implements View {
             this.musicMainTheme.setLooping(true);
             this.musicMainTheme.play();
         }
-        Gdx.graphics.requestRendering();
+        // Gdx.graphics.requestRendering();
     }
 
     @Override
