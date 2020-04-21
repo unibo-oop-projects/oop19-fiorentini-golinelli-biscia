@@ -164,7 +164,7 @@ enum MovementType {
             }
         } else {
             if (this.slither && entity.getCells().size() > 1) {
-                final Cell newCell = this.move(entity, direction.get()).getCells().get(0);
+                final SmartCell newCell = this.move(entity, direction.get()).getCells().get(0);
                 if (newCell.equals(entity.getCells().get(1))) {
                     return false;
                 }

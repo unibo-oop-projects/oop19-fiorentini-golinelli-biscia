@@ -43,7 +43,8 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public List<Cell> getCells() {
-            return Collections.unmodifiableList(this.cells.stream().map(c -> (Cell) c).collect(Collectors.toList()));
+            var ret = Collections.unmodifiableList(this.cells.stream().map(c -> (Cell) c).collect(Collectors.toList()));
+            return ret;
         }
 
         @Override

@@ -40,7 +40,7 @@ class LevelImpl implements LevelManaged {
         this.level = 0;
         this.cells = IntStream
                 .range(0, cols).mapToObj(c -> IntStream.range(0, rows)
-                        .mapToObj(r -> (SmartCell) new CellImpl(this, c, r)).collect(Collectors.toList()))
+                        .mapToObj(r -> (SmartCell) new SmartCellImpl(this, c, r)).collect(Collectors.toList()))
                 .collect(Collectors.toList());
     }
 
@@ -117,9 +117,9 @@ class LevelImpl implements LevelManaged {
 
     @Override
     public final void addEntity(final EntityManaged entity) {
-        final Set<Cell> occ = this.getEntities().stream().flatMap(e -> e.getCells().stream())
+        final Set<SmartCell> occ = this.getEntitiesManaged().stream().flatMap(e -> e.getSmartCells().stream())
                 .collect(Collectors.toSet());
-        entity.getCells().forEach(c -> {
+        entity.getSmartCells().forEach(c -> {
             if (occ.contains(c)) {
                 throw new IllegalArgumentException();
             }

@@ -140,8 +140,8 @@ public class TestController {
                     }
                     
                     //verify movement of head  of snake
-                    //System.out.println("New col expected " + col2 + " received " + player.getEntity().getCells().get(0).getCol());
-                    //System.out.println("New row expected " + row2 + " received " + player.getEntity().getCells().get(0).getRow());
+                    System.out.println("New col expected " + col2 + " received " + player.getEntity().getCells().get(0).getCol());
+                    System.out.println("New row expected " + row2 + " received " + player.getEntity().getCells().get(0).getRow());
                     assertEquals("New col unexpected",col2,player.getEntity().getCells().get(0).getCol() );
                     assertEquals("New row unexpected",row2,player.getEntity().getCells().get(0).getRow() );
                     controller.pauseAndResume();
@@ -242,15 +242,24 @@ public class TestController {
             assertTrue("Pause fail", stateObs.inPause());
             controller.pauseAndResume();
             //test for 4 direction
+            final int sleepXSec = 50;
+            Thread.sleep(sleepXSec);
             stateObs.move(players.get(0), Direction.UP);
+            Thread.sleep(sleepXSec);
             stateObs.move(players.get(0), Direction.LEFT);
+            Thread.sleep(sleepXSec);
             stateObs.move(players.get(0), Direction.DOWN);
+            Thread.sleep(sleepXSec);
             stateObs.move(players.get(0), Direction.RIGHT);
+            Thread.sleep(sleepXSec);
             stateObs.move(players.get(1), Direction.DOWN);
+            Thread.sleep(sleepXSec);
             stateObs.move(players.get(1), Direction.RIGHT);
+            Thread.sleep(sleepXSec);
             stateObs.move(players.get(1), Direction.UP);
+            Thread.sleep(sleepXSec);
             stateObs.move(players.get(1), Direction.LEFT);
-            
+            Thread.sleep(sleepXSec);
             //final int sleepXSec = 10_000;
             //Thread.sleep(sleepXSec);
         } catch (Exception e) {

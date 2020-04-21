@@ -109,9 +109,9 @@ final class InteractionManagerlImpl implements InteractionManager {
         this.filterForType(inter.stream(), EntityType.SNAKE).forEach(snake -> {
             // determino lo scontro col proprio corpo
             boolean crash = false;
-            final Cell head = snake.getCells().get(0);
-            for (int i = 1; i < snake.getCells().size() && !crash; i++) {
-                if (snake.getCells().get(i).equals(head)) {
+            final SmartCell head = snake.getSmartCells().get(0);
+            for (int i = 1; i < snake.getSmartCells().size() && !crash; i++) {
+                if (snake.getSmartCells().get(i).equals(head)) {
                     crash = true;
                 }
             }
@@ -131,7 +131,7 @@ final class InteractionManagerlImpl implements InteractionManager {
     }
 
     private void addTrim(final EntityManaged entity, final int trimmed) {
-        if (entity.getCells().isEmpty()) {
+        if (entity.getSmartCells().isEmpty()) {
             this.removed.add(entity);
             this.updated.remove(entity);
         } else {
@@ -148,8 +148,8 @@ final class InteractionManagerlImpl implements InteractionManager {
         final var it = this.filterForType(inter.stream(), EntityType.SNAKE).collect(Collectors.toList());
         for (final var snake : it) {
             for (int i = 1; i < snake.getCells().size(); i++) {
-                final Cell cell = snake.getCells().get(i);
-                if (this.filterForType(inter.stream(), EntityType.WALL).flatMap(wall -> wall.getCells().stream())
+                final SmartCell cell = snake.getSmartCells().get(i);
+                if (this.filterForType(inter.stream(), EntityType.WALL).flatMap(wall -> wall.getSmartCells().stream())
                         .filter(c -> c.equals(cell)).findAny().isPresent()) {
                     addTrim(snake, snake.removeFromCell(i));
                     trimmed = true;
@@ -164,14 +164,14 @@ final class InteractionManagerlImpl implements InteractionManager {
         // le celle che intersecano
         // verifico le celle soggette prima poi le elimino, così le elimino da antrambi
         // i wall
-        final Set<Cell> cells = Levels.getIntersectionsCells(this.level).stream().collect(Collectors.toSet());
+        final Set<SmartCell> cells = Levels.getIntersectionsCells(this.level).stream().collect(Collectors.toSet());
         if (cells.isEmpty()) {
             return false;
         }
         cells.forEach(cell -> {
             inter.stream().filter(e -> e.getCells().contains(cell)).forEach(e -> {
-                e.removeCell(e.getCells().indexOf(cell));
-                if (e.getCells().isEmpty()) {
+                e.removeCell(e.getSmartCells().indexOf(cell));
+                if (e.getSmartCells().isEmpty()) {
                     this.removed.add(e);
                     this.updated.remove(e);
                     this.eat.remove(e);

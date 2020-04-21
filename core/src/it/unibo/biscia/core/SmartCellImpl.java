@@ -5,11 +5,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-final class CellImpl implements SmartCell {
+final class SmartCellImpl implements SmartCell {
     private final int col;
     private final int row;
-    private final int hashCache;
     private String toStringCache;
+    private int hashCodeCache;
     private LevelManaged level;
 
     /**
@@ -18,31 +18,23 @@ final class CellImpl implements SmartCell {
      * @param col positive column index of cell
      * @param row positive row index of cell
      */
-    CellImpl(final int col, final int row) {
+    SmartCellImpl(final int col, final int row) {
         if (col < 0 || row < 0) {
             throw new IllegalArgumentException();
         }
         this.col = col;
         this.row = row;
-        if (this.col == this.row) {
-            this.hashCache = (this.col + 1) * (this.col + 1);
-        } else {
-            if (this.col > this.row) {
-                this.hashCache = this.col * this.col + this.row * 2 + 1;
-            } else {
-                this.hashCache = this.row * this.row + this.col * 2 + 2;
-            }
-        }
+        hashCodeCache = this.calcHashCode();
     }
 
     /**
-     * constructor with levelo for better smart implementation.
+     * constructor with level for better smart implementation.
      * 
      * @param level level over is this cell
      * @param col   positive column index of cell
      * @param row   positive row index of cell
      */
-    CellImpl(final LevelManaged level, final int col, final int row) {
+    SmartCellImpl(final LevelManaged level, final int col, final int row) {
         this(col, row);
         this.level = level;
     }
@@ -57,9 +49,17 @@ final class CellImpl implements SmartCell {
         return this.row;
     }
 
+    private int calcHashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + col;
+        result = prime * result + row;
+        return result;
+    }
+
     @Override
     public int hashCode() {
-        return this.hashCache;
+        return this.hashCodeCache;
     }
 
     @Override
@@ -67,17 +67,25 @@ final class CellImpl implements SmartCell {
         if (this == obj) {
             return true;
         }
-        if (Objects.isNull(obj)) {
+        if (obj == null) {
             return false;
         }
         if (getClass() != obj.getClass()) {
             return false;
         }
-        return ((Cell) obj).hashCode() == this.hashCache;
+        SmartCellImpl other = (SmartCellImpl) obj;
+        if (col != other.col) {
+            return false;
+        }
+        if (row != other.row) {
+            return false;
+        }
+        return true;
     }
 
     @Override
     public String toString() {
+        // calculate only if need
         if (Objects.isNull(this.toStringCache)) {
             this.toStringCache = "[" + col + ", " + row + "]";
         }
@@ -95,7 +103,7 @@ final class CellImpl implements SmartCell {
             if (row < 0) {
                 row = LevelManaged.MIN_ROWS;
             }
-            return new CellImpl(col, row);
+            return new SmartCellImpl(col, row);
         }
         return this.level.getSideCell(this, direction);
     }
