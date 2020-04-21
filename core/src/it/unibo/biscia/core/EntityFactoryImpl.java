@@ -1,5 +1,6 @@
 package it.unibo.biscia.core;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -43,8 +44,8 @@ final class EntityFactoryImpl implements EntityFactory {
 
         @Override
         public List<Cell> getCells() {
-            List<Cell> ret = Collections
-                    .unmodifiableList(this.getSmartCells().stream().map(c -> (Cell) c).collect(Collectors.toList()));
+            List<Cell> ret = Collections.unmodifiableList(this.getSmartCells().stream()
+                    .map(c -> (Cell) new SmartCellImpl(c.getCol(), c.getRow())).collect(Collectors.toList()));
             return ret;
         }
 
@@ -52,7 +53,7 @@ final class EntityFactoryImpl implements EntityFactory {
         public List<SmartCell> getSmartCells() {
             List<SmartCell> ret;
             synchronized (this.cells) {
-                ret = Collections.unmodifiableList(this.cells.stream().collect(Collectors.toList()));
+                ret = Collections.unmodifiableList(new ArrayList<SmartCell>(this.cells));
             }
             return ret;
         }
