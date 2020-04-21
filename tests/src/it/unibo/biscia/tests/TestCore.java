@@ -26,7 +26,7 @@ import org.junit.Test;
  * Test for public interfaces and classes of package it.unibo.biscia.core.
  *
  */
-public class TestController {
+public class TestCore {
 
     /**
      * test if code generate error.

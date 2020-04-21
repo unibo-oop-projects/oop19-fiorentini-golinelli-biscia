@@ -105,6 +105,7 @@ public class Game extends AbstractScreenImpl implements View {
             this.musicMainTheme.setLooping(true);
             this.musicMainTheme.play();
         }
+        // Gdx.graphics.requestRendering();
     }
 
     @Override
@@ -137,6 +138,7 @@ public class Game extends AbstractScreenImpl implements View {
 
     @Override
     public final void update(final List<Entity> entities) {
+        Gdx.graphics.requestRendering();
     }
 
     @Override

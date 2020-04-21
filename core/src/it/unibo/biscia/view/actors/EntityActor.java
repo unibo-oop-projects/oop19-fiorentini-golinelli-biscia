@@ -3,8 +3,6 @@ package it.unibo.biscia.view.actors;
 import it.unibo.biscia.core.Cell;
 import it.unibo.biscia.core.Entity;
 
-import java.util.ArrayList;
-
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -48,7 +46,7 @@ public class EntityActor extends Actor {
         this.shapeRenderer.setColor(this.color);
         final Vector2 stageCoords = this.getParent().localToStageCoordinates(new Vector2(this.getX(), this.getY()));
         // TODO: questo potrebbe migliorare e usi una copyOnWriteArrayList lato core obv
-        for (final Cell c : new ArrayList<>(entity.getCells())) {
+        for (final Cell c : entity.getCells()) {
             this.shapeRenderer.rect(c.getCol() * width + stageCoords.x, c.getRow() * height + stageCoords.y, width,
                     height);
         }
