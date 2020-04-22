@@ -30,7 +30,6 @@ public class Leaderboard extends AbstractScreenImpl {
 
     @Override
     public final void show() {
-        this.table.debugAll();
         this.table.setFillParent(true);
         this.table.add(new Label("Leaderboard", getSkin())).colspan(2).pad(PADDING);
         this.table.row();
