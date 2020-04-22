@@ -35,12 +35,9 @@ class LevelLoaderImpl implements LevelLoader {
     public LevelManaged getLevel(final int cardinal) {
         LevelManaged ret;
 
-        // final String fileName = this.levelPath + "level" + cardinal + ".xml";
-        final String fileName = "levels/" + "level" + cardinal + ".xml";
-        Optional<LevelManaged> pop = Optional.empty();
-        FileHandle file = Gdx.files.internal("levels/" + "level" + cardinal + ".xml");
+        final FileHandle file = Gdx.files.internal("levels/" + "level" + cardinal + ".xml");
         if (file.exists()) {
-            pop = populateFromFile(file);
+            final Optional<LevelManaged> pop = populateFromFile(file);
             if (pop.isPresent()) {
                 ret = pop.get();
                 ret.setCardinal(cardinal);

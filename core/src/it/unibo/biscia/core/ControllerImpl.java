@@ -192,7 +192,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
             this.pause = true;
             this.started = true;
             this.prepareNewLevel(this.levelLoader.getFirstLevel());
-            this.sendNewLevelMessage();
+            sendNewLevelMessage();
         }
     }
 
