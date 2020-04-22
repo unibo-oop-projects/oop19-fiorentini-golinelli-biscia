@@ -138,7 +138,6 @@ public class TestCore {
                     controller.pauseAndResume();
                     while (!pause) {
                     }
-                    
                     //verify movement of head  of snake
                     //System.out.println("New col expected " + col2 + " received " + player.getEntity().getCells().get(0).getCol());
                     //System.out.println("New row expected " + row2 + " received " + player.getEntity().getCells().get(0).getRow());

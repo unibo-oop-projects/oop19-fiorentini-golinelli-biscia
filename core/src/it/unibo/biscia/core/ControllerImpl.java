@@ -81,14 +81,15 @@ public final class ControllerImpl implements Controller, ActionObserver {
     @Override
     public void move(final Player player, final Direction direction) {
         synchronized (this.sync) {
-            verifyIsStarted();
-            // accept command only out of pause
-            if (!this.pause) {
-                if (!this.players.contains(player)) {
-                    throw new IllegalArgumentException();
+            if (verifyIsStarted()) {
+                // accept command only out of pause
+                if (!this.pause) {
+                    if (!this.players.contains(player)) {
+                        throw new IllegalArgumentException();
+                    }
+                    final var plm = this.players.get(this.players.indexOf(player));
+                    this.actHarv.setDirection(plm.getDirectable(), direction);
                 }
-                final var plm = this.players.get(this.players.indexOf(player));
-                this.actHarv.setDirection(plm.getDirectable(), direction);
             }
         }
     }
@@ -96,17 +97,18 @@ public final class ControllerImpl implements Controller, ActionObserver {
     @Override
     public void pauseAndResume() {
         synchronized (this.sync) {
-            verifyIsStarted();
-            // reset eventuals commands harvested
-            this.actHarv.getCommands();
-            if (this.pause) {
-                this.pause = false;
-                this.stateSubject.notify(o -> o.gameResume());
-                this.startTimer();
-            } else {
-                this.pause = true;
-                this.stopTimer();
-                this.stateSubject.notify(o -> o.gamePause());
+            if (verifyIsStarted()) {
+                // reset eventuals commands harvested
+                this.actHarv.getCommands();
+                if (this.pause) {
+                    this.pause = false;
+                    this.stateSubject.notify(o -> o.gameResume());
+                    this.startTimer();
+                } else {
+                    this.pause = true;
+                    this.stopTimer();
+                    this.stateSubject.notify(o -> o.gamePause());
+                }
             }
         }
     }
@@ -271,14 +273,8 @@ public final class ControllerImpl implements Controller, ActionObserver {
         }
     }
 
-    private void verifyIsStarted() {
-        if (!this.started) {
-            throw new IllegalStateException("game not started");
-        } else {
-            if (this.gameOver) {
-                throw new IllegalStateException("game ended");
-            }
-        }
+    private boolean verifyIsStarted() {
+        return this.started && !this.gameOver;
     }
 
     private final class Timer extends Thread {
