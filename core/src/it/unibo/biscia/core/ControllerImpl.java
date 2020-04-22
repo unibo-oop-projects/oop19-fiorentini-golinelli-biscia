@@ -65,9 +65,7 @@ public final class ControllerImpl implements Controller, ActionObserver {
         this.interactionManager = new InteractionManagerlImpl();
         this.judge = new JudgeImpl();
         this.increaseSpeed = increaseSpeed;
-        final String sep = System.getProperty("file.separator");
-        this.levelLoader = new LevelLoaderImpl(
-                System.getProperty("user.dir") + sep + ".." + sep + "core" + sep + "assets" + sep + "levels" + sep);
+        this.levelLoader = new LevelLoaderImpl();
     }
 
     @Override

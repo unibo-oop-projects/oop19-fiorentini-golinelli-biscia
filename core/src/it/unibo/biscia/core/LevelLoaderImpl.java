@@ -1,35 +1,24 @@
 package it.unibo.biscia.core;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
-import org.xml.sax.SAXException;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.utils.SerializationException;
+import com.badlogic.gdx.utils.XmlReader;
+import com.badlogic.gdx.utils.XmlReader.Element;
 
 /**
  * for level generation.
  *
  */
 class LevelLoaderImpl implements LevelLoader {
-
-    private final String levelPath;
-
-    LevelLoaderImpl(final String path) {
-        levelPath = path;
-    }
 
     private LevelManaged getEmptyLevel(final int cardinal) {
         final var ret = new LevelImpl(Level.MIN_COLS, Level.MIN_ROWS);
@@ -45,10 +34,12 @@ class LevelLoaderImpl implements LevelLoader {
     @Override
     public LevelManaged getLevel(final int cardinal) {
         LevelManaged ret;
-        final String fileName = this.levelPath + "level" + cardinal + ".xml";
-        final File file = new File(fileName);
+
+        // final String fileName = this.levelPath + "level" + cardinal + ".xml";
+        final String fileName = "levels/" + "level" + cardinal + ".xml";
         Optional<LevelManaged> pop = Optional.empty();
-        if (file.exists() && !file.isDirectory()) {
+        FileHandle file = Gdx.files.internal("levels/" + "level" + cardinal + ".xml");
+        if (file.exists()) {
             pop = populateFromFile(file);
             if (pop.isPresent()) {
                 ret = pop.get();
@@ -117,29 +108,26 @@ class LevelLoaderImpl implements LevelLoader {
         }
     }
 
-    private Optional<LevelManaged> populateFromFile(final File file) {
+    private Optional<LevelManaged> populateFromFile(final FileHandle file) {
         LevelManaged level;
-        final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-        final DocumentBuilder documentBuilder;
         try {
-            documentBuilder = documentBuilderFactory.newDocumentBuilder();
-            Document document;
-            document = documentBuilder.parse(file);
-            if (!document.getDocumentElement().getNodeName().equals("Level")) {
+            Element root = new XmlReader().parse(file);
+
+            if (!root.getName().equals("Level")) {
                 return Optional.empty();
             }
-            final int cols = this.getAttrbuteIntegerValue(document.getDocumentElement(), "cols").orElse(Level.MIN_COLS);
-            final int rows = this.getAttrbuteIntegerValue(document.getDocumentElement(), "rows").orElse(Level.MIN_ROWS);
+            final int cols = this.getAttrbuteIntegerValue(root, "cols").orElse(Level.MIN_COLS);
+            final int rows = this.getAttrbuteIntegerValue(root, "rows").orElse(Level.MIN_ROWS);
             level = new LevelImpl(cols, rows);
             final EntityFactory factory = new EntityFactoryImpl(level);
-            if (this.getAttrbuteIntegerValue(document.getDocumentElement(), "edge").orElse(0) == 1) {
+            if (this.getAttrbuteIntegerValue(root, "edge").orElse(0) == 1) {
                 level.addEntity(factory.makeEdge());
             }
             List<EntityManaged> walls;
-            walls = this.getWallNodes(factory, level, document);
+            walls = this.getWallNodes(factory, level, root);
             walls.forEach(w -> level.addEntity(w));
 
-        } catch (ParserConfigurationException | SAXException | IOException e) {
+        } catch (SerializationException e) {
             e.printStackTrace();
             return Optional.empty();
         } catch (IllegalArgumentException e) {
@@ -150,15 +138,15 @@ class LevelLoaderImpl implements LevelLoader {
     }
 
     private List<EntityManaged> getWallNodes(final EntityFactory entityFactory, final LevelManaged level,
-            final Document document) {
+            final Element root) {
 
         final List<EntityManaged> ret = new LinkedList<>();
         for (final LevelLoader.WallType wallType : LevelLoader.WallType.values()) {
-            final List<Node> walls = this.getChild(document.getDocumentElement(),
+            final List<Element> walls = this.getChild(root,
                     wallType.name().substring(0, 1).toUpperCase(Locale.getDefault())
                             + wallType.name().substring(1).toLowerCase(Locale.getDefault()));
 
-            for (final var wall : walls) {
+            for (final Element wall : walls) {
                 List<SmartCell> cells = this.getCellsNodes(level, wall);
                 if (wallType.equals(LevelLoader.WallType.AREA)) {
                     if (cells.size() != 2) {
@@ -211,25 +199,25 @@ class LevelLoaderImpl implements LevelLoader {
         return ret;
     }
 
-    private List<Node> getChild(final Node parent, final String name) {
-        final var nodes = parent.getChildNodes();
-        if (nodes.getLength() == 0) {
+    private List<Element> getChild(final Element parent, final String name) {
+
+        if (parent.getChildCount() == 0) {
             throw new IllegalArgumentException("no nodes on " + parent);
         }
-        final List<Node> ret = new ArrayList<>(nodes.getLength());
+        final List<Element> ret = new ArrayList<>(parent.getChildCount());
 
-        for (int i = 0; i < nodes.getLength(); i++) {
-            final var node = nodes.item(i);
-            if (node.getNodeType() == Node.ELEMENT_NODE && node.getNodeName().equals(name)) {
-                ret.add(node);
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            final var node = parent.getChild(i);
+            if (node.getName().equals(name)) {
+                ret.add(parent.getChild(i));
             }
         }
         return ret;
     }
 
-    private List<SmartCell> getCellsNodes(final LevelManaged level, final Node wall) {
-        final List<Node> cells = this.getChild(wall, "Cell");
-        final List<SmartCell> ret = new ArrayList<>(cells.size());
+    private List<SmartCell> getCellsNodes(final LevelManaged level, final Element wall) {
+        final var cells = wall.getChildrenByName("Cell");
+        final List<SmartCell> ret = new ArrayList<>(cells.size);
         for (final var cell : cells) {
             final int col = this.getAttrbuteIntegerValue(cell, "col").get();
             final int row = this.getAttrbuteIntegerValue(cell, "row").get();
@@ -238,19 +226,17 @@ class LevelLoaderImpl implements LevelLoader {
         return ret;
     }
 
-    private Optional<Integer> getAttrbuteIntegerValue(final Node node, final String attributeName) {
-        final var a = node.getAttributes().getNamedItem(attributeName);
-        if (Objects.isNull(a)) {
-            return Optional.empty();
+    private Optional<Integer> getAttrbuteIntegerValue(final Element node, final String attributeName) {
+        if (node.hasAttribute(attributeName)) {
+            return Optional.of(node.getInt(attributeName));
         }
-        return Optional.of(Integer.valueOf(a.getTextContent()));
+        return Optional.empty();
     }
 
-    private Optional<String> getAttrbuteStringValue(final Node node, final String attributeName) {
-        final var a = node.getAttributes().getNamedItem(attributeName);
-        if (Objects.isNull(a)) {
-            return Optional.empty();
+    private Optional<String> getAttrbuteStringValue(final Element node, final String attributeName) {
+        if (node.hasAttribute(attributeName)) {
+            return Optional.of(node.getAttribute(attributeName));
         }
-        return Optional.of(a.getTextContent());
+        return Optional.empty();
     }
 }
