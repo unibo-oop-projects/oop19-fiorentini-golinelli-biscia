@@ -17,7 +17,6 @@ public class Credits extends AbstractScreenImpl {
 
     @Override
     public final void show() {
-        // this.table.debugAll();
         this.table.setFillParent(true);
         this.table.add(new Label("Credits", getSkin())).pad(PADDING);
         this.table.row();
