@@ -22,7 +22,11 @@ public class Credits extends AbstractScreenImpl {
         this.table.row();
         this.table.add(new Label("</> with <3 by:", getSkin(), "disabled")).pad(PADDING);
         this.table.row();
-        this.table.add(new Label("Giulio Golinelli: https://github.com/isthissuperuser", getSkin())).pad(PADDING);
+        this.table.add(new Label("Giulio Golinelli:", getSkin())).padTop(PADDING);
+        this.table.row();
+        this.table.add(new Label("https://github.com/isthissuperuser", getSkin())).pad(PADDING);
+        this.table.row();
+        this.table.add(new Label("and", getSkin(), "disabled")).pad(PADDING);
         this.table.row();
         this.table.add(new Label("Piero Fiorentini", getSkin())).pad(PADDING);
         this.table.row();
