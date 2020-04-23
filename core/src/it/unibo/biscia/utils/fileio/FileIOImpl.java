@@ -28,6 +28,7 @@ import com.badlogic.gdx.Preferences;
  */
 public class FileIOImpl implements FileIO {
     private final Preferences prefs;
+    // this is for PMD suggestions..
     private static final String UNCHECKED = "unchecked";
     /**
      * This map's every {@code Class -> Function: String -> Class instance}. This is
