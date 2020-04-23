@@ -79,9 +79,9 @@ public final class ControllerImpl implements Controller, ActionObserver {
     @Override
     public void move(final Player player, final Direction direction) {
         synchronized (this.sync) {
-            if (verifyIsStarted()) {
-                // accept command only out of pause
-                if (!this.pause && !this.players.contains(player)) {
+            // accept command only out of pause
+            if (verifyIsStarted() && !this.pause) {
+                if (!this.players.contains(player)) {
                     throw new IllegalArgumentException();
                 }
                 final var plm = this.players.get(this.players.indexOf(player));
