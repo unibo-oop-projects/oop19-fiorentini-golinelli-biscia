@@ -65,6 +65,7 @@ public final class Loading extends ScreenAdapter {
         this.manager.finishLoading();
         if (this.manager.isFinished()) {
             this.biscia.setScreen(new MainMenu());
+            Gdx.graphics.requestRendering();
         }
     }
 }
