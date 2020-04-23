@@ -227,6 +227,7 @@ final class InteractionManagerlImpl implements InteractionManager {
         this.eat.clear();
         this.removed.clear();
         this.updated.clear();
+        this.trimmed.clear();
         // muovo i moveable
         this.moveAllMoveable(commands).forEach(e -> this.updated.add(e));
         // faccio crescere gli eater
