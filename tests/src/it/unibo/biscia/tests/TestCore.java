@@ -50,19 +50,11 @@ public class TestCore {
             }
         }
     }
-    private void deSync() {
-    	try {
-    		Thread.sleep(1);
-    	} catch (Exception e) {
-    		//nothng
-    	}
-    }
     /**
      * test for controller.
      */
     @Test
     public void testController() {
-    	final int sleepXSec = 1;
         try {
             
             // test for initial parameters
@@ -92,7 +84,8 @@ public class TestCore {
                 assertEquals("initial player lives", Player.INITIAL_LIVES, player.getLives());
             };
             names = Arrays.asList("Player1", "Player2");
-            controller =  new ControllerImpl(names, Speed.SPEED1, false);
+            //speed static for exclude miss action on test for move
+            controller =  new ControllerImpl(names, Speed.STATIC, false);
             players = controller.getPlayers();
             final var stateObs = new StateObserver() {
                 private volatile boolean iniziato;
@@ -107,7 +100,6 @@ public class TestCore {
                 	if (!this.inPause()) {
                 		controller.pauseAndResume();
                         while (!pause) {
-                    		deSync();
                         }
                 		resume = true;
                 	}
@@ -139,16 +131,13 @@ public class TestCore {
                     if (col2>=level.getCols()) col2=0;
                		controller.pauseAndResume();
                     while (pause) {
-                    	deSync();
                     }
                     moved=false;
                		controller.move(player, direction);
                     while (!moved) {
-                    	deSync();
                     }
                     controller.pauseAndResume();
                     while (!pause) {
-                        deSync();
                     }
                     //verify movement of head  of snake
                     //System.out.println("New col expected " + col2 + " received " + player.getEntity().getCells().get(0).getCol());
@@ -248,22 +237,21 @@ public class TestCore {
             stateObs.setController(controller);
             controller.attach(stateObs);
             controller.start();
-            deSync();
             controller.pauseAndResume();
-            deSync();
             assertFalse("Resume fail", stateObs.inPause());
             controller.pauseAndResume();
-            deSync();
             assertTrue("Pause fail", stateObs.inPause());
             controller.pauseAndResume();
-	        stateObs.move(players.get(0), Direction.UP);
-	        stateObs.move(players.get(1), Direction.UP);
-	        stateObs.move(players.get(0), Direction.LEFT);
-	        stateObs.move(players.get(1), Direction.LEFT);
-	        stateObs.move(players.get(0), Direction.DOWN);
-	        stateObs.move(players.get(1), Direction.DOWN);
-	        stateObs.move(players.get(0), Direction.RIGHT);
-	        stateObs.move(players.get(1), Direction.RIGHT);
+            for (int i=0;i<10;i++) {
+		        stateObs.move(players.get(0), Direction.UP);
+		        stateObs.move(players.get(1), Direction.UP);
+		        stateObs.move(players.get(0), Direction.LEFT);
+		        stateObs.move(players.get(1), Direction.LEFT);
+		        stateObs.move(players.get(0), Direction.DOWN);
+		        stateObs.move(players.get(1), Direction.DOWN);
+		        stateObs.move(players.get(0), Direction.RIGHT);
+		        stateObs.move(players.get(1), Direction.RIGHT);
+            }
 	        stateObs.move(players.get(0), Direction.DOWN);
 	        stateObs.move(players.get(1), Direction.DOWN);
             //final int sleepXSec = 10_000;
