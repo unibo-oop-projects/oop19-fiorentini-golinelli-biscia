@@ -5,6 +5,13 @@ import it.unibo.biscia.view.actors.ui.ActionOverLabel;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 
+/**
+ * Leaderboard screen.
+ * 
+ * @see AbstractScreenImpl
+ * 
+ *
+ */
 public class Credits extends AbstractScreenImpl {
     private static final int PADDING = 12;
     private final Table table;
