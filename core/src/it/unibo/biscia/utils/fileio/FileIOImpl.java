@@ -28,6 +28,7 @@ import com.badlogic.gdx.Preferences;
  */
 public class FileIOImpl implements FileIO {
     private final Preferences prefs;
+    private static final String UNCHECKED = "unchecked";
     /**
      * This map's every {@code Class -> Function: String -> Class instance}. This is
      * made by the String to instance methods of certain classes, like
@@ -55,7 +56,7 @@ public class FileIOImpl implements FileIO {
 
     // credit:
     // https://stackoverflow.com/questions/36368235/java-get-valueof-for-generic-subclass-of-java-lang-number-or-primitive/36368474#36368474
-    @SuppressWarnings({ "rawtypes", "unchecked" })
+    @SuppressWarnings({ "rawtypes", UNCHECKED })
     private Object parse(final String argString, final Class param) {
         final Function<String, ?> func = this.parser.get(param);
         if (func != null) {
@@ -92,20 +93,20 @@ public class FileIOImpl implements FileIO {
         prefs.flush();
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings(UNCHECKED)
     @Override
     public final <T> Pair<String, T> get(final String fieldName, final Class<T> dataType) {
         return new Pair<>(fieldName, (T) parse(prefs.getString(fieldName), dataType));
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings(UNCHECKED)
     @Override
     public final <T> Pair<String, T> getOrDefaultValue(final String fieldName, final Class<T> dataType,
             final T defaultValue) {
         return new Pair<>(fieldName, (T) parse(prefs.getString(fieldName, defaultValue.toString()), dataType));
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings(UNCHECKED)
     @Override
     public final <T> Map<String, T> getAllAs(final Class<T> dataType) {
         return prefs.get().entrySet().stream()

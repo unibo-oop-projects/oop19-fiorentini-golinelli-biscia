@@ -10,7 +10,7 @@ import java.util.Map;
  * {@link FileIO}.
  *
  */
-public interface Leaderboard {
+public interface LeaderboardIO {
 
     /**
      * Write the new score of a {@link Player} via {@link Player#getPoints()} to the

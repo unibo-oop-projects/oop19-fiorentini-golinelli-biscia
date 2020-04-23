@@ -108,7 +108,7 @@ class LevelLoaderImpl implements LevelLoader {
     private Optional<LevelManaged> populateFromFile(final FileHandle file) {
         LevelManaged level;
         try {
-            Element root = new XmlReader().parse(file);
+            final Element root = new XmlReader().parse(file);
 
             if (!root.getName().equals("Level")) {
                 return Optional.empty();

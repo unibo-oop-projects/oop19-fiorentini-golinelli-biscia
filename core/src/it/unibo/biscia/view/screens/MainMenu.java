@@ -39,12 +39,10 @@ public class MainMenu extends AbstractScreenImpl {
      */
     public MainMenu() {
         this.buttons = new ArrayList<>();
-        this.logo = new Label("Biscia", new LabelStyle() {
-            {
-                this.font = getManager().get(FontManager.LOGO.getName(), BitmapFont.class);
-                this.fontColor = RandomColor.light();
-            }
-        });
+        final LabelStyle logoStyle = new LabelStyle();
+        logoStyle.font = getManager().get(FontManager.LOGO.getName(), BitmapFont.class);
+        logoStyle.fontColor = RandomColor.light();
+        this.logo = new Label("Biscia", logoStyle);
         this.logo.setAlignment(Align.center);
 
         buttons.add(new ActionOverLabel("New Game", this.getSkin(), () -> this.gameSetup()));

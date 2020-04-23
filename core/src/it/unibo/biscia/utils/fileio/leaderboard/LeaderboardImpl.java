@@ -10,11 +10,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Implementation of {@link Leaderboard}. This class uses {@link FileIO} to
+ * Implementation of {@link LeaderboardIO}. This class uses {@link FileIO} to
  * write and read the setting's file.
  *
  */
-public class LeaderboardImpl implements Leaderboard {
+public class LeaderboardImpl implements LeaderboardIO {
 
     private final FileIO fileIO;
 

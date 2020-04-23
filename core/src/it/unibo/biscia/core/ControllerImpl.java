@@ -81,13 +81,11 @@ public final class ControllerImpl implements Controller, ActionObserver {
         synchronized (this.sync) {
             if (verifyIsStarted()) {
                 // accept command only out of pause
-                if (!this.pause) {
-                    if (!this.players.contains(player)) {
-                        throw new IllegalArgumentException();
-                    }
-                    final var plm = this.players.get(this.players.indexOf(player));
-                    this.actHarv.setDirection(plm.getDirectable(), direction);
+                if (!this.pause && !this.players.contains(player)) {
+                    throw new IllegalArgumentException();
                 }
+                final var plm = this.players.get(this.players.indexOf(player));
+                this.actHarv.setDirection(plm.getDirectable(), direction);
             }
         }
     }

@@ -8,7 +8,7 @@ import it.unibo.biscia.events.ActionObserver;
 import it.unibo.biscia.events.GenericEventSubject;
 import it.unibo.biscia.events.GenericEventSubjectImpl;
 import it.unibo.biscia.events.StateObserver;
-import it.unibo.biscia.utils.fileio.leaderboard.Leaderboard;
+import it.unibo.biscia.utils.fileio.leaderboard.LeaderboardIO;
 import it.unibo.biscia.utils.fileio.leaderboard.LeaderboardImpl;
 import it.unibo.biscia.view.View;
 import it.unibo.biscia.view.actors.GameView;
@@ -65,7 +65,7 @@ public class Game extends AbstractScreenImpl implements View {
             return false;
         };
     };
-    private final Leaderboard leaderboard;
+    private final LeaderboardIO leaderboard;
     private final Music musicMainTheme;
     private final Sound soundEat;
     private final boolean music;

@@ -1,5 +1,6 @@
 package it.unibo.biscia.view.screens;
 
+import it.unibo.biscia.utils.fileio.leaderboard.LeaderboardIO;
 import it.unibo.biscia.utils.fileio.leaderboard.LeaderboardImpl;
 import it.unibo.biscia.view.actors.ui.ActionOverLabel;
 
@@ -16,7 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 public class Leaderboard extends AbstractScreenImpl {
     private static final int PADDING = 6;
     private final Table table;
-    private final it.unibo.biscia.utils.fileio.leaderboard.Leaderboard leaderboard;
+    private final LeaderboardIO pepe;
     private final ActionOverLabel backLabel;
 
     /**
@@ -24,7 +25,7 @@ public class Leaderboard extends AbstractScreenImpl {
      */
     public Leaderboard() {
         this.table = new Table();
-        this.leaderboard = new LeaderboardImpl();
+        this.pepe = new LeaderboardImpl();
         this.backLabel = new ActionOverLabel("<- Back", getSkin(), () -> getBiscia().setScreen(new MainMenu()));
     }
 
@@ -33,7 +34,7 @@ public class Leaderboard extends AbstractScreenImpl {
         this.table.setFillParent(true);
         this.table.add(new Label("Leaderboard", getSkin())).colspan(2).pad(PADDING);
         this.table.row();
-        leaderboard.getScores().forEach((p, s) -> {
+        pepe.getScores().forEach((p, s) -> {
             table.add(new Label(p, getSkin())).expandX();
             table.add(new Label(s.toString(), getSkin())).expandX();
             table.row();
