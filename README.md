@@ -8,6 +8,8 @@ To import the source code follow these instructions:
 * Import the root folder of the repo via Gradle into your IDE
 
 ## Running
+**Important**: To run successfully in any way the game you must have a Java version >= 11
+
 To launch the game, you can either import the project and run *DesktopLauncher* class inside the desktop sub-project with your IDE or you can clone the repo and execute ```./gradlew desktop:run``` Gradle task inside the root project folder.
 
 **NOTE**: You can also download and run the jar file attached to this repo.
