@@ -21,11 +21,13 @@ import java.util.Collections;
 import java.util.List;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 /**
  * Test for public interfaces and classes of package it.unibo.biscia.core.
  *
  */
+@RunWith(GdxTestRunner.class)
 public class TestCore {
 
     /**
