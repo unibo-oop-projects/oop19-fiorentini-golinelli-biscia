@@ -1,8 +1,6 @@
 buildscript {
-    
 
     repositories {
-        mavenLocal()
         mavenCentral()
         maven { url "https://plugins.gradle.org/m2/" }
         maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
@@ -11,11 +9,66 @@ buildscript {
     }
     dependencies {
         classpath 'junit:junit:4.+'
-
     }
 }
 
+plugins {
+    id "de.aaschmid.cpd" version "3.0"
+    id "com.github.spotbugs" version "4.0.5"
+}
+
 allprojects {
+
+    apply plugin: "de.aaschmid.cpd"
+    apply plugin: "com.github.spotbugs"
+    apply plugin: "checkstyle"
+    apply plugin: "pmd"
+    apply plugin: "java-library"
+
+    spotbugs {
+        setEffort("max")
+        setReportLevel("low")
+        showProgress.set(true)
+        def excludeFile = file("${project.rootProject.projectDir}/config/spotbugs/excludes.xml")
+        if (excludeFile.exists()) {
+            excludeFilter.set(excludeFile)
+        }
+    }
+
+    tasks.withType(com.github.spotbugs.snom.SpotBugsTask.class) {
+        ignoreFailures = true
+        reports {
+            create("html") {
+                enabled = true
+            }
+        }
+    }
+
+    pmd {
+        ruleSets = []
+        ruleSetConfig = resources.text.fromFile("${project.rootProject.projectDir}/config/pmd/pmd.xml")
+        ignoreFailures = true
+    }
+
+    cpd {
+        ignoreFailures = true
+    }
+
+    tasks.withType(de.aaschmid.gradle.plugins.cpd.Cpd.class) {
+        reports {
+            xml.setEnabled(false)
+            text.setEnabled(true)
+        }
+        language = "java"
+        minimumTokenCount = 50
+        ignoreFailures = true
+        source = sourceSets.main.allJava
+    }
+
+    checkstyle {
+        ignoreFailures = true
+    }
+
 
     version = '1.0'
     ext {
@@ -29,7 +82,6 @@ allprojects {
     }
 
     repositories {
-        mavenLocal()
         mavenCentral()
         jcenter()
         google()
